@@ -6,6 +6,7 @@ export { registerExplorerDefaultCellRenderers } from '../features/CohortBuilder/
 export { registerCohortBuilderDefaultPreviewRenderers } from '../features/CohortBuilder/ExplorerTable/ExploreTableDetails/ExplorerTableDetailsPanelFactory';
 export { registerCohortSowerActions } from '../features/CohortBuilder/downloads/actions/sowerActions';
 export { registerBaseSowerActions } from '../features/Sower/actions/registerBaseSowerActions';
+export { registerOncoprintApp } from '../features/genomic/oncoprint/registerApp';
 export { registerIGVApp } from '../features/genomic/igv/registerApp';
 export { type TenStringArray } from '../utils/types';
 export {

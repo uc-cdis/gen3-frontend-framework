@@ -24,6 +24,7 @@ import {
   registerExplorerDefaultCellRenderers,
   registerIGVApp,
   registerMetadataSchemaApp,
+  registerOncoprintApp,
 } from '@gen3/frontend/app';
 import { registerDefaultRemoteSupport, setDRSHostnames } from '@gen3/core';
 import { registerCohortTableCustomCellRenderers } from '@/lib/CohortBuilder/CustomCellRenderers';
@@ -90,6 +91,7 @@ const Gen3App = ({
       registerMetadataSchemaApp();
       registerCohortDiscoveryApp();
       registerIGVApp();
+      registerOncoprintApp();
       registerExplorerDefaultCellRenderers();
       registerCohortBuilderDefaultPreviewRenderers();
       registerBaseSowerActions();
