@@ -10,7 +10,7 @@ import {
   sortData,
 } from '../../features/Discovery/DataLoaders/processData';
 import { combineData } from '../../features/Discovery/DataLoaders/preProcessData';
-import { processAdvancedSearchTerms } from '../../features/Discovery/DataLoaders/utils';
+import { processAdvancedSearchTerms } from '../../features/Discovery/DataLoaders/advancedSearchFilterValues';
 import addAccessLevelsMetaData from './addAccessLevelsMetaData';
 
 export const GEN3_METADATA_SERVICE =
