@@ -302,7 +302,11 @@ const DiscoveryIndexPanel = ({
             )}
             <div className="flex flex-row">
               {configuration.features.advSearchFilters?.enabled ? (
-                <Button onClick={toggleAdvancedSearch} color="accent">
+                <Button
+                  onClick={toggleAdvancedSearch}
+                  color="accent"
+                  className="shrink-0"
+                >
                   Filters
                 </Button>
               ) : null}

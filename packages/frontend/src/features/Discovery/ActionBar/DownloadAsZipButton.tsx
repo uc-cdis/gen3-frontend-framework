@@ -26,7 +26,7 @@ const DownloadAsZipButton = ({
       icon={<DownloadIcon />}
       disabled={disabled}
       tooltip={disabledReason ?? buttonConfig.tooltip ?? 'Download Zip'}
-      onClick={() => {}}
+      onClick={() => alert('Pending sower implementation')}
     />
   );
 };
