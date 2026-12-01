@@ -4,10 +4,14 @@ export { proxy } from './proxy-impl';
 
 export const config = {
   matcher: [
-    '/Workspace/:authzRest*',
-    '/Workspaces/:authzRest*',
-    '/WorkspaceRequestAccess/:authzRest*',
+    '/Analysis/:authzRest*',
+    '/Explorer/:authzRest*',
+    '/DataConnections/:authzRest*',
+    '/DataLibrary/:authzRest*',
     '/Profile/:authzRest*',
+    '/Query/:authzRest*',
+    '/resource-browser/:authzRest*',
+    '/Workspaces/:authzRest*',
     '/Login',
   ],
 };

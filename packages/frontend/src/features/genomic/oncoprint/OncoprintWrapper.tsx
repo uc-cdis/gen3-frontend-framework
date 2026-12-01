@@ -12,7 +12,7 @@ import {
 } from 'oncoprintjs';
 
 /**
- * A declarative track. `key` is your stable identity for the track (like a
+ * A declarative track. `key` is the identity for the track (like a
  * React key); oncoprint's numeric TrackId is managed internally.
  *
  * Updates that are applied in place:
@@ -82,6 +82,17 @@ function OncoprintInner<D>(
   const containerRef = useRef<HTMLDivElement>(null);
   const oncoprintRef = useRef<OncoprintJS | null>(null);
   const trackStateRef = useRef(new Map<string, TrackState<D>>());
+  const tracksRef = useRef(tracks);
+  tracksRef.current = tracks;
+  const zoomToFitRef = useRef(horzZoomToFit);
+  zoomToFitRef.current = horzZoomToFit;
+
+  const fitZoom = () => {
+    const allIds = new Set<ColumnId>();
+    for (const t of tracksRef.current)
+      for (const d of t.data) allIds.add(String(d[t.data_id_key]));
+    oncoprintRef.current?.setHorzZoomToFit([...allIds]);
+  };
 
   // Keep latest callbacks in refs so changing them never recreates the chart.
   const callbacksRef = useRef({ onCellClick, onCellMouseOver, onHorzZoom });
@@ -184,12 +195,7 @@ function OncoprintInner<D>(
 
       if (sortConfig) oncoprint.setSortConfig(sortConfig);
 
-      if (horzZoomToFit) {
-        const allIds = new Set<ColumnId>();
-        for (const t of tracks)
-          for (const d of t.data) allIds.add(String(d[t.data_id_key]));
-        oncoprint.setHorzZoomToFit([...allIds]);
-      }
+      if (horzZoomToFit) fitZoom();
     } finally {
       oncoprint.releaseRendering();
     }
@@ -210,11 +216,17 @@ function OncoprintInner<D>(
     if (!container) return;
     if (width !== undefined) {
       oncoprintRef.current?.setWidth(width);
+      if (zoomToFitRef.current) fitZoom();
       return;
     }
     const ro = new ResizeObserver((entries) => {
       const w = Math.floor(entries[0].contentRect.width);
-      if (w > 0) oncoprintRef.current?.setWidth(w);
+      if (w > 0) {
+        oncoprintRef.current?.setWidth(w);
+        // The container may have been 0px wide when the zoom was first
+        // fitted, so refit whenever the width changes.
+        if (zoomToFitRef.current) fitZoom();
+      }
     });
     ro.observe(container);
     return () => ro.disconnect();

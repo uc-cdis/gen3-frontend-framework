@@ -1,0 +1,4788 @@
+{
+  "results": {
+    "TCGA-25-2392-01": {
+      "AGE": 66,
+      "CANCER_TYPE": "Lung",
+      "MUTATION_COUNT": 94,
+      "MUTATION_SPECTRUM": {
+        "C>A": 0,
+        "C>G": 81,
+        "C>T": 25,
+        "T>A": 40,
+        "T>C": 82,
+        "T>G": 80
+      }
+    },
+    "TCGA-25-2393-01": {
+      "AGE": 64,
+      "CANCER_TYPE": "Lung",
+      "MUTATION_COUNT": 699,
+      "MUTATION_SPECTRUM": {
+        "C>A": 33,
+        "C>G": 19,
+        "C>T": 58,
+        "T>A": 21,
+        "T>C": 13,
+        "T>G": 67
+      }
+    },
+    "TCGA-04-1331-01": {
+      "AGE": 61,
+      "CANCER_TYPE": "Breast",
+      "MUTATION_COUNT": 301,
+      "MUTATION_SPECTRUM": {
+        "C>A": 59,
+        "C>G": 12,
+        "C>T": 2,
+        "T>A": 13,
+        "T>C": 84,
+        "T>G": 48
+      }
+    },
+    "TCGA-04-1365-01": {
+      "AGE": 31,
+      "CANCER_TYPE": "Lung",
+      "MUTATION_COUNT": 11,
+      "MUTATION_SPECTRUM": {
+        "C>A": 37,
+        "C>G": 50,
+        "C>T": 40,
+        "T>A": 89,
+        "T>C": 71,
+        "T>G": 34
+      }
+    },
+    "TCGA-04-1648-01": {
+      "AGE": 76,
+      "CANCER_TYPE": "Lung",
+      "MUTATION_COUNT": 1,
+      "MUTATION_SPECTRUM": {
+        "C>A": 34,
+        "C>G": 65,
+        "C>T": 39,
+        "T>A": 63,
+        "T>C": 61,
+        "T>G": 8
+      }
+    },
+    "TCGA-09-1666-01": {
+      "AGE": 78,
+      "CANCER_TYPE": "Breast",
+      "MUTATION_COUNT": 23,
+      "MUTATION_SPECTRUM": {
+        "C>A": 8,
+        "C>G": 97,
+        "C>T": 84,
+        "T>A": 86,
+        "T>C": 33,
+        "T>G": 20
+      }
+    },
+    "TCGA-13-0720-01": {
+      "AGE": 52,
+      "CANCER_TYPE": "Breast",
+      "MUTATION_COUNT": 1,
+      "MUTATION_SPECTRUM": {
+        "C>A": 73,
+        "C>G": 22,
+        "C>T": 52,
+        "T>A": 23,
+        "T>C": 14,
+        "T>G": 26
+      }
+    },
+    "TCGA-13-0801-01": {
+      "AGE": 73,
+      "CANCER_TYPE": null,
+      "MUTATION_COUNT": 655,
+      "MUTATION_SPECTRUM": {
+        "C>A": 84,
+        "C>G": 19,
+        "C>T": 37,
+        "T>A": 52,
+        "T>C": 62,
+        "T>G": 71
+      }
+    },
+    "TCGA-13-0905-01": {
+      "AGE": 76,
+      "CANCER_TYPE": null,
+      "MUTATION_COUNT": 56,
+      "MUTATION_SPECTRUM": {
+        "C>A": 62,
+        "C>G": 61,
+        "C>T": 11,
+        "T>A": 82,
+        "T>C": 33,
+        "T>G": 47
+      }
+    },
+    "TCGA-13-0924-01": {
+      "AGE": 47,
+      "CANCER_TYPE": "Prostate",
+      "MUTATION_COUNT": 33,
+      "MUTATION_SPECTRUM": {
+        "C>A": 75,
+        "C>G": 1,
+        "C>T": 71,
+        "T>A": 35,
+        "T>C": 90,
+        "T>G": 52
+      }
+    },
+    "TCGA-13-1405-01": {
+      "AGE": 55,
+      "CANCER_TYPE": "Breast",
+      "MUTATION_COUNT": 49,
+      "MUTATION_SPECTRUM": {
+        "C>A": 12,
+        "C>G": 24,
+        "C>T": 42,
+        "T>A": 22,
+        "T>C": 39,
+        "T>G": 51
+      }
+    },
+    "TCGA-13-1408-01": {
+      "AGE": 76,
+      "CANCER_TYPE": "Lung",
+      "MUTATION_COUNT": 20,
+      "MUTATION_SPECTRUM": {
+        "C>A": 51,
+        "C>G": 80,
+        "C>T": 51,
+        "T>A": 49,
+        "T>C": 26,
+        "T>G": 18
+      }
+    },
+    "TCGA-13-1488-01": {
+      "AGE": 28,
+      "CANCER_TYPE": null,
+      "MUTATION_COUNT": 53,
+      "MUTATION_SPECTRUM": {
+        "C>A": 8,
+        "C>G": 88,
+        "C>T": 73,
+        "T>A": 96,
+        "T>C": 99,
+        "T>G": 61
+      }
+    },
+    "TCGA-23-1023-01": {
+      "AGE": 56,
+      "CANCER_TYPE": "Breast",
+      "MUTATION_COUNT": 7,
+      "MUTATION_SPECTRUM": {
+        "C>A": 38,
+        "C>G": 64,
+        "C>T": 74,
+        "T>A": 17,
+        "T>C": 65,
+        "T>G": 52
+      }
+    },
+    "TCGA-23-1032-01": {
+      "AGE": 60,
+      "CANCER_TYPE": "Breast",
+      "MUTATION_COUNT": 928,
+      "MUTATION_SPECTRUM": {
+        "C>A": 28,
+        "C>G": 48,
+        "C>T": 52,
+        "T>A": 7,
+        "T>C": 75,
+        "T>G": 43
+      }
+    },
+    "TCGA-23-1107-01": {
+      "AGE": 56,
+      "CANCER_TYPE": null,
+      "MUTATION_COUNT": 2,
+      "MUTATION_SPECTRUM": {
+        "C>A": 1,
+        "C>G": 76,
+        "C>T": 70,
+        "T>A": 17,
+        "T>C": 66,
+        "T>G": 24
+      }
+    },
+    "TCGA-23-1114-01": {
+      "AGE": 41,
+      "CANCER_TYPE": null,
+      "MUTATION_COUNT": 509,
+      "MUTATION_SPECTRUM": {
+        "C>A": 26,
+        "C>G": 27,
+        "C>T": 52,
+        "T>A": 25,
+        "T>C": 35,
+        "T>G": 72
+      }
+    },
+    "TCGA-23-1118-01": {
+      "AGE": 77,
+      "CANCER_TYPE": "Breast",
+      "MUTATION_COUNT": 202,
+      "MUTATION_SPECTRUM": {
+        "C>A": 43,
+        "C>G": 39,
+        "C>T": 66,
+        "T>A": 19,
+        "T>C": 45,
+        "T>G": 99
+      }
+    },
+    "TCGA-23-1121-01": {
+      "AGE": 23,
+      "CANCER_TYPE": null,
+      "MUTATION_COUNT": 7,
+      "MUTATION_SPECTRUM": {
+        "C>A": 56,
+        "C>G": 85,
+        "C>T": 2,
+        "T>A": 60,
+        "T>C": 2,
+        "T>G": 48
+      }
+    },
+    "TCGA-23-2084-01": {
+      "AGE": 23,
+      "CANCER_TYPE": "Prostate",
+      "MUTATION_COUNT": 13,
+      "MUTATION_SPECTRUM": {
+        "C>A": 94,
+        "C>G": 13,
+        "C>T": 53,
+        "T>A": 94,
+        "T>C": 82,
+        "T>G": 9
+      }
+    },
+    "TCGA-24-0968-01": {
+      "AGE": 73,
+      "CANCER_TYPE": "Prostate",
+      "MUTATION_COUNT": 17,
+      "MUTATION_SPECTRUM": {
+        "C>A": 27,
+        "C>G": 26,
+        "C>T": 18,
+        "T>A": 90,
+        "T>C": 74,
+        "T>G": 73
+      }
+    },
+    "TCGA-24-0970-01": {
+      "AGE": 44,
+      "CANCER_TYPE": null,
+      "MUTATION_COUNT": 17,
+      "MUTATION_SPECTRUM": {
+        "C>A": 99,
+        "C>G": 20,
+        "C>T": 60,
+        "T>A": 6,
+        "T>C": 47,
+        "T>G": 31
+      }
+    },
+    "TCGA-24-1103-01": {
+      "AGE": 37,
+      "CANCER_TYPE": "Breast",
+      "MUTATION_COUNT": 25,
+      "MUTATION_SPECTRUM": {
+        "C>A": 29,
+        "C>G": 36,
+        "C>T": 50,
+        "T>A": 59,
+        "T>C": 93,
+        "T>G": 27
+      }
+    },
+    "TCGA-24-1474-01": {
+      "AGE": 31,
+      "CANCER_TYPE": "Lung",
+      "MUTATION_COUNT": 7,
+      "MUTATION_SPECTRUM": {
+        "C>A": 6,
+        "C>G": 76,
+        "C>T": 46,
+        "T>A": 60,
+        "T>C": 23,
+        "T>G": 61
+      }
+    },
+    "TCGA-24-1567-01": {
+      "AGE": 64,
+      "CANCER_TYPE": "Lung",
+      "MUTATION_COUNT": 491,
+      "MUTATION_SPECTRUM": {
+        "C>A": 65,
+        "C>G": 99,
+        "C>T": 94,
+        "T>A": 38,
+        "T>C": 41,
+        "T>G": 35
+      }
+    },
+    "TCGA-24-2030-01": {
+      "AGE": 38,
+      "CANCER_TYPE": "Breast",
+      "MUTATION_COUNT": 4,
+      "MUTATION_SPECTRUM": {
+        "C>A": 50,
+        "C>G": 87,
+        "C>T": 7,
+        "T>A": 45,
+        "T>C": 69,
+        "T>G": 31
+      }
+    },
+    "TCGA-24-2036-01": {
+      "AGE": 21,
+      "CANCER_TYPE": "Prostate",
+      "MUTATION_COUNT": 7,
+      "MUTATION_SPECTRUM": {
+        "C>A": 25,
+        "C>G": 40,
+        "C>T": 35,
+        "T>A": 92,
+        "T>C": 31,
+        "T>G": 26
+      }
+    },
+    "TCGA-24-2262-01": {
+      "AGE": 45,
+      "CANCER_TYPE": "Lung",
+      "MUTATION_COUNT": 378,
+      "MUTATION_SPECTRUM": {
+        "C>A": 79,
+        "C>G": 43,
+        "C>T": 85,
+        "T>A": 72,
+        "T>C": 51,
+        "T>G": 68
+      }
+    },
+    "TCGA-24-2297-01": {
+      "AGE": 41,
+      "CANCER_TYPE": null,
+      "MUTATION_COUNT": 4,
+      "MUTATION_SPECTRUM": {
+        "C>A": 61,
+        "C>G": 70,
+        "C>T": 42,
+        "T>A": 57,
+        "T>C": 94,
+        "T>G": 79
+      }
+    },
+    "TCGA-25-1322-01": {
+      "AGE": 59,
+      "CANCER_TYPE": "Lung",
+      "MUTATION_COUNT": 274,
+      "MUTATION_SPECTRUM": {
+        "C>A": 23,
+        "C>G": 76,
+        "C>T": 78,
+        "T>A": 41,
+        "T>C": 5,
+        "T>G": 77
+      }
+    },
+    "TCGA-25-2391-01": {
+      "AGE": 47,
+      "CANCER_TYPE": "Lung",
+      "MUTATION_COUNT": 57,
+      "MUTATION_SPECTRUM": {
+        "C>A": 82,
+        "C>G": 92,
+        "C>T": 95,
+        "T>A": 80,
+        "T>C": 50,
+        "T>G": 38
+      }
+    },
+    "TCGA-25-2401-01": {
+      "AGE": 48,
+      "CANCER_TYPE": "Prostate",
+      "MUTATION_COUNT": 1,
+      "MUTATION_SPECTRUM": {
+        "C>A": 56,
+        "C>G": 50,
+        "C>T": 77,
+        "T>A": 24,
+        "T>C": 94,
+        "T>G": 50
+      }
+    },
+    "TCGA-29-1697-01": {
+      "AGE": 35,
+      "CANCER_TYPE": null,
+      "MUTATION_COUNT": 190,
+      "MUTATION_SPECTRUM": {
+        "C>A": 47,
+        "C>G": 40,
+        "C>T": 78,
+        "T>A": 74,
+        "T>C": 24,
+        "T>G": 91
+      }
+    },
+    "TCGA-29-1702-01": {
+      "AGE": 74,
+      "CANCER_TYPE": "Lung",
+      "MUTATION_COUNT": 81,
+      "MUTATION_SPECTRUM": {
+        "C>A": 7,
+        "C>G": 85,
+        "C>T": 57,
+        "T>A": 42,
+        "T>C": 94,
+        "T>G": 4
+      }
+    },
+    "TCGA-29-1761-01": {
+      "AGE": 40,
+      "CANCER_TYPE": null,
+      "MUTATION_COUNT": 4,
+      "MUTATION_SPECTRUM": {
+        "C>A": 49,
+        "C>G": 54,
+        "C>T": 85,
+        "T>A": 25,
+        "T>C": 27,
+        "T>G": 99
+      }
+    },
+    "TCGA-30-1860-01": {
+      "AGE": 29,
+      "CANCER_TYPE": "Breast",
+      "MUTATION_COUNT": 194,
+      "MUTATION_SPECTRUM": {
+        "C>A": 38,
+        "C>G": 54,
+        "C>T": 3,
+        "T>A": 12,
+        "T>C": 48,
+        "T>G": 79
+      }
+    },
+    "TCGA-31-1951-01": {
+      "AGE": 27,
+      "CANCER_TYPE": "Prostate",
+      "MUTATION_COUNT": 3,
+      "MUTATION_SPECTRUM": {
+        "C>A": 44,
+        "C>G": 0,
+        "C>T": 13,
+        "T>A": 14,
+        "T>C": 76,
+        "T>G": 33
+      }
+    },
+    "TCGA-31-1959-01": {
+      "AGE": 44,
+      "CANCER_TYPE": "Lung",
+      "MUTATION_COUNT": 2,
+      "MUTATION_SPECTRUM": {
+        "C>A": 54,
+        "C>G": 77,
+        "C>T": 65,
+        "T>A": 13,
+        "T>C": 15,
+        "T>G": 98
+      }
+    },
+    "TCGA-36-1570-01": {
+      "AGE": 28,
+      "CANCER_TYPE": "Breast",
+      "MUTATION_COUNT": 1,
+      "MUTATION_SPECTRUM": {
+        "C>A": 81,
+        "C>G": 85,
+        "C>T": 90,
+        "T>A": 8,
+        "T>C": 22,
+        "T>G": 2
+      }
+    },
+    "TCGA-57-1586-01": {
+      "AGE": 25,
+      "CANCER_TYPE": null,
+      "MUTATION_COUNT": 80,
+      "MUTATION_SPECTRUM": {
+        "C>A": 5,
+        "C>G": 50,
+        "C>T": 76,
+        "T>A": 1,
+        "T>C": 35,
+        "T>G": 45
+      }
+    },
+    "TCGA-61-1728-01": {
+      "AGE": 31,
+      "CANCER_TYPE": "Prostate",
+      "MUTATION_COUNT": 206,
+      "MUTATION_SPECTRUM": {
+        "C>A": 35,
+        "C>G": 86,
+        "C>T": 9,
+        "T>A": 71,
+        "T>C": 16,
+        "T>G": 4
+      }
+    },
+    "TCGA-61-1895-01": {
+      "AGE": 72,
+      "CANCER_TYPE": "Breast",
+      "MUTATION_COUNT": 438,
+      "MUTATION_SPECTRUM": {
+        "C>A": 82,
+        "C>G": 35,
+        "C>T": 30,
+        "T>A": 88,
+        "T>C": 19,
+        "T>G": 44
+      }
+    },
+    "TCGA-61-1907-01": {
+      "AGE": 61,
+      "CANCER_TYPE": "Prostate",
+      "MUTATION_COUNT": 41,
+      "MUTATION_SPECTRUM": {
+        "C>A": 42,
+        "C>G": 99,
+        "C>T": 5,
+        "T>A": 68,
+        "T>C": 61,
+        "T>G": 16
+      }
+    },
+    "TCGA-61-2012-01": {
+      "AGE": 66,
+      "CANCER_TYPE": "Prostate",
+      "MUTATION_COUNT": 15,
+      "MUTATION_SPECTRUM": {
+        "C>A": 34,
+        "C>G": 9,
+        "C>T": 47,
+        "T>A": 24,
+        "T>C": 72,
+        "T>G": 91
+      }
+    },
+    "TCGA-61-2094-01": {
+      "AGE": 42,
+      "CANCER_TYPE": "Breast",
+      "MUTATION_COUNT": 1,
+      "MUTATION_SPECTRUM": {
+        "C>A": 32,
+        "C>G": 67,
+        "C>T": 93,
+        "T>A": 29,
+        "T>C": 94,
+        "T>G": 14
+      }
+    },
+    "TCGA-61-2097-01": {
+      "AGE": 29,
+      "CANCER_TYPE": "Prostate",
+      "MUTATION_COUNT": 711,
+      "MUTATION_SPECTRUM": {
+        "C>A": 74,
+        "C>G": 42,
+        "C>T": 36,
+        "T>A": 73,
+        "T>C": 92,
+        "T>G": 98
+      }
+    },
+    "TCGA-25-1625-01": {
+      "AGE": 52,
+      "CANCER_TYPE": "Prostate",
+      "MUTATION_COUNT": 2,
+      "MUTATION_SPECTRUM": {
+        "C>A": 68,
+        "C>G": 13,
+        "C>T": 100,
+        "T>A": 5,
+        "T>C": 60,
+        "T>G": 58
+      }
+    },
+    "TCGA-04-1357-01": {
+      "AGE": 37,
+      "CANCER_TYPE": "Prostate",
+      "MUTATION_COUNT": 52,
+      "MUTATION_SPECTRUM": {
+        "C>A": 10,
+        "C>G": 90,
+        "C>T": 69,
+        "T>A": 72,
+        "T>C": 82,
+        "T>G": 64
+      }
+    },
+    "TCGA-13-0893-01": {
+      "AGE": 59,
+      "CANCER_TYPE": "Prostate",
+      "MUTATION_COUNT": 34,
+      "MUTATION_SPECTRUM": {
+        "C>A": 10,
+        "C>G": 32,
+        "C>T": 98,
+        "T>A": 0,
+        "T>C": 59,
+        "T>G": 80
+      }
+    },
+    "TCGA-61-2109-01": {
+      "AGE": 30,
+      "CANCER_TYPE": "Lung",
+      "MUTATION_COUNT": 1059,
+      "MUTATION_SPECTRUM": {
+        "C>A": 32,
+        "C>G": 63,
+        "C>T": 15,
+        "T>A": 96,
+        "T>C": 61,
+        "T>G": 5
+      }
+    },
+    "TCGA-13-0761-01": {
+      "AGE": 35,
+      "CANCER_TYPE": "Prostate",
+      "MUTATION_COUNT": 131,
+      "MUTATION_SPECTRUM": {
+        "C>A": 77,
+        "C>G": 83,
+        "C>T": 62,
+        "T>A": 75,
+        "T>C": 88,
+        "T>G": 84
+      }
+    },
+    "TCGA-29-2427-01": {
+      "AGE": 78,
+      "CANCER_TYPE": null,
+      "MUTATION_COUNT": 930,
+      "MUTATION_SPECTRUM": {
+        "C>A": 56,
+        "C>G": 52,
+        "C>T": 6,
+        "T>A": 37,
+        "T>C": 65,
+        "T>G": 55
+      }
+    },
+    "TCGA-23-1122-01": {
+      "AGE": 40,
+      "CANCER_TYPE": null,
+      "MUTATION_COUNT": 1,
+      "MUTATION_SPECTRUM": {
+        "C>A": 45,
+        "C>G": 39,
+        "C>T": 65,
+        "T>A": 6,
+        "T>C": 11,
+        "T>G": 29
+      }
+    },
+    "TCGA-23-1027-01": {
+      "AGE": 27,
+      "CANCER_TYPE": "Prostate",
+      "MUTATION_COUNT": 44,
+      "MUTATION_SPECTRUM": {
+        "C>A": 51,
+        "C>G": 3,
+        "C>T": 65,
+        "T>A": 66,
+        "T>C": 64,
+        "T>G": 90
+      }
+    },
+    "TCGA-25-1632-01": {
+      "AGE": 45,
+      "CANCER_TYPE": null,
+      "MUTATION_COUNT": 339,
+      "MUTATION_SPECTRUM": {
+        "C>A": 28,
+        "C>G": 61,
+        "C>T": 68,
+        "T>A": 21,
+        "T>C": 74,
+        "T>G": 64
+      }
+    },
+    "TCGA-23-1026-01": {
+      "AGE": 31,
+      "CANCER_TYPE": "Lung",
+      "MUTATION_COUNT": 741,
+      "MUTATION_SPECTRUM": {
+        "C>A": 13,
+        "C>G": 23,
+        "C>T": 48,
+        "T>A": 43,
+        "T>C": 63,
+        "T>G": 79
+      }
+    },
+    "TCGA-13-0804-01": {
+      "AGE": 31,
+      "CANCER_TYPE": "Breast",
+      "MUTATION_COUNT": 2,
+      "MUTATION_SPECTRUM": {
+        "C>A": 72,
+        "C>G": 52,
+        "C>T": 23,
+        "T>A": 52,
+        "T>C": 66,
+        "T>G": 44
+      }
+    },
+    "TCGA-24-2298-01": {
+      "AGE": 65,
+      "CANCER_TYPE": "Lung",
+      "MUTATION_COUNT": 44,
+      "MUTATION_SPECTRUM": {
+        "C>A": 7,
+        "C>G": 95,
+        "C>T": 73,
+        "T>A": 84,
+        "T>C": 67,
+        "T>G": 28
+      }
+    },
+    "TCGA-61-2008-01": {
+      "AGE": 21,
+      "CANCER_TYPE": null,
+      "MUTATION_COUNT": 1,
+      "MUTATION_SPECTRUM": {
+        "C>A": 3,
+        "C>G": 42,
+        "C>T": 57,
+        "T>A": 5,
+        "T>C": 39,
+        "T>G": 15
+      }
+    },
+    "TCGA-09-2045-01": {
+      "AGE": 49,
+      "CANCER_TYPE": "Breast",
+      "MUTATION_COUNT": 2,
+      "MUTATION_SPECTRUM": {
+        "C>A": 85,
+        "C>G": 46,
+        "C>T": 66,
+        "T>A": 12,
+        "T>C": 39,
+        "T>G": 6
+      }
+    },
+    "TCGA-04-1356-01": {
+      "AGE": 72,
+      "CANCER_TYPE": null,
+      "MUTATION_COUNT": 105,
+      "MUTATION_SPECTRUM": {
+        "C>A": 88,
+        "C>G": 1,
+        "C>T": 58,
+        "T>A": 75,
+        "T>C": 6,
+        "T>G": 27
+      }
+    },
+    "TCGA-25-1630-01": {
+      "AGE": 76,
+      "CANCER_TYPE": "Lung",
+      "MUTATION_COUNT": 240,
+      "MUTATION_SPECTRUM": {
+        "C>A": 83,
+        "C>G": 40,
+        "C>T": 89,
+        "T>A": 97,
+        "T>C": 82,
+        "T>G": 28
+      }
+    },
+    "TCGA-24-1470-01": {
+      "AGE": 52,
+      "CANCER_TYPE": "Lung",
+      "MUTATION_COUNT": 151,
+      "MUTATION_SPECTRUM": {
+        "C>A": 19,
+        "C>G": 43,
+        "C>T": 68,
+        "T>A": 22,
+        "T>C": 81,
+        "T>G": 7
+      }
+    },
+    "TCGA-13-0730-01": {
+      "AGE": 33,
+      "CANCER_TYPE": "Lung",
+      "MUTATION_COUNT": 66,
+      "MUTATION_SPECTRUM": {
+        "C>A": 83,
+        "C>G": 72,
+        "C>T": 98,
+        "T>A": 22,
+        "T>C": 13,
+        "T>G": 15
+      }
+    },
+    "TCGA-13-0883-01": {
+      "AGE": 41,
+      "CANCER_TYPE": "Breast",
+      "MUTATION_COUNT": 5,
+      "MUTATION_SPECTRUM": {
+        "C>A": 53,
+        "C>G": 70,
+        "C>T": 96,
+        "T>A": 55,
+        "T>C": 87,
+        "T>G": 99
+      }
+    },
+    "TCGA-13-0903-01": {
+      "AGE": 40,
+      "CANCER_TYPE": "Breast",
+      "MUTATION_COUNT": 266,
+      "MUTATION_SPECTRUM": {
+        "C>A": 6,
+        "C>G": 46,
+        "C>T": 86,
+        "T>A": 47,
+        "T>C": 87,
+        "T>G": 23
+      }
+    },
+    "TCGA-13-0887-01": {
+      "AGE": 65,
+      "CANCER_TYPE": null,
+      "MUTATION_COUNT": 55,
+      "MUTATION_SPECTRUM": {
+        "C>A": 95,
+        "C>G": 68,
+        "C>T": 65,
+        "T>A": 93,
+        "T>C": 62,
+        "T>G": 49
+      }
+    },
+    "TCGA-13-1494-01": {
+      "AGE": 36,
+      "CANCER_TYPE": "Prostate",
+      "MUTATION_COUNT": 399,
+      "MUTATION_SPECTRUM": {
+        "C>A": 18,
+        "C>G": 21,
+        "C>T": 55,
+        "T>A": 81,
+        "T>C": 56,
+        "T>G": 34
+      }
+    },
+    "TCGA-09-2051-01": {
+      "AGE": 49,
+      "CANCER_TYPE": "Breast",
+      "MUTATION_COUNT": 395,
+      "MUTATION_SPECTRUM": {
+        "C>A": 98,
+        "C>G": 42,
+        "C>T": 99,
+        "T>A": 66,
+        "T>C": 13,
+        "T>G": 79
+      }
+    },
+    "TCGA-23-2078-01": {
+      "AGE": 34,
+      "CANCER_TYPE": "Lung",
+      "MUTATION_COUNT": 35,
+      "MUTATION_SPECTRUM": {
+        "C>A": 100,
+        "C>G": 71,
+        "C>T": 44,
+        "T>A": 54,
+        "T>C": 21,
+        "T>G": 98
+      }
+    },
+    "TCGA-23-2079-01": {
+      "AGE": 57,
+      "CANCER_TYPE": "Lung",
+      "MUTATION_COUNT": 346,
+      "MUTATION_SPECTRUM": {
+        "C>A": 34,
+        "C>G": 60,
+        "C>T": 13,
+        "T>A": 97,
+        "T>C": 99,
+        "T>G": 6
+      }
+    },
+    "TCGA-10-0931-01": {
+      "AGE": 68,
+      "CANCER_TYPE": "Breast",
+      "MUTATION_COUNT": 2,
+      "MUTATION_SPECTRUM": {
+        "C>A": 80,
+        "C>G": 77,
+        "C>T": 45,
+        "T>A": 84,
+        "T>C": 34,
+        "T>G": 98
+      }
+    },
+    "TCGA-59-2348-01": {
+      "AGE": 68,
+      "CANCER_TYPE": "Lung",
+      "MUTATION_COUNT": 957,
+      "MUTATION_SPECTRUM": {
+        "C>A": 80,
+        "C>G": 75,
+        "C>T": 32,
+        "T>A": 81,
+        "T>C": 62,
+        "T>G": 93
+      }
+    },
+    "TCGA-23-2077-01": {
+      "AGE": 48,
+      "CANCER_TYPE": "Prostate",
+      "MUTATION_COUNT": 1,
+      "MUTATION_SPECTRUM": {
+        "C>A": 64,
+        "C>G": 94,
+        "C>T": 30,
+        "T>A": 28,
+        "T>C": 43,
+        "T>G": 4
+      }
+    },
+    "TCGA-09-1669-01": {
+      "AGE": 37,
+      "CANCER_TYPE": "Prostate",
+      "MUTATION_COUNT": 6,
+      "MUTATION_SPECTRUM": {
+        "C>A": 58,
+        "C>G": 8,
+        "C>T": 22,
+        "T>A": 80,
+        "T>C": 90,
+        "T>G": 2
+      }
+    },
+    "TCGA-23-2081-01": {
+      "AGE": 46,
+      "CANCER_TYPE": "Breast",
+      "MUTATION_COUNT": 42,
+      "MUTATION_SPECTRUM": {
+        "C>A": 26,
+        "C>G": 49,
+        "C>T": 96,
+        "T>A": 50,
+        "T>C": 74,
+        "T>G": 96
+      }
+    },
+    "TCGA-13-1489-01": {
+      "AGE": 74,
+      "CANCER_TYPE": "Prostate",
+      "MUTATION_COUNT": 3,
+      "MUTATION_SPECTRUM": {
+        "C>A": 51,
+        "C>G": 36,
+        "C>T": 82,
+        "T>A": 13,
+        "T>C": 65,
+        "T>G": 10
+      }
+    },
+    "TCGA-25-1318-01": {
+      "AGE": 32,
+      "CANCER_TYPE": null,
+      "MUTATION_COUNT": 327,
+      "MUTATION_SPECTRUM": {
+        "C>A": 45,
+        "C>G": 70,
+        "C>T": 47,
+        "T>A": 69,
+        "T>C": 31,
+        "T>G": 64
+      }
+    },
+    "TCGA-13-0793-01": {
+      "AGE": 42,
+      "CANCER_TYPE": "Prostate",
+      "MUTATION_COUNT": 61,
+      "MUTATION_SPECTRUM": {
+        "C>A": 44,
+        "C>G": 28,
+        "C>T": 95,
+        "T>A": 11,
+        "T>C": 35,
+        "T>G": 26
+      }
+    },
+    "TCGA-24-1463-01": {
+      "AGE": 47,
+      "CANCER_TYPE": "Lung",
+      "MUTATION_COUNT": 4,
+      "MUTATION_SPECTRUM": {
+        "C>A": 42,
+        "C>G": 27,
+        "C>T": 53,
+        "T>A": 22,
+        "T>C": 39,
+        "T>G": 40
+      }
+    },
+    "TCGA-13-0913-01": {
+      "AGE": 57,
+      "CANCER_TYPE": "Breast",
+      "MUTATION_COUNT": 318,
+      "MUTATION_SPECTRUM": {
+        "C>A": 87,
+        "C>G": 68,
+        "C>T": 14,
+        "T>A": 27,
+        "T>C": 29,
+        "T>G": 50
+      }
+    },
+    "TCGA-04-1367-01": {
+      "AGE": 53,
+      "CANCER_TYPE": "Lung",
+      "MUTATION_COUNT": 292,
+      "MUTATION_SPECTRUM": {
+        "C>A": 57,
+        "C>G": 84,
+        "C>T": 7,
+        "T>A": 5,
+        "T>C": 38,
+        "T>G": 99
+      }
+    },
+    "TCGA-24-1562-01": {
+      "AGE": 74,
+      "CANCER_TYPE": "Breast",
+      "MUTATION_COUNT": 17,
+      "MUTATION_SPECTRUM": {
+        "C>A": 6,
+        "C>G": 42,
+        "C>T": 62,
+        "T>A": 1,
+        "T>C": 76,
+        "T>G": 85
+      }
+    },
+    "TCGA-13-0885-01": {
+      "AGE": 36,
+      "CANCER_TYPE": "Prostate",
+      "MUTATION_COUNT": 1014,
+      "MUTATION_SPECTRUM": {
+        "C>A": 59,
+        "C>G": 38,
+        "C>T": 74,
+        "T>A": 73,
+        "T>C": 51,
+        "T>G": 32
+      }
+    },
+    "TCGA-13-0890-01": {
+      "AGE": 74,
+      "CANCER_TYPE": "Prostate",
+      "MUTATION_COUNT": 21,
+      "MUTATION_SPECTRUM": {
+        "C>A": 28,
+        "C>G": 80,
+        "C>T": 35,
+        "T>A": 59,
+        "T>C": 15,
+        "T>G": 49
+      }
+    },
+    "TCGA-13-1512-01": {
+      "AGE": 58,
+      "CANCER_TYPE": "Breast",
+      "MUTATION_COUNT": 922,
+      "MUTATION_SPECTRUM": {
+        "C>A": 2,
+        "C>G": 6,
+        "C>T": 65,
+        "T>A": 37,
+        "T>C": 23,
+        "T>G": 44
+      }
+    },
+    "TCGA-23-1030-01": {
+      "AGE": 55,
+      "CANCER_TYPE": null,
+      "MUTATION_COUNT": 283,
+      "MUTATION_SPECTRUM": {
+        "C>A": 7,
+        "C>G": 71,
+        "C>T": 17,
+        "T>A": 52,
+        "T>C": 12,
+        "T>G": 75
+      }
+    },
+    "TCGA-25-1634-01": {
+      "AGE": 35,
+      "CANCER_TYPE": "Breast",
+      "MUTATION_COUNT": 1089,
+      "MUTATION_SPECTRUM": {
+        "C>A": 37,
+        "C>G": 84,
+        "C>T": 10,
+        "T>A": 71,
+        "T>C": 4,
+        "T>G": 55
+      }
+    },
+    "TCGA-24-1555-01": {
+      "AGE": 27,
+      "CANCER_TYPE": "Breast",
+      "MUTATION_COUNT": 84,
+      "MUTATION_SPECTRUM": {
+        "C>A": 39,
+        "C>G": 98,
+        "C>T": 48,
+        "T>A": 87,
+        "T>C": 48,
+        "T>G": 42
+      }
+    },
+    "TCGA-13-0886-01": {
+      "AGE": 52,
+      "CANCER_TYPE": "Lung",
+      "MUTATION_COUNT": 39,
+      "MUTATION_SPECTRUM": {
+        "C>A": 26,
+        "C>G": 47,
+        "C>T": 25,
+        "T>A": 73,
+        "T>C": 25,
+        "T>G": 68
+      }
+    },
+    "TCGA-13-0792-01": {
+      "AGE": 64,
+      "CANCER_TYPE": null,
+      "MUTATION_COUNT": 818,
+      "MUTATION_SPECTRUM": {
+        "C>A": 44,
+        "C>G": 34,
+        "C>T": 35,
+        "T>A": 97,
+        "T>C": 70,
+        "T>G": 34
+      }
+    },
+    "TCGA-24-2293-01": {
+      "AGE": 50,
+      "CANCER_TYPE": "Lung",
+      "MUTATION_COUNT": 34,
+      "MUTATION_SPECTRUM": {
+        "C>A": 32,
+        "C>G": 39,
+        "C>T": 82,
+        "T>A": 5,
+        "T>C": 53,
+        "T>G": 78
+      }
+    },
+    "TCGA-23-1120-01": {
+      "AGE": 63,
+      "CANCER_TYPE": "Prostate",
+      "MUTATION_COUNT": 1,
+      "MUTATION_SPECTRUM": {
+        "C>A": 28,
+        "C>G": 65,
+        "C>T": 7,
+        "T>A": 75,
+        "T>C": 8,
+        "T>G": 60
+      }
+    },
+    "TCGA-57-1584-01": {
+      "AGE": 26,
+      "CANCER_TYPE": "Lung",
+      "MUTATION_COUNT": 145,
+      "MUTATION_SPECTRUM": {
+        "C>A": 18,
+        "C>G": 57,
+        "C>T": 12,
+        "T>A": 87,
+        "T>C": 90,
+        "T>G": 58
+      }
+    },
+    "TCGA-13-0900-01": {
+      "AGE": 53,
+      "CANCER_TYPE": null,
+      "MUTATION_COUNT": 2,
+      "MUTATION_SPECTRUM": {
+        "C>A": 26,
+        "C>G": 63,
+        "C>T": 31,
+        "T>A": 43,
+        "T>C": 21,
+        "T>G": 28
+      }
+    },
+    "TCGA-24-2280-01": {
+      "AGE": 64,
+      "CANCER_TYPE": "Prostate",
+      "MUTATION_COUNT": 2,
+      "MUTATION_SPECTRUM": {
+        "C>A": 63,
+        "C>G": 81,
+        "C>T": 94,
+        "T>A": 38,
+        "T>C": 84,
+        "T>G": 95
+      }
+    },
+    "TCGA-24-0975-01": {
+      "AGE": 69,
+      "CANCER_TYPE": null,
+      "MUTATION_COUNT": 19,
+      "MUTATION_SPECTRUM": {
+        "C>A": 12,
+        "C>G": 7,
+        "C>T": 32,
+        "T>A": 26,
+        "T>C": 52,
+        "T>G": 57
+      }
+    },
+    "TCGA-24-2288-01": {
+      "AGE": 54,
+      "CANCER_TYPE": "Lung",
+      "MUTATION_COUNT": 22,
+      "MUTATION_SPECTRUM": {
+        "C>A": 44,
+        "C>G": 67,
+        "C>T": 74,
+        "T>A": 90,
+        "T>C": 68,
+        "T>G": 94
+      }
+    },
+    "TCGA-24-1417-01": {
+      "AGE": 20,
+      "CANCER_TYPE": "Breast",
+      "MUTATION_COUNT": 3,
+      "MUTATION_SPECTRUM": {
+        "C>A": 13,
+        "C>G": 17,
+        "C>T": 61,
+        "T>A": 92,
+        "T>C": 77,
+        "T>G": 84
+      }
+    },
+    "TCGA-13-1498-01": {
+      "AGE": 55,
+      "CANCER_TYPE": "Breast",
+      "MUTATION_COUNT": 88,
+      "MUTATION_SPECTRUM": {
+        "C>A": 84,
+        "C>G": 57,
+        "C>T": 63,
+        "T>A": 64,
+        "T>C": 59,
+        "T>G": 8
+      }
+    },
+    "TCGA-13-1499-01": {
+      "AGE": 39,
+      "CANCER_TYPE": null,
+      "MUTATION_COUNT": 449,
+      "MUTATION_SPECTRUM": {
+        "C>A": 1,
+        "C>G": 39,
+        "C>T": 38,
+        "T>A": 73,
+        "T>C": 97,
+        "T>G": 45
+      }
+    },
+    "TCGA-13-0726-01": {
+      "AGE": 56,
+      "CANCER_TYPE": null,
+      "MUTATION_COUNT": 2,
+      "MUTATION_SPECTRUM": {
+        "C>A": 100,
+        "C>G": 100,
+        "C>T": 28,
+        "T>A": 10,
+        "T>C": 16,
+        "T>G": 53
+      }
+    },
+    "TCGA-25-2404-01": {
+      "AGE": 42,
+      "CANCER_TYPE": "Lung",
+      "MUTATION_COUNT": 8,
+      "MUTATION_SPECTRUM": {
+        "C>A": 46,
+        "C>G": 81,
+        "C>T": 32,
+        "T>A": 39,
+        "T>C": 88,
+        "T>G": 5
+      }
+    },
+    "TCGA-13-1481-01": {
+      "AGE": 74,
+      "CANCER_TYPE": "Lung",
+      "MUTATION_COUNT": 27,
+      "MUTATION_SPECTRUM": {
+        "C>A": 58,
+        "C>G": 43,
+        "C>T": 27,
+        "T>A": 83,
+        "T>C": 72,
+        "T>G": 67
+      }
+    },
+    "TCGA-10-0930-01": {
+      "AGE": 24,
+      "CANCER_TYPE": "Prostate",
+      "MUTATION_COUNT": 2,
+      "MUTATION_SPECTRUM": {
+        "C>A": 52,
+        "C>G": 28,
+        "C>T": 80,
+        "T>A": 72,
+        "T>C": 77,
+        "T>G": 25
+      }
+    },
+    "TCGA-13-1492-01": {
+      "AGE": 67,
+      "CANCER_TYPE": "Breast",
+      "MUTATION_COUNT": 41,
+      "MUTATION_SPECTRUM": {
+        "C>A": 18,
+        "C>G": 11,
+        "C>T": 52,
+        "T>A": 31,
+        "T>C": 36,
+        "T>G": 83
+      }
+    },
+    "TCGA-13-1505-01": {
+      "AGE": 22,
+      "CANCER_TYPE": null,
+      "MUTATION_COUNT": 64,
+      "MUTATION_SPECTRUM": {
+        "C>A": 16,
+        "C>G": 47,
+        "C>T": 78,
+        "T>A": 84,
+        "T>C": 4,
+        "T>G": 89
+      }
+    },
+    "TCGA-04-1336-01": {
+      "AGE": 22,
+      "CANCER_TYPE": "Prostate",
+      "MUTATION_COUNT": 107,
+      "MUTATION_SPECTRUM": {
+        "C>A": 17,
+        "C>G": 37,
+        "C>T": 31,
+        "T>A": 6,
+        "T>C": 54,
+        "T>G": 35
+      }
+    },
+    "TCGA-24-2261-01": {
+      "AGE": 60,
+      "CANCER_TYPE": null,
+      "MUTATION_COUNT": 1,
+      "MUTATION_SPECTRUM": {
+        "C>A": 87,
+        "C>G": 46,
+        "C>T": 94,
+        "T>A": 85,
+        "T>C": 33,
+        "T>G": 33
+      }
+    },
+    "TCGA-13-0912-01": {
+      "AGE": 32,
+      "CANCER_TYPE": "Prostate",
+      "MUTATION_COUNT": 16,
+      "MUTATION_SPECTRUM": {
+        "C>A": 57,
+        "C>G": 1,
+        "C>T": 53,
+        "T>A": 79,
+        "T>C": 91,
+        "T>G": 30
+      }
+    },
+    "TCGA-36-1580-01": {
+      "AGE": 65,
+      "CANCER_TYPE": null,
+      "MUTATION_COUNT": 189,
+      "MUTATION_SPECTRUM": {
+        "C>A": 84,
+        "C>G": 78,
+        "C>T": 32,
+        "T>A": 47,
+        "T>C": 88,
+        "T>G": 0
+      }
+    },
+    "TCGA-59-2352-01": {
+      "AGE": 39,
+      "CANCER_TYPE": null,
+      "MUTATION_COUNT": 164,
+      "MUTATION_SPECTRUM": {
+        "C>A": 100,
+        "C>G": 8,
+        "C>T": 1,
+        "T>A": 62,
+        "T>C": 90,
+        "T>G": 42
+      }
+    },
+    "TCGA-25-2409-01": {
+      "AGE": 22,
+      "CANCER_TYPE": "Lung",
+      "MUTATION_COUNT": 823,
+      "MUTATION_SPECTRUM": {
+        "C>A": 82,
+        "C>G": 19,
+        "C>T": 10,
+        "T>A": 1,
+        "T>C": 39,
+        "T>G": 81
+      }
+    },
+    "TCGA-61-1919-01": {
+      "AGE": 29,
+      "CANCER_TYPE": "Prostate",
+      "MUTATION_COUNT": 2,
+      "MUTATION_SPECTRUM": {
+        "C>A": 77,
+        "C>G": 4,
+        "C>T": 2,
+        "T>A": 71,
+        "T>C": 62,
+        "T>G": 57
+      }
+    },
+    "TCGA-13-0919-01": {
+      "AGE": 57,
+      "CANCER_TYPE": "Lung",
+      "MUTATION_COUNT": 68,
+      "MUTATION_SPECTRUM": {
+        "C>A": 24,
+        "C>G": 10,
+        "C>T": 20,
+        "T>A": 44,
+        "T>C": 79,
+        "T>G": 72
+      }
+    },
+    "TCGA-09-2050-01": {
+      "AGE": 69,
+      "CANCER_TYPE": "Lung",
+      "MUTATION_COUNT": 47,
+      "MUTATION_SPECTRUM": {
+        "C>A": 28,
+        "C>G": 95,
+        "C>T": 45,
+        "T>A": 16,
+        "T>C": 40,
+        "T>G": 69
+      }
+    },
+    "TCGA-25-1626-01": {
+      "AGE": 67,
+      "CANCER_TYPE": "Breast",
+      "MUTATION_COUNT": 95,
+      "MUTATION_SPECTRUM": {
+        "C>A": 62,
+        "C>G": 68,
+        "C>T": 39,
+        "T>A": 8,
+        "T>C": 66,
+        "T>G": 42
+      }
+    },
+    "TCGA-09-2049-01": {
+      "AGE": 79,
+      "CANCER_TYPE": null,
+      "MUTATION_COUNT": 1087,
+      "MUTATION_SPECTRUM": {
+        "C>A": 67,
+        "C>G": 98,
+        "C>T": 82,
+        "T>A": 71,
+        "T>C": 87,
+        "T>G": 73
+      }
+    },
+    "TCGA-24-1422-01": {
+      "AGE": 48,
+      "CANCER_TYPE": "Prostate",
+      "MUTATION_COUNT": 110,
+      "MUTATION_SPECTRUM": {
+        "C>A": 5,
+        "C>G": 54,
+        "C>T": 51,
+        "T>A": 23,
+        "T>C": 99,
+        "T>G": 70
+      }
+    },
+    "TCGA-24-1416-01": {
+      "AGE": 70,
+      "CANCER_TYPE": "Prostate",
+      "MUTATION_COUNT": 262,
+      "MUTATION_SPECTRUM": {
+        "C>A": 60,
+        "C>G": 50,
+        "C>T": 1,
+        "T>A": 46,
+        "T>C": 1,
+        "T>G": 27
+      }
+    },
+    "TCGA-24-1564-01": {
+      "AGE": 77,
+      "CANCER_TYPE": "Lung",
+      "MUTATION_COUNT": 56,
+      "MUTATION_SPECTRUM": {
+        "C>A": 98,
+        "C>G": 55,
+        "C>T": 29,
+        "T>A": 9,
+        "T>C": 72,
+        "T>G": 84
+      }
+    },
+    "TCGA-61-2088-01": {
+      "AGE": 21,
+      "CANCER_TYPE": "Lung",
+      "MUTATION_COUNT": 18,
+      "MUTATION_SPECTRUM": {
+        "C>A": 84,
+        "C>G": 58,
+        "C>T": 25,
+        "T>A": 36,
+        "T>C": 96,
+        "T>G": 37
+      }
+    },
+    "TCGA-10-0934-01": {
+      "AGE": 61,
+      "CANCER_TYPE": "Breast",
+      "MUTATION_COUNT": 11,
+      "MUTATION_SPECTRUM": {
+        "C>A": 25,
+        "C>G": 36,
+        "C>T": 86,
+        "T>A": 29,
+        "T>C": 95,
+        "T>G": 24
+      }
+    },
+    "TCGA-61-2003-01": {
+      "AGE": 20,
+      "CANCER_TYPE": null,
+      "MUTATION_COUNT": 25,
+      "MUTATION_SPECTRUM": {
+        "C>A": 14,
+        "C>G": 54,
+        "C>T": 46,
+        "T>A": 31,
+        "T>C": 22,
+        "T>G": 6
+      }
+    },
+    "TCGA-13-0714-01": {
+      "AGE": 49,
+      "CANCER_TYPE": "Breast",
+      "MUTATION_COUNT": 925,
+      "MUTATION_SPECTRUM": {
+        "C>A": 13,
+        "C>G": 81,
+        "C>T": 54,
+        "T>A": 1,
+        "T>C": 69,
+        "T>G": 89
+      }
+    },
+    "TCGA-13-1510-01": {
+      "AGE": 37,
+      "CANCER_TYPE": null,
+      "MUTATION_COUNT": 25,
+      "MUTATION_SPECTRUM": {
+        "C>A": 47,
+        "C>G": 2,
+        "C>T": 4,
+        "T>A": 92,
+        "T>C": 29,
+        "T>G": 83
+      }
+    },
+    "TCGA-36-1576-01": {
+      "AGE": 53,
+      "CANCER_TYPE": "Prostate",
+      "MUTATION_COUNT": 52,
+      "MUTATION_SPECTRUM": {
+        "C>A": 49,
+        "C>G": 19,
+        "C>T": 75,
+        "T>A": 25,
+        "T>C": 48,
+        "T>G": 96
+      }
+    },
+    "TCGA-25-1329-01": {
+      "AGE": 64,
+      "CANCER_TYPE": "Prostate",
+      "MUTATION_COUNT": 41,
+      "MUTATION_SPECTRUM": {
+        "C>A": 30,
+        "C>G": 10,
+        "C>T": 38,
+        "T>A": 46,
+        "T>C": 63,
+        "T>G": 58
+      }
+    },
+    "TCGA-04-1337-01": {
+      "AGE": 66,
+      "CANCER_TYPE": "Prostate",
+      "MUTATION_COUNT": 9,
+      "MUTATION_SPECTRUM": {
+        "C>A": 40,
+        "C>G": 92,
+        "C>T": 21,
+        "T>A": 69,
+        "T>C": 6,
+        "T>G": 31
+      }
+    },
+    "TCGA-24-1428-01": {
+      "AGE": 68,
+      "CANCER_TYPE": "Breast",
+      "MUTATION_COUNT": 51,
+      "MUTATION_SPECTRUM": {
+        "C>A": 1,
+        "C>G": 5,
+        "C>T": 30,
+        "T>A": 20,
+        "T>C": 26,
+        "T>G": 16
+      }
+    },
+    "TCGA-04-1332-01": {
+      "AGE": 27,
+      "CANCER_TYPE": "Lung",
+      "MUTATION_COUNT": 7,
+      "MUTATION_SPECTRUM": {
+        "C>A": 65,
+        "C>G": 15,
+        "C>T": 36,
+        "T>A": 68,
+        "T>C": 36,
+        "T>G": 24
+      }
+    },
+    "TCGA-04-1349-01": {
+      "AGE": 31,
+      "CANCER_TYPE": "Prostate",
+      "MUTATION_COUNT": 6,
+      "MUTATION_SPECTRUM": {
+        "C>A": 29,
+        "C>G": 98,
+        "C>T": 0,
+        "T>A": 11,
+        "T>C": 24,
+        "T>G": 79
+      }
+    },
+    "TCGA-13-0791-01": {
+      "AGE": 40,
+      "CANCER_TYPE": "Prostate",
+      "MUTATION_COUNT": 145,
+      "MUTATION_SPECTRUM": {
+        "C>A": 68,
+        "C>G": 33,
+        "C>T": 78,
+        "T>A": 53,
+        "T>C": 16,
+        "T>G": 97
+      }
+    },
+    "TCGA-24-2019-01": {
+      "AGE": 70,
+      "CANCER_TYPE": "Breast",
+      "MUTATION_COUNT": 64,
+      "MUTATION_SPECTRUM": {
+        "C>A": 58,
+        "C>G": 82,
+        "C>T": 56,
+        "T>A": 38,
+        "T>C": 20,
+        "T>G": 5
+      }
+    },
+    "TCGA-24-1425-01": {
+      "AGE": 47,
+      "CANCER_TYPE": "Lung",
+      "MUTATION_COUNT": 2,
+      "MUTATION_SPECTRUM": {
+        "C>A": 96,
+        "C>G": 19,
+        "C>T": 31,
+        "T>A": 59,
+        "T>C": 28,
+        "T>G": 85
+      }
+    },
+    "TCGA-24-1423-01": {
+      "AGE": 72,
+      "CANCER_TYPE": "Prostate",
+      "MUTATION_COUNT": 2,
+      "MUTATION_SPECTRUM": {
+        "C>A": 67,
+        "C>G": 50,
+        "C>T": 95,
+        "T>A": 27,
+        "T>C": 54,
+        "T>G": 16
+      }
+    },
+    "TCGA-10-0926-01": {
+      "AGE": 35,
+      "CANCER_TYPE": null,
+      "MUTATION_COUNT": 8,
+      "MUTATION_SPECTRUM": {
+        "C>A": 38,
+        "C>G": 70,
+        "C>T": 83,
+        "T>A": 72,
+        "T>C": 39,
+        "T>G": 58
+      }
+    },
+    "TCGA-13-0760-01": {
+      "AGE": 47,
+      "CANCER_TYPE": "Lung",
+      "MUTATION_COUNT": 4,
+      "MUTATION_SPECTRUM": {
+        "C>A": 70,
+        "C>G": 46,
+        "C>T": 74,
+        "T>A": 92,
+        "T>C": 34,
+        "T>G": 67
+      }
+    },
+    "TCGA-24-1556-01": {
+      "AGE": 48,
+      "CANCER_TYPE": null,
+      "MUTATION_COUNT": 172,
+      "MUTATION_SPECTRUM": {
+        "C>A": 13,
+        "C>G": 64,
+        "C>T": 60,
+        "T>A": 38,
+        "T>C": 44,
+        "T>G": 35
+      }
+    },
+    "TCGA-24-1558-01": {
+      "AGE": 67,
+      "CANCER_TYPE": "Prostate",
+      "MUTATION_COUNT": 638,
+      "MUTATION_SPECTRUM": {
+        "C>A": 57,
+        "C>G": 82,
+        "C>T": 45,
+        "T>A": 22,
+        "T>C": 42,
+        "T>G": 88
+      }
+    },
+    "TCGA-24-1616-01": {
+      "AGE": 66,
+      "CANCER_TYPE": "Lung",
+      "MUTATION_COUNT": 966,
+      "MUTATION_SPECTRUM": {
+        "C>A": 40,
+        "C>G": 31,
+        "C>T": 24,
+        "T>A": 56,
+        "T>C": 33,
+        "T>G": 19
+      }
+    },
+    "TCGA-24-1604-01": {
+      "AGE": 36,
+      "CANCER_TYPE": "Prostate",
+      "MUTATION_COUNT": 55,
+      "MUTATION_SPECTRUM": {
+        "C>A": 39,
+        "C>G": 74,
+        "C>T": 74,
+        "T>A": 52,
+        "T>C": 89,
+        "T>G": 3
+      }
+    },
+    "TCGA-09-1659-01": {
+      "AGE": 80,
+      "CANCER_TYPE": null,
+      "MUTATION_COUNT": 3,
+      "MUTATION_SPECTRUM": {
+        "C>A": 56,
+        "C>G": 1,
+        "C>T": 62,
+        "T>A": 41,
+        "T>C": 45,
+        "T>G": 23
+      }
+    },
+    "TCGA-24-1413-01": {
+      "AGE": 28,
+      "CANCER_TYPE": "Lung",
+      "MUTATION_COUNT": 442,
+      "MUTATION_SPECTRUM": {
+        "C>A": 38,
+        "C>G": 98,
+        "C>T": 20,
+        "T>A": 15,
+        "T>C": 20,
+        "T>G": 95
+      }
+    },
+    "TCGA-09-1662-01": {
+      "AGE": 59,
+      "CANCER_TYPE": "Breast",
+      "MUTATION_COUNT": 4,
+      "MUTATION_SPECTRUM": {
+        "C>A": 79,
+        "C>G": 26,
+        "C>T": 83,
+        "T>A": 35,
+        "T>C": 3,
+        "T>G": 57
+      }
+    },
+    "TCGA-13-0724-01": {
+      "AGE": 37,
+      "CANCER_TYPE": "Breast",
+      "MUTATION_COUNT": 921,
+      "MUTATION_SPECTRUM": {
+        "C>A": 58,
+        "C>G": 64,
+        "C>T": 53,
+        "T>A": 98,
+        "T>C": 74,
+        "T>G": 94
+      }
+    },
+    "TCGA-13-1484-01": {
+      "AGE": 20,
+      "CANCER_TYPE": "Breast",
+      "MUTATION_COUNT": 1,
+      "MUTATION_SPECTRUM": {
+        "C>A": 83,
+        "C>G": 41,
+        "C>T": 95,
+        "T>A": 44,
+        "T>C": 26,
+        "T>G": 62
+      }
+    },
+    "TCGA-24-2254-01": {
+      "AGE": 72,
+      "CANCER_TYPE": "Prostate",
+      "MUTATION_COUNT": 61,
+      "MUTATION_SPECTRUM": {
+        "C>A": 34,
+        "C>G": 75,
+        "C>T": 76,
+        "T>A": 91,
+        "T>C": 30,
+        "T>G": 81
+      }
+    },
+    "TCGA-61-2101-01": {
+      "AGE": 47,
+      "CANCER_TYPE": "Lung",
+      "MUTATION_COUNT": 150,
+      "MUTATION_SPECTRUM": {
+        "C>A": 75,
+        "C>G": 42,
+        "C>T": 7,
+        "T>A": 63,
+        "T>C": 75,
+        "T>G": 63
+      }
+    },
+    "TCGA-09-0366-01": {
+      "AGE": 59,
+      "CANCER_TYPE": null,
+      "MUTATION_COUNT": 15,
+      "MUTATION_SPECTRUM": {
+        "C>A": 68,
+        "C>G": 3,
+        "C>T": 9,
+        "T>A": 31,
+        "T>C": 82,
+        "T>G": 94
+      }
+    },
+    "TCGA-09-2053-01": {
+      "AGE": 53,
+      "CANCER_TYPE": "Prostate",
+      "MUTATION_COUNT": 1,
+      "MUTATION_SPECTRUM": {
+        "C>A": 39,
+        "C>G": 53,
+        "C>T": 32,
+        "T>A": 85,
+        "T>C": 25,
+        "T>G": 20
+      }
+    },
+    "TCGA-24-2024-01": {
+      "AGE": 71,
+      "CANCER_TYPE": "Breast",
+      "MUTATION_COUNT": 7,
+      "MUTATION_SPECTRUM": {
+        "C>A": 20,
+        "C>G": 37,
+        "C>T": 52,
+        "T>A": 11,
+        "T>C": 98,
+        "T>G": 75
+      }
+    },
+    "TCGA-57-1993-01": {
+      "AGE": 58,
+      "CANCER_TYPE": null,
+      "MUTATION_COUNT": 273,
+      "MUTATION_SPECTRUM": {
+        "C>A": 76,
+        "C>G": 72,
+        "C>T": 75,
+        "T>A": 63,
+        "T>C": 26,
+        "T>G": 45
+      }
+    },
+    "TCGA-13-0751-01": {
+      "AGE": 33,
+      "CANCER_TYPE": null,
+      "MUTATION_COUNT": 9,
+      "MUTATION_SPECTRUM": {
+        "C>A": 30,
+        "C>G": 50,
+        "C>T": 21,
+        "T>A": 4,
+        "T>C": 27,
+        "T>G": 13
+      }
+    },
+    "TCGA-10-0928-01": {
+      "AGE": 58,
+      "CANCER_TYPE": "Breast",
+      "MUTATION_COUNT": 150,
+      "MUTATION_SPECTRUM": {
+        "C>A": 34,
+        "C>G": 95,
+        "C>T": 56,
+        "T>A": 49,
+        "T>C": 71,
+        "T>G": 59
+      }
+    },
+    "TCGA-04-1525-01": {
+      "AGE": 74,
+      "CANCER_TYPE": "Breast",
+      "MUTATION_COUNT": 48,
+      "MUTATION_SPECTRUM": {
+        "C>A": 88,
+        "C>G": 54,
+        "C>T": 98,
+        "T>A": 9,
+        "T>C": 7,
+        "T>G": 56
+      }
+    },
+    "TCGA-23-1022-01": {
+      "AGE": 65,
+      "CANCER_TYPE": "Lung",
+      "MUTATION_COUNT": 718,
+      "MUTATION_SPECTRUM": {
+        "C>A": 93,
+        "C>G": 51,
+        "C>T": 20,
+        "T>A": 20,
+        "T>C": 25,
+        "T>G": 87
+      }
+    },
+    "TCGA-30-1862-01": {
+      "AGE": 78,
+      "CANCER_TYPE": null,
+      "MUTATION_COUNT": 2,
+      "MUTATION_SPECTRUM": {
+        "C>A": 29,
+        "C>G": 36,
+        "C>T": 63,
+        "T>A": 74,
+        "T>C": 49,
+        "T>G": 60
+      }
+    },
+    "TCGA-13-0765-01": {
+      "AGE": 50,
+      "CANCER_TYPE": "Prostate",
+      "MUTATION_COUNT": 46,
+      "MUTATION_SPECTRUM": {
+        "C>A": 73,
+        "C>G": 18,
+        "C>T": 97,
+        "T>A": 45,
+        "T>C": 45,
+        "T>G": 58
+      }
+    },
+    "TCGA-31-1953-01": {
+      "AGE": 76,
+      "CANCER_TYPE": "Lung",
+      "MUTATION_COUNT": 3,
+      "MUTATION_SPECTRUM": {
+        "C>A": 26,
+        "C>G": 27,
+        "C>T": 98,
+        "T>A": 30,
+        "T>C": 12,
+        "T>G": 21
+      }
+    },
+    "TCGA-04-1514-01": {
+      "AGE": 24,
+      "CANCER_TYPE": "Breast",
+      "MUTATION_COUNT": 88,
+      "MUTATION_SPECTRUM": {
+        "C>A": 20,
+        "C>G": 88,
+        "C>T": 20,
+        "T>A": 55,
+        "T>C": 32,
+        "T>G": 32
+      }
+    },
+    "TCGA-13-1509-01": {
+      "AGE": 28,
+      "CANCER_TYPE": "Prostate",
+      "MUTATION_COUNT": 129,
+      "MUTATION_SPECTRUM": {
+        "C>A": 43,
+        "C>G": 27,
+        "C>T": 44,
+        "T>A": 16,
+        "T>C": 45,
+        "T>G": 7
+      }
+    },
+    "TCGA-24-1419-01": {
+      "AGE": 69,
+      "CANCER_TYPE": null,
+      "MUTATION_COUNT": 1005,
+      "MUTATION_SPECTRUM": {
+        "C>A": 89,
+        "C>G": 69,
+        "C>T": 38,
+        "T>A": 42,
+        "T>C": 78,
+        "T>G": 44
+      }
+    },
+    "TCGA-25-1321-01": {
+      "AGE": 41,
+      "CANCER_TYPE": "Prostate",
+      "MUTATION_COUNT": 936,
+      "MUTATION_SPECTRUM": {
+        "C>A": 15,
+        "C>G": 20,
+        "C>T": 52,
+        "T>A": 97,
+        "T>C": 32,
+        "T>G": 32
+      }
+    },
+    "TCGA-20-0987-01": {
+      "AGE": 29,
+      "CANCER_TYPE": null,
+      "MUTATION_COUNT": 1076,
+      "MUTATION_SPECTRUM": {
+        "C>A": 75,
+        "C>G": 51,
+        "C>T": 74,
+        "T>A": 92,
+        "T>C": 36,
+        "T>G": 88
+      }
+    },
+    "TCGA-23-1024-01": {
+      "AGE": 52,
+      "CANCER_TYPE": "Prostate",
+      "MUTATION_COUNT": 28,
+      "MUTATION_SPECTRUM": {
+        "C>A": 31,
+        "C>G": 80,
+        "C>T": 86,
+        "T>A": 54,
+        "T>C": 43,
+        "T>G": 78
+      }
+    },
+    "TCGA-24-2290-01": {
+      "AGE": 59,
+      "CANCER_TYPE": "Prostate",
+      "MUTATION_COUNT": 3,
+      "MUTATION_SPECTRUM": {
+        "C>A": 44,
+        "C>G": 50,
+        "C>T": 33,
+        "T>A": 55,
+        "T>C": 80,
+        "T>G": 62
+      }
+    },
+    "TCGA-23-1124-01": {
+      "AGE": 34,
+      "CANCER_TYPE": null,
+      "MUTATION_COUNT": 4,
+      "MUTATION_SPECTRUM": {
+        "C>A": 49,
+        "C>G": 45,
+        "C>T": 74,
+        "T>A": 72,
+        "T>C": 67,
+        "T>G": 28
+      }
+    },
+    "TCGA-61-1736-01": {
+      "AGE": 71,
+      "CANCER_TYPE": "Prostate",
+      "MUTATION_COUNT": 139,
+      "MUTATION_SPECTRUM": {
+        "C>A": 19,
+        "C>G": 20,
+        "C>T": 49,
+        "T>A": 96,
+        "T>C": 46,
+        "T>G": 87
+      }
+    },
+    "TCGA-13-0800-01": {
+      "AGE": 75,
+      "CANCER_TYPE": null,
+      "MUTATION_COUNT": 1010,
+      "MUTATION_SPECTRUM": {
+        "C>A": 24,
+        "C>G": 30,
+        "C>T": 54,
+        "T>A": 73,
+        "T>C": 47,
+        "T>G": 99
+      }
+    },
+    "TCGA-24-1434-01": {
+      "AGE": 40,
+      "CANCER_TYPE": "Breast",
+      "MUTATION_COUNT": 3,
+      "MUTATION_SPECTRUM": {
+        "C>A": 68,
+        "C>G": 88,
+        "C>T": 93,
+        "T>A": 91,
+        "T>C": 92,
+        "T>G": 76
+      }
+    },
+    "TCGA-04-1517-01": {
+      "AGE": 39,
+      "CANCER_TYPE": "Prostate",
+      "MUTATION_COUNT": 911,
+      "MUTATION_SPECTRUM": {
+        "C>A": 40,
+        "C>G": 85,
+        "C>T": 55,
+        "T>A": 44,
+        "T>C": 30,
+        "T>G": 51
+      }
+    },
+    "TCGA-09-1661-01": {
+      "AGE": 69,
+      "CANCER_TYPE": "Breast",
+      "MUTATION_COUNT": 9,
+      "MUTATION_SPECTRUM": {
+        "C>A": 77,
+        "C>G": 12,
+        "C>T": 65,
+        "T>A": 5,
+        "T>C": 35,
+        "T>G": 50
+      }
+    },
+    "TCGA-61-1995-01": {
+      "AGE": 26,
+      "CANCER_TYPE": "Prostate",
+      "MUTATION_COUNT": 17,
+      "MUTATION_SPECTRUM": {
+        "C>A": 83,
+        "C>G": 44,
+        "C>T": 22,
+        "T>A": 86,
+        "T>C": 69,
+        "T>G": 52
+      }
+    },
+    "TCGA-24-1614-01": {
+      "AGE": 59,
+      "CANCER_TYPE": null,
+      "MUTATION_COUNT": 539,
+      "MUTATION_SPECTRUM": {
+        "C>A": 11,
+        "C>G": 7,
+        "C>T": 45,
+        "T>A": 45,
+        "T>C": 39,
+        "T>G": 85
+      }
+    },
+    "TCGA-36-1569-01": {
+      "AGE": 63,
+      "CANCER_TYPE": null,
+      "MUTATION_COUNT": 90,
+      "MUTATION_SPECTRUM": {
+        "C>A": 55,
+        "C>G": 33,
+        "C>T": 77,
+        "T>A": 36,
+        "T>C": 76,
+        "T>G": 67
+      }
+    },
+    "TCGA-24-2271-01": {
+      "AGE": 29,
+      "CANCER_TYPE": "Breast",
+      "MUTATION_COUNT": 1,
+      "MUTATION_SPECTRUM": {
+        "C>A": 70,
+        "C>G": 63,
+        "C>T": 36,
+        "T>A": 3,
+        "T>C": 41,
+        "T>G": 38
+      }
+    },
+    "TCGA-23-1123-01": {
+      "AGE": 31,
+      "CANCER_TYPE": "Prostate",
+      "MUTATION_COUNT": 50,
+      "MUTATION_SPECTRUM": {
+        "C>A": 29,
+        "C>G": 38,
+        "C>T": 81,
+        "T>A": 86,
+        "T>C": 92,
+        "T>G": 34
+      }
+    },
+    "TCGA-13-1507-01": {
+      "AGE": 69,
+      "CANCER_TYPE": null,
+      "MUTATION_COUNT": 10,
+      "MUTATION_SPECTRUM": {
+        "C>A": 43,
+        "C>G": 98,
+        "C>T": 46,
+        "T>A": 59,
+        "T>C": 58,
+        "T>G": 71
+      }
+    },
+    "TCGA-13-0899-01": {
+      "AGE": 71,
+      "CANCER_TYPE": "Prostate",
+      "MUTATION_COUNT": 947,
+      "MUTATION_SPECTRUM": {
+        "C>A": 66,
+        "C>G": 61,
+        "C>T": 69,
+        "T>A": 13,
+        "T>C": 95,
+        "T>G": 34
+      }
+    },
+    "TCGA-23-1110-01": {
+      "AGE": 68,
+      "CANCER_TYPE": "Lung",
+      "MUTATION_COUNT": 1,
+      "MUTATION_SPECTRUM": {
+        "C>A": 71,
+        "C>G": 97,
+        "C>T": 48,
+        "T>A": 14,
+        "T>C": 83,
+        "T>G": 45
+      }
+    },
+    "TCGA-25-1319-01": {
+      "AGE": 78,
+      "CANCER_TYPE": "Breast",
+      "MUTATION_COUNT": 238,
+      "MUTATION_SPECTRUM": {
+        "C>A": 81,
+        "C>G": 44,
+        "C>T": 33,
+        "T>A": 46,
+        "T>C": 49,
+        "T>G": 0
+      }
+    },
+    "TCGA-24-1548-01": {
+      "AGE": 25,
+      "CANCER_TYPE": "Breast",
+      "MUTATION_COUNT": 3,
+      "MUTATION_SPECTRUM": {
+        "C>A": 89,
+        "C>G": 82,
+        "C>T": 60,
+        "T>A": 47,
+        "T>C": 14,
+        "T>G": 13
+      }
+    },
+    "TCGA-13-0910-01": {
+      "AGE": 72,
+      "CANCER_TYPE": "Prostate",
+      "MUTATION_COUNT": 1,
+      "MUTATION_SPECTRUM": {
+        "C>A": 96,
+        "C>G": 68,
+        "C>T": 4,
+        "T>A": 99,
+        "T>C": 26,
+        "T>G": 82
+      }
+    },
+    "TCGA-04-1346-01": {
+      "AGE": 48,
+      "CANCER_TYPE": null,
+      "MUTATION_COUNT": 1,
+      "MUTATION_SPECTRUM": {
+        "C>A": 99,
+        "C>G": 43,
+        "C>T": 86,
+        "T>A": 56,
+        "T>C": 15,
+        "T>G": 74
+      }
+    },
+    "TCGA-04-1350-01": {
+      "AGE": 38,
+      "CANCER_TYPE": "Lung",
+      "MUTATION_COUNT": 689,
+      "MUTATION_SPECTRUM": {
+        "C>A": 80,
+        "C>G": 7,
+        "C>T": 7,
+        "T>A": 47,
+        "T>C": 88,
+        "T>G": 48
+      }
+    },
+    "TCGA-25-1326-01": {
+      "AGE": 44,
+      "CANCER_TYPE": "Lung",
+      "MUTATION_COUNT": 28,
+      "MUTATION_SPECTRUM": {
+        "C>A": 7,
+        "C>G": 13,
+        "C>T": 96,
+        "T>A": 77,
+        "T>C": 32,
+        "T>G": 16
+      }
+    },
+    "TCGA-24-1549-01": {
+      "AGE": 36,
+      "CANCER_TYPE": "Prostate",
+      "MUTATION_COUNT": 39,
+      "MUTATION_SPECTRUM": {
+        "C>A": 85,
+        "C>G": 10,
+        "C>T": 94,
+        "T>A": 20,
+        "T>C": 93,
+        "T>G": 51
+      }
+    },
+    "TCGA-13-0891-01": {
+      "AGE": 49,
+      "CANCER_TYPE": "Lung",
+      "MUTATION_COUNT": 22,
+      "MUTATION_SPECTRUM": {
+        "C>A": 56,
+        "C>G": 50,
+        "C>T": 65,
+        "T>A": 61,
+        "T>C": 66,
+        "T>G": 60
+      }
+    },
+    "TCGA-13-1411-01": {
+      "AGE": 79,
+      "CANCER_TYPE": "Prostate",
+      "MUTATION_COUNT": 191,
+      "MUTATION_SPECTRUM": {
+        "C>A": 28,
+        "C>G": 97,
+        "C>T": 86,
+        "T>A": 3,
+        "T>C": 34,
+        "T>G": 74
+      }
+    },
+    "TCGA-24-2260-01": {
+      "AGE": 34,
+      "CANCER_TYPE": "Prostate",
+      "MUTATION_COUNT": 13,
+      "MUTATION_SPECTRUM": {
+        "C>A": 64,
+        "C>G": 32,
+        "C>T": 82,
+        "T>A": 56,
+        "T>C": 81,
+        "T>G": 55
+      }
+    },
+    "TCGA-04-1342-01": {
+      "AGE": 28,
+      "CANCER_TYPE": null,
+      "MUTATION_COUNT": 621,
+      "MUTATION_SPECTRUM": {
+        "C>A": 16,
+        "C>G": 26,
+        "C>T": 35,
+        "T>A": 13,
+        "T>C": 63,
+        "T>G": 1
+      }
+    },
+    "TCGA-13-0723-01": {
+      "AGE": 59,
+      "CANCER_TYPE": "Lung",
+      "MUTATION_COUNT": 121,
+      "MUTATION_SPECTRUM": {
+        "C>A": 16,
+        "C>G": 99,
+        "C>T": 22,
+        "T>A": 93,
+        "T>C": 91,
+        "T>G": 70
+      }
+    },
+    "TCGA-24-2289-01": {
+      "AGE": 33,
+      "CANCER_TYPE": "Breast",
+      "MUTATION_COUNT": 7,
+      "MUTATION_SPECTRUM": {
+        "C>A": 98,
+        "C>G": 31,
+        "C>T": 35,
+        "T>A": 80,
+        "T>C": 32,
+        "T>G": 44
+      }
+    },
+    "TCGA-59-2354-01": {
+      "AGE": 75,
+      "CANCER_TYPE": null,
+      "MUTATION_COUNT": 8,
+      "MUTATION_SPECTRUM": {
+        "C>A": 96,
+        "C>G": 34,
+        "C>T": 21,
+        "T>A": 32,
+        "T>C": 19,
+        "T>G": 50
+      }
+    },
+    "TCGA-59-2350-01": {
+      "AGE": 29,
+      "CANCER_TYPE": null,
+      "MUTATION_COUNT": 16,
+      "MUTATION_SPECTRUM": {
+        "C>A": 6,
+        "C>G": 27,
+        "C>T": 95,
+        "T>A": 44,
+        "T>C": 8,
+        "T>G": 22
+      }
+    },
+    "TCGA-59-2363-01": {
+      "AGE": 23,
+      "CANCER_TYPE": "Breast",
+      "MUTATION_COUNT": 1,
+      "MUTATION_SPECTRUM": {
+        "C>A": 68,
+        "C>G": 38,
+        "C>T": 24,
+        "T>A": 74,
+        "T>C": 85,
+        "T>G": 75
+      }
+    },
+    "TCGA-13-0762-01": {
+      "AGE": 53,
+      "CANCER_TYPE": "Prostate",
+      "MUTATION_COUNT": 1,
+      "MUTATION_SPECTRUM": {
+        "C>A": 82,
+        "C>G": 8,
+        "C>T": 3,
+        "T>A": 22,
+        "T>C": 36,
+        "T>G": 7
+      }
+    },
+    "TCGA-59-2351-01": {
+      "AGE": 63,
+      "CANCER_TYPE": "Prostate",
+      "MUTATION_COUNT": 6,
+      "MUTATION_SPECTRUM": {
+        "C>A": 50,
+        "C>G": 12,
+        "C>T": 59,
+        "T>A": 93,
+        "T>C": 76,
+        "T>G": 48
+      }
+    },
+    "TCGA-25-2398-01": {
+      "AGE": 55,
+      "CANCER_TYPE": null,
+      "MUTATION_COUNT": 2,
+      "MUTATION_SPECTRUM": {
+        "C>A": 44,
+        "C>G": 76,
+        "C>T": 37,
+        "T>A": 33,
+        "T>C": 78,
+        "T>G": 32
+      }
+    },
+    "TCGA-25-1315-01": {
+      "AGE": 66,
+      "CANCER_TYPE": null,
+      "MUTATION_COUNT": 1,
+      "MUTATION_SPECTRUM": {
+        "C>A": 78,
+        "C>G": 58,
+        "C>T": 2,
+        "T>A": 91,
+        "T>C": 37,
+        "T>G": 66
+      }
+    },
+    "TCGA-13-1497-01": {
+      "AGE": 46,
+      "CANCER_TYPE": "Breast",
+      "MUTATION_COUNT": 130,
+      "MUTATION_SPECTRUM": {
+        "C>A": 74,
+        "C>G": 81,
+        "C>T": 99,
+        "T>A": 60,
+        "T>C": 78,
+        "T>G": 9
+      }
+    },
+    "TCGA-30-1853-01": {
+      "AGE": 25,
+      "CANCER_TYPE": "Prostate",
+      "MUTATION_COUNT": 3,
+      "MUTATION_SPECTRUM": {
+        "C>A": 80,
+        "C>G": 52,
+        "C>T": 84,
+        "T>A": 7,
+        "T>C": 46,
+        "T>G": 24
+      }
+    },
+    "TCGA-57-1582-01": {
+      "AGE": 63,
+      "CANCER_TYPE": "Breast",
+      "MUTATION_COUNT": 5,
+      "MUTATION_SPECTRUM": {
+        "C>A": 1,
+        "C>G": 98,
+        "C>T": 71,
+        "T>A": 25,
+        "T>C": 25,
+        "T>G": 39
+      }
+    },
+    "TCGA-24-0966-01": {
+      "AGE": 37,
+      "CANCER_TYPE": null,
+      "MUTATION_COUNT": 541,
+      "MUTATION_SPECTRUM": {
+        "C>A": 18,
+        "C>G": 51,
+        "C>T": 52,
+        "T>A": 27,
+        "T>C": 35,
+        "T>G": 79
+      }
+    },
+    "TCGA-24-1557-01": {
+      "AGE": 57,
+      "CANCER_TYPE": "Breast",
+      "MUTATION_COUNT": 82,
+      "MUTATION_SPECTRUM": {
+        "C>A": 95,
+        "C>G": 43,
+        "C>T": 19,
+        "T>A": 14,
+        "T>C": 82,
+        "T>G": 8
+      }
+    },
+    "TCGA-59-2355-01": {
+      "AGE": 43,
+      "CANCER_TYPE": "Lung",
+      "MUTATION_COUNT": 2,
+      "MUTATION_SPECTRUM": {
+        "C>A": 96,
+        "C>G": 79,
+        "C>T": 72,
+        "T>A": 15,
+        "T>C": 79,
+        "T>G": 83
+      }
+    },
+    "TCGA-10-0927-01": {
+      "AGE": 50,
+      "CANCER_TYPE": "Lung",
+      "MUTATION_COUNT": 187,
+      "MUTATION_SPECTRUM": {
+        "C>A": 4,
+        "C>G": 73,
+        "C>T": 4,
+        "T>A": 71,
+        "T>C": 16,
+        "T>G": 66
+      }
+    },
+    "TCGA-09-2044-01": {
+      "AGE": 28,
+      "CANCER_TYPE": "Breast",
+      "MUTATION_COUNT": 195,
+      "MUTATION_SPECTRUM": {
+        "C>A": 49,
+        "C>G": 4,
+        "C>T": 16,
+        "T>A": 36,
+        "T>C": 76,
+        "T>G": 23
+      }
+    },
+    "TCGA-13-0906-01": {
+      "AGE": 36,
+      "CANCER_TYPE": "Prostate",
+      "MUTATION_COUNT": 17,
+      "MUTATION_SPECTRUM": {
+        "C>A": 2,
+        "C>G": 90,
+        "C>T": 65,
+        "T>A": 92,
+        "T>C": 26,
+        "T>G": 18
+      }
+    },
+    "TCGA-25-1627-01": {
+      "AGE": 49,
+      "CANCER_TYPE": "Prostate",
+      "MUTATION_COUNT": 59,
+      "MUTATION_SPECTRUM": {
+        "C>A": 84,
+        "C>G": 43,
+        "C>T": 52,
+        "T>A": 26,
+        "T>C": 55,
+        "T>G": 28
+      }
+    },
+    "TCGA-13-1482-01": {
+      "AGE": 63,
+      "CANCER_TYPE": "Prostate",
+      "MUTATION_COUNT": 15,
+      "MUTATION_SPECTRUM": {
+        "C>A": 79,
+        "C>G": 15,
+        "C>T": 20,
+        "T>A": 56,
+        "T>C": 18,
+        "T>G": 64
+      }
+    },
+    "TCGA-24-2281-01": {
+      "AGE": 22,
+      "CANCER_TYPE": "Breast",
+      "MUTATION_COUNT": 169,
+      "MUTATION_SPECTRUM": {
+        "C>A": 26,
+        "C>G": 30,
+        "C>T": 79,
+        "T>A": 31,
+        "T>C": 18,
+        "T>G": 94
+      }
+    },
+    "TCGA-13-0889-01": {
+      "AGE": 69,
+      "CANCER_TYPE": null,
+      "MUTATION_COUNT": 65,
+      "MUTATION_SPECTRUM": {
+        "C>A": 4,
+        "C>G": 36,
+        "C>T": 14,
+        "T>A": 99,
+        "T>C": 10,
+        "T>G": 86
+      }
+    },
+    "TCGA-61-2016-01": {
+      "AGE": 30,
+      "CANCER_TYPE": null,
+      "MUTATION_COUNT": 256,
+      "MUTATION_SPECTRUM": {
+        "C>A": 35,
+        "C>G": 88,
+        "C>T": 91,
+        "T>A": 7,
+        "T>C": 13,
+        "T>G": 96
+      }
+    },
+    "TCGA-04-1362-01": {
+      "AGE": 71,
+      "CANCER_TYPE": "Breast",
+      "MUTATION_COUNT": 5,
+      "MUTATION_SPECTRUM": {
+        "C>A": 78,
+        "C>G": 53,
+        "C>T": 36,
+        "T>A": 76,
+        "T>C": 57,
+        "T>G": 92
+      }
+    },
+    "TCGA-13-0717-01": {
+      "AGE": 45,
+      "CANCER_TYPE": "Breast",
+      "MUTATION_COUNT": 2,
+      "MUTATION_SPECTRUM": {
+        "C>A": 79,
+        "C>G": 82,
+        "C>T": 7,
+        "T>A": 7,
+        "T>C": 12,
+        "T>G": 10
+      }
+    },
+    "TCGA-61-2104-01": {
+      "AGE": 66,
+      "CANCER_TYPE": "Prostate",
+      "MUTATION_COUNT": 7,
+      "MUTATION_SPECTRUM": {
+        "C>A": 84,
+        "C>G": 4,
+        "C>T": 6,
+        "T>A": 46,
+        "T>C": 7,
+        "T>G": 31
+      }
+    },
+    "TCGA-10-0938-01": {
+      "AGE": 61,
+      "CANCER_TYPE": "Prostate",
+      "MUTATION_COUNT": 64,
+      "MUTATION_SPECTRUM": {
+        "C>A": 46,
+        "C>G": 23,
+        "C>T": 34,
+        "T>A": 88,
+        "T>C": 25,
+        "T>G": 21
+      }
+    },
+    "TCGA-24-2035-01": {
+      "AGE": 21,
+      "CANCER_TYPE": "Breast",
+      "MUTATION_COUNT": 12,
+      "MUTATION_SPECTRUM": {
+        "C>A": 71,
+        "C>G": 3,
+        "C>T": 29,
+        "T>A": 81,
+        "T>C": 10,
+        "T>G": 57
+      }
+    },
+    "TCGA-24-1105-01": {
+      "AGE": 63,
+      "CANCER_TYPE": "Breast",
+      "MUTATION_COUNT": 3,
+      "MUTATION_SPECTRUM": {
+        "C>A": 3,
+        "C>G": 53,
+        "C>T": 52,
+        "T>A": 40,
+        "T>C": 45,
+        "T>G": 74
+      }
+    },
+    "TCGA-24-0979-01": {
+      "AGE": 20,
+      "CANCER_TYPE": null,
+      "MUTATION_COUNT": 10,
+      "MUTATION_SPECTRUM": {
+        "C>A": 48,
+        "C>G": 59,
+        "C>T": 8,
+        "T>A": 86,
+        "T>C": 23,
+        "T>G": 15
+      }
+    },
+    "TCGA-04-1361-01": {
+      "AGE": 52,
+      "CANCER_TYPE": "Prostate",
+      "MUTATION_COUNT": 3,
+      "MUTATION_SPECTRUM": {
+        "C>A": 92,
+        "C>G": 92,
+        "C>T": 68,
+        "T>A": 72,
+        "T>C": 75,
+        "T>G": 69
+      }
+    },
+    "TCGA-25-1628-01": {
+      "AGE": 48,
+      "CANCER_TYPE": "Lung",
+      "MUTATION_COUNT": 2,
+      "MUTATION_SPECTRUM": {
+        "C>A": 64,
+        "C>G": 88,
+        "C>T": 94,
+        "T>A": 36,
+        "T>C": 14,
+        "T>G": 3
+      }
+    },
+    "TCGA-13-1491-01": {
+      "AGE": 61,
+      "CANCER_TYPE": "Lung",
+      "MUTATION_COUNT": 351,
+      "MUTATION_SPECTRUM": {
+        "C>A": 32,
+        "C>G": 34,
+        "C>T": 88,
+        "T>A": 93,
+        "T>C": 83,
+        "T>G": 95
+      }
+    },
+    "TCGA-25-1635-01": {
+      "AGE": 43,
+      "CANCER_TYPE": null,
+      "MUTATION_COUNT": 2,
+      "MUTATION_SPECTRUM": {
+        "C>A": 62,
+        "C>G": 14,
+        "C>T": 29,
+        "T>A": 3,
+        "T>C": 60,
+        "T>G": 49
+      }
+    },
+    "TCGA-13-1506-01": {
+      "AGE": 79,
+      "CANCER_TYPE": "Breast",
+      "MUTATION_COUNT": 7,
+      "MUTATION_SPECTRUM": {
+        "C>A": 82,
+        "C>G": 22,
+        "C>T": 87,
+        "T>A": 15,
+        "T>C": 7,
+        "T>G": 85
+      }
+    },
+    "TCGA-24-1560-01": {
+      "AGE": 34,
+      "CANCER_TYPE": "Prostate",
+      "MUTATION_COUNT": 2,
+      "MUTATION_SPECTRUM": {
+        "C>A": 69,
+        "C>G": 38,
+        "C>T": 89,
+        "T>A": 96,
+        "T>C": 2,
+        "T>G": 34
+      }
+    },
+    "TCGA-13-1410-01": {
+      "AGE": 64,
+      "CANCER_TYPE": "Lung",
+      "MUTATION_COUNT": 19,
+      "MUTATION_SPECTRUM": {
+        "C>A": 64,
+        "C>G": 3,
+        "C>T": 95,
+        "T>A": 53,
+        "T>C": 57,
+        "T>G": 52
+      }
+    },
+    "TCGA-24-1464-01": {
+      "AGE": 46,
+      "CANCER_TYPE": "Lung",
+      "MUTATION_COUNT": 89,
+      "MUTATION_SPECTRUM": {
+        "C>A": 12,
+        "C>G": 72,
+        "C>T": 87,
+        "T>A": 1,
+        "T>C": 15,
+        "T>G": 72
+      }
+    },
+    "TCGA-10-0935-01": {
+      "AGE": 75,
+      "CANCER_TYPE": "Lung",
+      "MUTATION_COUNT": 42,
+      "MUTATION_SPECTRUM": {
+        "C>A": 63,
+        "C>G": 67,
+        "C>T": 94,
+        "T>A": 20,
+        "T>C": 14,
+        "T>G": 28
+      }
+    },
+    "TCGA-36-1568-01": {
+      "AGE": 23,
+      "CANCER_TYPE": "Prostate",
+      "MUTATION_COUNT": 883,
+      "MUTATION_SPECTRUM": {
+        "C>A": 79,
+        "C>G": 59,
+        "C>T": 26,
+        "T>A": 3,
+        "T>C": 49,
+        "T>G": 46
+      }
+    },
+    "TCGA-23-2072-01": {
+      "AGE": 73,
+      "CANCER_TYPE": "Lung",
+      "MUTATION_COUNT": 13,
+      "MUTATION_SPECTRUM": {
+        "C>A": 31,
+        "C>G": 36,
+        "C>T": 80,
+        "T>A": 74,
+        "T>C": 93,
+        "T>G": 55
+      }
+    },
+    "TCGA-13-1487-01": {
+      "AGE": 29,
+      "CANCER_TYPE": "Prostate",
+      "MUTATION_COUNT": 5,
+      "MUTATION_SPECTRUM": {
+        "C>A": 2,
+        "C>G": 56,
+        "C>T": 43,
+        "T>A": 15,
+        "T>C": 4,
+        "T>G": 47
+      }
+    },
+    "TCGA-24-1426-01": {
+      "AGE": 75,
+      "CANCER_TYPE": "Prostate",
+      "MUTATION_COUNT": 5,
+      "MUTATION_SPECTRUM": {
+        "C>A": 80,
+        "C>G": 4,
+        "C>T": 11,
+        "T>A": 71,
+        "T>C": 16,
+        "T>G": 85
+      }
+    },
+    "TCGA-13-0920-01": {
+      "AGE": 35,
+      "CANCER_TYPE": null,
+      "MUTATION_COUNT": 33,
+      "MUTATION_SPECTRUM": {
+        "C>A": 13,
+        "C>G": 2,
+        "C>T": 25,
+        "T>A": 78,
+        "T>C": 88,
+        "T>G": 44
+      }
+    },
+    "TCGA-25-1320-01": {
+      "AGE": 53,
+      "CANCER_TYPE": null,
+      "MUTATION_COUNT": 1011,
+      "MUTATION_SPECTRUM": {
+        "C>A": 44,
+        "C>G": 86,
+        "C>T": 12,
+        "T>A": 67,
+        "T>C": 21,
+        "T>G": 54
+      }
+    },
+    "TCGA-23-1021-01": {
+      "AGE": 23,
+      "CANCER_TYPE": "Breast",
+      "MUTATION_COUNT": 5,
+      "MUTATION_SPECTRUM": {
+        "C>A": 94,
+        "C>G": 74,
+        "C>T": 21,
+        "T>A": 61,
+        "T>C": 15,
+        "T>G": 100
+      }
+    },
+    "TCGA-04-1348-01": {
+      "AGE": 41,
+      "CANCER_TYPE": "Breast",
+      "MUTATION_COUNT": 580,
+      "MUTATION_SPECTRUM": {
+        "C>A": 99,
+        "C>G": 62,
+        "C>T": 89,
+        "T>A": 37,
+        "T>C": 92,
+        "T>G": 94
+      }
+    },
+    "TCGA-04-1338-01": {
+      "AGE": 65,
+      "CANCER_TYPE": "Prostate",
+      "MUTATION_COUNT": 39,
+      "MUTATION_SPECTRUM": {
+        "C>A": 92,
+        "C>G": 97,
+        "C>T": 27,
+        "T>A": 2,
+        "T>C": 42,
+        "T>G": 97
+      }
+    },
+    "TCGA-23-1117-01": {
+      "AGE": 29,
+      "CANCER_TYPE": "Prostate",
+      "MUTATION_COUNT": 71,
+      "MUTATION_SPECTRUM": {
+        "C>A": 33,
+        "C>G": 39,
+        "C>T": 57,
+        "T>A": 83,
+        "T>C": 14,
+        "T>G": 62
+      }
+    },
+    "TCGA-36-1578-01": {
+      "AGE": 20,
+      "CANCER_TYPE": "Prostate",
+      "MUTATION_COUNT": 10,
+      "MUTATION_SPECTRUM": {
+        "C>A": 44,
+        "C>G": 25,
+        "C>T": 95,
+        "T>A": 97,
+        "T>C": 61,
+        "T>G": 65
+      }
+    },
+    "TCGA-36-1575-01": {
+      "AGE": 23,
+      "CANCER_TYPE": "Breast",
+      "MUTATION_COUNT": 11,
+      "MUTATION_SPECTRUM": {
+        "C>A": 49,
+        "C>G": 16,
+        "C>T": 64,
+        "T>A": 89,
+        "T>C": 80,
+        "T>G": 27
+      }
+    },
+    "TCGA-36-1574-01": {
+      "AGE": 55,
+      "CANCER_TYPE": "Lung",
+      "MUTATION_COUNT": 127,
+      "MUTATION_SPECTRUM": {
+        "C>A": 3,
+        "C>G": 94,
+        "C>T": 86,
+        "T>A": 15,
+        "T>C": 83,
+        "T>G": 25
+      }
+    },
+    "TCGA-25-2399-01": {
+      "AGE": 68,
+      "CANCER_TYPE": "Prostate",
+      "MUTATION_COUNT": 107,
+      "MUTATION_SPECTRUM": {
+        "C>A": 64,
+        "C>G": 46,
+        "C>T": 53,
+        "T>A": 4,
+        "T>C": 38,
+        "T>G": 0
+      }
+    },
+    "TCGA-30-1891-01": {
+      "AGE": 24,
+      "CANCER_TYPE": "Prostate",
+      "MUTATION_COUNT": 7,
+      "MUTATION_SPECTRUM": {
+        "C>A": 40,
+        "C>G": 9,
+        "C>T": 90,
+        "T>A": 84,
+        "T>C": 36,
+        "T>G": 62
+      }
+    },
+    "TCGA-36-1577-01": {
+      "AGE": 80,
+      "CANCER_TYPE": null,
+      "MUTATION_COUNT": 3,
+      "MUTATION_SPECTRUM": {
+        "C>A": 66,
+        "C>G": 66,
+        "C>T": 99,
+        "T>A": 57,
+        "T>C": 55,
+        "T>G": 8
+      }
+    },
+    "TCGA-24-1466-01": {
+      "AGE": 56,
+      "CANCER_TYPE": null,
+      "MUTATION_COUNT": 7,
+      "MUTATION_SPECTRUM": {
+        "C>A": 54,
+        "C>G": 20,
+        "C>T": 37,
+        "T>A": 75,
+        "T>C": 61,
+        "T>G": 89
+      }
+    },
+    "TCGA-61-2092-01": {
+      "AGE": 57,
+      "CANCER_TYPE": "Lung",
+      "MUTATION_COUNT": 219,
+      "MUTATION_SPECTRUM": {
+        "C>A": 78,
+        "C>G": 12,
+        "C>T": 37,
+        "T>A": 84,
+        "T>C": 95,
+        "T>G": 52
+      }
+    },
+    "TCGA-04-1347-01": {
+      "AGE": 54,
+      "CANCER_TYPE": "Lung",
+      "MUTATION_COUNT": 1007,
+      "MUTATION_SPECTRUM": {
+        "C>A": 58,
+        "C>G": 57,
+        "C>T": 18,
+        "T>A": 86,
+        "T>C": 2,
+        "T>G": 33
+      }
+    },
+    "TCGA-20-0990-01": {
+      "AGE": 52,
+      "CANCER_TYPE": "Breast",
+      "MUTATION_COUNT": 724,
+      "MUTATION_SPECTRUM": {
+        "C>A": 78,
+        "C>G": 62,
+        "C>T": 84,
+        "T>A": 42,
+        "T>C": 70,
+        "T>G": 6
+      }
+    },
+    "TCGA-24-1104-01": {
+      "AGE": 39,
+      "CANCER_TYPE": null,
+      "MUTATION_COUNT": 116,
+      "MUTATION_SPECTRUM": {
+        "C>A": 66,
+        "C>G": 44,
+        "C>T": 98,
+        "T>A": 79,
+        "T>C": 70,
+        "T>G": 72
+      }
+    },
+    "TCGA-24-1418-01": {
+      "AGE": 62,
+      "CANCER_TYPE": "Breast",
+      "MUTATION_COUNT": 604,
+      "MUTATION_SPECTRUM": {
+        "C>A": 85,
+        "C>G": 89,
+        "C>T": 42,
+        "T>A": 79,
+        "T>C": 48,
+        "T>G": 63
+      }
+    },
+    "TCGA-57-1583-01": {
+      "AGE": 29,
+      "CANCER_TYPE": null,
+      "MUTATION_COUNT": 3,
+      "MUTATION_SPECTRUM": {
+        "C>A": 34,
+        "C>G": 11,
+        "C>T": 9,
+        "T>A": 39,
+        "T>C": 32,
+        "T>G": 12
+      }
+    },
+    "TCGA-13-0795-01": {
+      "AGE": 44,
+      "CANCER_TYPE": "Breast",
+      "MUTATION_COUNT": 59,
+      "MUTATION_SPECTRUM": {
+        "C>A": 64,
+        "C>G": 22,
+        "C>T": 52,
+        "T>A": 42,
+        "T>C": 17,
+        "T>G": 55
+      }
+    },
+    "TCGA-13-1496-01": {
+      "AGE": 67,
+      "CANCER_TYPE": "Prostate",
+      "MUTATION_COUNT": 3,
+      "MUTATION_SPECTRUM": {
+        "C>A": 94,
+        "C>G": 73,
+        "C>T": 37,
+        "T>A": 23,
+        "T>C": 74,
+        "T>G": 59
+      }
+    },
+    "TCGA-25-1623-01": {
+      "AGE": 70,
+      "CANCER_TYPE": "Prostate",
+      "MUTATION_COUNT": 157,
+      "MUTATION_SPECTRUM": {
+        "C>A": 95,
+        "C>G": 65,
+        "C>T": 80,
+        "T>A": 2,
+        "T>C": 98,
+        "T>G": 50
+      }
+    },
+    "TCGA-24-1551-01": {
+      "AGE": 61,
+      "CANCER_TYPE": "Prostate",
+      "MUTATION_COUNT": 2,
+      "MUTATION_SPECTRUM": {
+        "C>A": 69,
+        "C>G": 47,
+        "C>T": 32,
+        "T>A": 56,
+        "T>C": 31,
+        "T>G": 75
+      }
+    },
+    "TCGA-24-1431-01": {
+      "AGE": 20,
+      "CANCER_TYPE": "Breast",
+      "MUTATION_COUNT": 21,
+      "MUTATION_SPECTRUM": {
+        "C>A": 12,
+        "C>G": 13,
+        "C>T": 68,
+        "T>A": 83,
+        "T>C": 79,
+        "T>G": 54
+      }
+    },
+    "TCGA-13-2060-01": {
+      "AGE": 48,
+      "CANCER_TYPE": "Lung",
+      "MUTATION_COUNT": 1,
+      "MUTATION_SPECTRUM": {
+        "C>A": 88,
+        "C>G": 21,
+        "C>T": 80,
+        "T>A": 13,
+        "T>C": 59,
+        "T>G": 91
+      }
+    },
+    "TCGA-25-1631-01": {
+      "AGE": 50,
+      "CANCER_TYPE": "Prostate",
+      "MUTATION_COUNT": 173,
+      "MUTATION_SPECTRUM": {
+        "C>A": 58,
+        "C>G": 79,
+        "C>T": 66,
+        "T>A": 51,
+        "T>C": 22,
+        "T>G": 90
+      }
+    },
+    "TCGA-13-1495-01": {
+      "AGE": 68,
+      "CANCER_TYPE": "Breast",
+      "MUTATION_COUNT": 9,
+      "MUTATION_SPECTRUM": {
+        "C>A": 60,
+        "C>G": 86,
+        "C>T": 55,
+        "T>A": 3,
+        "T>C": 66,
+        "T>G": 99
+      }
+    },
+    "TCGA-24-1603-01": {
+      "AGE": 67,
+      "CANCER_TYPE": "Breast",
+      "MUTATION_COUNT": 16,
+      "MUTATION_SPECTRUM": {
+        "C>A": 36,
+        "C>G": 78,
+        "C>T": 92,
+        "T>A": 14,
+        "T>C": 27,
+        "T>G": 95
+      }
+    },
+    "TCGA-04-1530-01": {
+      "AGE": 31,
+      "CANCER_TYPE": "Prostate",
+      "MUTATION_COUNT": 23,
+      "MUTATION_SPECTRUM": {
+        "C>A": 43,
+        "C>G": 26,
+        "C>T": 13,
+        "T>A": 23,
+        "T>C": 34,
+        "T>G": 88
+      }
+    },
+    "TCGA-04-1542-01": {
+      "AGE": 21,
+      "CANCER_TYPE": "Breast",
+      "MUTATION_COUNT": 57,
+      "MUTATION_SPECTRUM": {
+        "C>A": 85,
+        "C>G": 30,
+        "C>T": 74,
+        "T>A": 80,
+        "T>C": 44,
+        "T>G": 10
+      }
+    },
+    "TCGA-24-1471-01": {
+      "AGE": 73,
+      "CANCER_TYPE": null,
+      "MUTATION_COUNT": 712,
+      "MUTATION_SPECTRUM": {
+        "C>A": 80,
+        "C>G": 20,
+        "C>T": 70,
+        "T>A": 61,
+        "T>C": 45,
+        "T>G": 2
+      }
+    },
+    "TCGA-61-2102-01": {
+      "AGE": 26,
+      "CANCER_TYPE": "Breast",
+      "MUTATION_COUNT": 133,
+      "MUTATION_SPECTRUM": {
+        "C>A": 14,
+        "C>G": 30,
+        "C>T": 73,
+        "T>A": 59,
+        "T>C": 54,
+        "T>G": 2
+      }
+    },
+    "TCGA-24-1469-01": {
+      "AGE": 36,
+      "CANCER_TYPE": "Prostate",
+      "MUTATION_COUNT": 3,
+      "MUTATION_SPECTRUM": {
+        "C>A": 14,
+        "C>G": 7,
+        "C>T": 9,
+        "T>A": 88,
+        "T>C": 73,
+        "T>G": 99
+      }
+    },
+    "TCGA-13-1407-01": {
+      "AGE": 75,
+      "CANCER_TYPE": "Prostate",
+      "MUTATION_COUNT": 13,
+      "MUTATION_SPECTRUM": {
+        "C>A": 10,
+        "C>G": 29,
+        "C>T": 37,
+        "T>A": 96,
+        "T>C": 32,
+        "T>G": 76
+      }
+    },
+    "TCGA-23-1028-01": {
+      "AGE": 65,
+      "CANCER_TYPE": "Lung",
+      "MUTATION_COUNT": 8,
+      "MUTATION_SPECTRUM": {
+        "C>A": 67,
+        "C>G": 86,
+        "C>T": 97,
+        "T>A": 48,
+        "T>C": 68,
+        "T>G": 98
+      }
+    },
+    "TCGA-13-0894-01": {
+      "AGE": 65,
+      "CANCER_TYPE": "Prostate",
+      "MUTATION_COUNT": 3,
+      "MUTATION_SPECTRUM": {
+        "C>A": 82,
+        "C>G": 35,
+        "C>T": 51,
+        "T>A": 72,
+        "T>C": 33,
+        "T>G": 27
+      }
+    },
+    "TCGA-13-1409-01": {
+      "AGE": 52,
+      "CANCER_TYPE": "Prostate",
+      "MUTATION_COUNT": 439,
+      "MUTATION_SPECTRUM": {
+        "C>A": 69,
+        "C>G": 17,
+        "C>T": 12,
+        "T>A": 22,
+        "T>C": 29,
+        "T>G": 85
+      }
+    },
+    "TCGA-24-0982-01": {
+      "AGE": 57,
+      "CANCER_TYPE": null,
+      "MUTATION_COUNT": 801,
+      "MUTATION_SPECTRUM": {
+        "C>A": 31,
+        "C>G": 67,
+        "C>T": 45,
+        "T>A": 72,
+        "T>C": 70,
+        "T>G": 32
+      }
+    },
+    "TCGA-61-2000-01": {
+      "AGE": 68,
+      "CANCER_TYPE": "Prostate",
+      "MUTATION_COUNT": 2,
+      "MUTATION_SPECTRUM": {
+        "C>A": 58,
+        "C>G": 14,
+        "C>T": 13,
+        "T>A": 8,
+        "T>C": 69,
+        "T>G": 77
+      }
+    },
+    "TCGA-61-2110-01": {
+      "AGE": 61,
+      "CANCER_TYPE": null,
+      "MUTATION_COUNT": 7,
+      "MUTATION_SPECTRUM": {
+        "C>A": 1,
+        "C>G": 31,
+        "C>T": 28,
+        "T>A": 42,
+        "T>C": 96,
+        "T>G": 89
+      }
+    },
+    "TCGA-31-1950-01": {
+      "AGE": 57,
+      "CANCER_TYPE": "Prostate",
+      "MUTATION_COUNT": 905,
+      "MUTATION_SPECTRUM": {
+        "C>A": 95,
+        "C>G": 39,
+        "C>T": 96,
+        "T>A": 71,
+        "T>C": 94,
+        "T>G": 82
+      }
+    },
+    "TCGA-24-1424-01": {
+      "AGE": 65,
+      "CANCER_TYPE": "Breast",
+      "MUTATION_COUNT": 71,
+      "MUTATION_SPECTRUM": {
+        "C>A": 40,
+        "C>G": 39,
+        "C>T": 32,
+        "T>A": 88,
+        "T>C": 96,
+        "T>G": 69
+      }
+    },
+    "TCGA-24-1427-01": {
+      "AGE": 32,
+      "CANCER_TYPE": "Breast",
+      "MUTATION_COUNT": 135,
+      "MUTATION_SPECTRUM": {
+        "C>A": 14,
+        "C>G": 6,
+        "C>T": 36,
+        "T>A": 50,
+        "T>C": 91,
+        "T>G": 66
+      }
+    },
+    "TCGA-61-1998-01": {
+      "AGE": 52,
+      "CANCER_TYPE": "Breast",
+      "MUTATION_COUNT": 406,
+      "MUTATION_SPECTRUM": {
+        "C>A": 59,
+        "C>G": 9,
+        "C>T": 91,
+        "T>A": 99,
+        "T>C": 75,
+        "T>G": 88
+      }
+    },
+    "TCGA-13-0904-01": {
+      "AGE": 29,
+      "CANCER_TYPE": "Breast",
+      "MUTATION_COUNT": 10,
+      "MUTATION_SPECTRUM": {
+        "C>A": 32,
+        "C>G": 1,
+        "C>T": 62,
+        "T>A": 72,
+        "T>C": 7,
+        "T>G": 74
+      }
+    },
+    "TCGA-13-0923-01": {
+      "AGE": 38,
+      "CANCER_TYPE": "Breast",
+      "MUTATION_COUNT": 7,
+      "MUTATION_SPECTRUM": {
+        "C>A": 81,
+        "C>G": 75,
+        "C>T": 83,
+        "T>A": 66,
+        "T>C": 72,
+        "T>G": 32
+      }
+    },
+    "TCGA-24-1563-01": {
+      "AGE": 52,
+      "CANCER_TYPE": "Prostate",
+      "MUTATION_COUNT": 4,
+      "MUTATION_SPECTRUM": {
+        "C>A": 11,
+        "C>G": 65,
+        "C>T": 49,
+        "T>A": 52,
+        "T>C": 89,
+        "T>G": 44
+      }
+    },
+    "TCGA-13-1504-01": {
+      "AGE": 47,
+      "CANCER_TYPE": "Breast",
+      "MUTATION_COUNT": 846,
+      "MUTATION_SPECTRUM": {
+        "C>A": 91,
+        "C>G": 53,
+        "C>T": 17,
+        "T>A": 44,
+        "T>C": 58,
+        "T>G": 70
+      }
+    },
+    "TCGA-25-1324-01": {
+      "AGE": 52,
+      "CANCER_TYPE": "Prostate",
+      "MUTATION_COUNT": 350,
+      "MUTATION_SPECTRUM": {
+        "C>A": 26,
+        "C>G": 5,
+        "C>T": 10,
+        "T>A": 89,
+        "T>C": 58,
+        "T>G": 98
+      }
+    },
+    "TCGA-13-0897-01": {
+      "AGE": 74,
+      "CANCER_TYPE": null,
+      "MUTATION_COUNT": 32,
+      "MUTATION_SPECTRUM": {
+        "C>A": 68,
+        "C>G": 91,
+        "C>T": 89,
+        "T>A": 27,
+        "T>C": 61,
+        "T>G": 10
+      }
+    },
+    "TCGA-10-0937-01": {
+      "AGE": 71,
+      "CANCER_TYPE": "Prostate",
+      "MUTATION_COUNT": 257,
+      "MUTATION_SPECTRUM": {
+        "C>A": 34,
+        "C>G": 84,
+        "C>T": 30,
+        "T>A": 76,
+        "T>C": 92,
+        "T>G": 97
+      }
+    },
+    "TCGA-04-1364-01": {
+      "AGE": 22,
+      "CANCER_TYPE": "Prostate",
+      "MUTATION_COUNT": 277,
+      "MUTATION_SPECTRUM": {
+        "C>A": 39,
+        "C>G": 13,
+        "C>T": 52,
+        "T>A": 32,
+        "T>C": 86,
+        "T>G": 16
+      }
+    },
+    "TCGA-20-0991-01": {
+      "AGE": 51,
+      "CANCER_TYPE": "Prostate",
+      "MUTATION_COUNT": 5,
+      "MUTATION_SPECTRUM": {
+        "C>A": 70,
+        "C>G": 51,
+        "C>T": 56,
+        "T>A": 13,
+        "T>C": 22,
+        "T>G": 55
+      }
+    },
+    "TCGA-24-2267-01": {
+      "AGE": 72,
+      "CANCER_TYPE": null,
+      "MUTATION_COUNT": 44,
+      "MUTATION_SPECTRUM": {
+        "C>A": 4,
+        "C>G": 76,
+        "C>T": 25,
+        "T>A": 40,
+        "T>C": 8,
+        "T>G": 99
+      }
+    },
+    "TCGA-13-1404-01": {
+      "AGE": 37,
+      "CANCER_TYPE": null,
+      "MUTATION_COUNT": 420,
+      "MUTATION_SPECTRUM": {
+        "C>A": 56,
+        "C>G": 56,
+        "C>T": 52,
+        "T>A": 4,
+        "T>C": 44,
+        "T>G": 76
+      }
+    },
+    "TCGA-13-0911-01": {
+      "AGE": 54,
+      "CANCER_TYPE": "Breast",
+      "MUTATION_COUNT": 27,
+      "MUTATION_SPECTRUM": {
+        "C>A": 28,
+        "C>G": 58,
+        "C>T": 29,
+        "T>A": 83,
+        "T>C": 18,
+        "T>G": 7
+      }
+    },
+    "TCGA-25-1313-01": {
+      "AGE": 59,
+      "CANCER_TYPE": "Prostate",
+      "MUTATION_COUNT": 130,
+      "MUTATION_SPECTRUM": {
+        "C>A": 70,
+        "C>G": 94,
+        "C>T": 52,
+        "T>A": 26,
+        "T>C": 10,
+        "T>G": 41
+      }
+    },
+    "TCGA-36-1571-01": {
+      "AGE": 20,
+      "CANCER_TYPE": "Lung",
+      "MUTATION_COUNT": 44,
+      "MUTATION_SPECTRUM": {
+        "C>A": 95,
+        "C>G": 15,
+        "C>T": 25,
+        "T>A": 71,
+        "T>C": 56,
+        "T>G": 96
+      }
+    },
+    "TCGA-13-0884-01": {
+      "AGE": 42,
+      "CANCER_TYPE": "Lung",
+      "MUTATION_COUNT": 8,
+      "MUTATION_SPECTRUM": {
+        "C>A": 95,
+        "C>G": 17,
+        "C>T": 16,
+        "T>A": 86,
+        "T>C": 91,
+        "T>G": 9
+      }
+    },
+    "TCGA-13-1412-01": {
+      "AGE": 31,
+      "CANCER_TYPE": null,
+      "MUTATION_COUNT": 4,
+      "MUTATION_SPECTRUM": {
+        "C>A": 32,
+        "C>G": 97,
+        "C>T": 69,
+        "T>A": 12,
+        "T>C": 85,
+        "T>G": 32
+      }
+    },
+    "TCGA-24-1545-01": {
+      "AGE": 49,
+      "CANCER_TYPE": "Breast",
+      "MUTATION_COUNT": 2,
+      "MUTATION_SPECTRUM": {
+        "C>A": 41,
+        "C>G": 9,
+        "C>T": 54,
+        "T>A": 13,
+        "T>C": 33,
+        "T>G": 77
+      }
+    },
+    "TCGA-24-1436-01": {
+      "AGE": 55,
+      "CANCER_TYPE": "Breast",
+      "MUTATION_COUNT": 1064,
+      "MUTATION_SPECTRUM": {
+        "C>A": 64,
+        "C>G": 95,
+        "C>T": 13,
+        "T>A": 36,
+        "T>C": 80,
+        "T>G": 18
+      }
+    },
+    "TCGA-25-2400-01": {
+      "AGE": 36,
+      "CANCER_TYPE": "Breast",
+      "MUTATION_COUNT": 488,
+      "MUTATION_SPECTRUM": {
+        "C>A": 8,
+        "C>G": 98,
+        "C>T": 90,
+        "T>A": 94,
+        "T>C": 77,
+        "T>G": 95
+      }
+    },
+    "TCGA-13-1403-01": {
+      "AGE": 72,
+      "CANCER_TYPE": "Prostate",
+      "MUTATION_COUNT": 22,
+      "MUTATION_SPECTRUM": {
+        "C>A": 33,
+        "C>G": 92,
+        "C>T": 37,
+        "T>A": 24,
+        "T>C": 46,
+        "T>G": 99
+      }
+    },
+    "TCGA-23-1116-01": {
+      "AGE": 45,
+      "CANCER_TYPE": null,
+      "MUTATION_COUNT": 492,
+      "MUTATION_SPECTRUM": {
+        "C>A": 68,
+        "C>G": 96,
+        "C>T": 51,
+        "T>A": 13,
+        "T>C": 53,
+        "T>G": 82
+      }
+    },
+    "TCGA-10-0925-01": {
+      "AGE": 72,
+      "CANCER_TYPE": "Prostate",
+      "MUTATION_COUNT": 130,
+      "MUTATION_SPECTRUM": {
+        "C>A": 34,
+        "C>G": 39,
+        "C>T": 77,
+        "T>A": 71,
+        "T>C": 9,
+        "T>G": 95
+      }
+    },
+    "TCGA-10-0933-01": {
+      "AGE": 75,
+      "CANCER_TYPE": "Lung",
+      "MUTATION_COUNT": 85,
+      "MUTATION_SPECTRUM": {
+        "C>A": 21,
+        "C>G": 75,
+        "C>T": 35,
+        "T>A": 68,
+        "T>C": 99,
+        "T>G": 11
+      }
+    },
+    "TCGA-20-1684-01": {
+      "AGE": 54,
+      "CANCER_TYPE": "Prostate",
+      "MUTATION_COUNT": 15,
+      "MUTATION_SPECTRUM": {
+        "C>A": 5,
+        "C>G": 96,
+        "C>T": 67,
+        "T>A": 21,
+        "T>C": 75,
+        "T>G": 68
+      }
+    },
+    "TCGA-20-1685-01": {
+      "AGE": 38,
+      "CANCER_TYPE": "Lung",
+      "MUTATION_COUNT": 1,
+      "MUTATION_SPECTRUM": {
+        "C>A": 50,
+        "C>G": 79,
+        "C>T": 100,
+        "T>A": 2,
+        "T>C": 89,
+        "T>G": 62
+      }
+    },
+    "TCGA-20-1686-01": {
+      "AGE": 66,
+      "CANCER_TYPE": null,
+      "MUTATION_COUNT": 7,
+      "MUTATION_SPECTRUM": {
+        "C>A": 1,
+        "C>G": 64,
+        "C>T": 3,
+        "T>A": 25,
+        "T>C": 64,
+        "T>G": 27
+      }
+    },
+    "TCGA-20-1687-01": {
+      "AGE": 76,
+      "CANCER_TYPE": "Breast",
+      "MUTATION_COUNT": 519,
+      "MUTATION_SPECTRUM": {
+        "C>A": 98,
+        "C>G": 71,
+        "C>T": 16,
+        "T>A": 100,
+        "T>C": 67,
+        "T>G": 81
+      }
+    },
+    "TCGA-23-1029-01": {
+      "AGE": 44,
+      "CANCER_TYPE": "Breast",
+      "MUTATION_COUNT": 41,
+      "MUTATION_SPECTRUM": {
+        "C>A": 39,
+        "C>G": 23,
+        "C>T": 62,
+        "T>A": 78,
+        "T>C": 18,
+        "T>G": 7
+      }
+    },
+    "TCGA-23-1031-01": {
+      "AGE": 32,
+      "CANCER_TYPE": null,
+      "MUTATION_COUNT": 19,
+      "MUTATION_SPECTRUM": {
+        "C>A": 43,
+        "C>G": 61,
+        "C>T": 54,
+        "T>A": 46,
+        "T>C": 52,
+        "T>G": 3
+      }
+    },
+    "TCGA-23-1109-01": {
+      "AGE": 23,
+      "CANCER_TYPE": "Prostate",
+      "MUTATION_COUNT": 206,
+      "MUTATION_SPECTRUM": {
+        "C>A": 15,
+        "C>G": 33,
+        "C>T": 16,
+        "T>A": 48,
+        "T>C": 70,
+        "T>G": 73
+      }
+    },
+    "TCGA-23-1111-01": {
+      "AGE": 21,
+      "CANCER_TYPE": "Lung",
+      "MUTATION_COUNT": 790,
+      "MUTATION_SPECTRUM": {
+        "C>A": 67,
+        "C>G": 40,
+        "C>T": 66,
+        "T>A": 27,
+        "T>C": 82,
+        "T>G": 35
+      }
+    },
+    "TCGA-23-1113-01": {
+      "AGE": 29,
+      "CANCER_TYPE": null,
+      "MUTATION_COUNT": 196,
+      "MUTATION_SPECTRUM": {
+        "C>A": 56,
+        "C>G": 27,
+        "C>T": 31,
+        "T>A": 95,
+        "T>C": 67,
+        "T>G": 5
+      }
+    },
+    "TCGA-23-1119-01": {
+      "AGE": 78,
+      "CANCER_TYPE": "Prostate",
+      "MUTATION_COUNT": 6,
+      "MUTATION_SPECTRUM": {
+        "C>A": 95,
+        "C>G": 62,
+        "C>T": 63,
+        "T>A": 15,
+        "T>C": 99,
+        "T>G": 79
+      }
+    },
+    "TCGA-23-1809-01": {
+      "AGE": 45,
+      "CANCER_TYPE": null,
+      "MUTATION_COUNT": 102,
+      "MUTATION_SPECTRUM": {
+        "C>A": 40,
+        "C>G": 55,
+        "C>T": 37,
+        "T>A": 1,
+        "T>C": 51,
+        "T>G": 88
+      }
+    },
+    "TCGA-23-2641-01": {
+      "AGE": 50,
+      "CANCER_TYPE": null,
+      "MUTATION_COUNT": 11,
+      "MUTATION_SPECTRUM": {
+        "C>A": 38,
+        "C>G": 35,
+        "C>T": 68,
+        "T>A": 56,
+        "T>C": 12,
+        "T>G": 41
+      }
+    },
+    "TCGA-23-2643-01": {
+      "AGE": 52,
+      "CANCER_TYPE": "Prostate",
+      "MUTATION_COUNT": 40,
+      "MUTATION_SPECTRUM": {
+        "C>A": 89,
+        "C>G": 57,
+        "C>T": 38,
+        "T>A": 68,
+        "T>C": 98,
+        "T>G": 21
+      }
+    },
+    "TCGA-23-2645-01": {
+      "AGE": 30,
+      "CANCER_TYPE": "Lung",
+      "MUTATION_COUNT": 15,
+      "MUTATION_SPECTRUM": {
+        "C>A": 29,
+        "C>G": 78,
+        "C>T": 29,
+        "T>A": 92,
+        "T>C": 25,
+        "T>G": 0
+      }
+    },
+    "TCGA-23-2647-01": {
+      "AGE": 45,
+      "CANCER_TYPE": null,
+      "MUTATION_COUNT": 3,
+      "MUTATION_SPECTRUM": {
+        "C>A": 79,
+        "C>G": 10,
+        "C>T": 84,
+        "T>A": 77,
+        "T>C": 91,
+        "T>G": 30
+      }
+    },
+    "TCGA-23-2649-01": {
+      "AGE": 67,
+      "CANCER_TYPE": "Prostate",
+      "MUTATION_COUNT": 48,
+      "MUTATION_SPECTRUM": {
+        "C>A": 61,
+        "C>G": 83,
+        "C>T": 39,
+        "T>A": 98,
+        "T>C": 41,
+        "T>G": 69
+      }
+    },
+    "TCGA-24-0980-01": {
+      "AGE": 73,
+      "CANCER_TYPE": "Breast",
+      "MUTATION_COUNT": 4,
+      "MUTATION_SPECTRUM": {
+        "C>A": 62,
+        "C>G": 56,
+        "C>T": 58,
+        "T>A": 98,
+        "T>C": 16,
+        "T>G": 61
+      }
+    },
+    "TCGA-24-0981-01": {
+      "AGE": 76,
+      "CANCER_TYPE": null,
+      "MUTATION_COUNT": 191,
+      "MUTATION_SPECTRUM": {
+        "C>A": 59,
+        "C>G": 50,
+        "C>T": 98,
+        "T>A": 13,
+        "T>C": 87,
+        "T>G": 90
+      }
+    },
+    "TCGA-24-1430-01": {
+      "AGE": 60,
+      "CANCER_TYPE": null,
+      "MUTATION_COUNT": 155,
+      "MUTATION_SPECTRUM": {
+        "C>A": 17,
+        "C>G": 66,
+        "C>T": 62,
+        "T>A": 37,
+        "T>C": 35,
+        "T>G": 63
+      }
+    },
+    "TCGA-24-1435-01": {
+      "AGE": 65,
+      "CANCER_TYPE": "Breast",
+      "MUTATION_COUNT": 25,
+      "MUTATION_SPECTRUM": {
+        "C>A": 99,
+        "C>G": 11,
+        "C>T": 40,
+        "T>A": 16,
+        "T>C": 93,
+        "T>G": 15
+      }
+    },
+    "TCGA-24-1467-01": {
+      "AGE": 49,
+      "CANCER_TYPE": "Breast",
+      "MUTATION_COUNT": 9,
+      "MUTATION_SPECTRUM": {
+        "C>A": 82,
+        "C>G": 25,
+        "C>T": 78,
+        "T>A": 40,
+        "T>C": 92,
+        "T>G": 88
+      }
+    },
+    "TCGA-24-1544-01": {
+      "AGE": 52,
+      "CANCER_TYPE": "Lung",
+      "MUTATION_COUNT": 55,
+      "MUTATION_SPECTRUM": {
+        "C>A": 68,
+        "C>G": 57,
+        "C>T": 43,
+        "T>A": 22,
+        "T>C": 21,
+        "T>G": 29
+      }
+    },
+    "TCGA-24-1546-01": {
+      "AGE": 35,
+      "CANCER_TYPE": "Lung",
+      "MUTATION_COUNT": 30,
+      "MUTATION_SPECTRUM": {
+        "C>A": 74,
+        "C>G": 97,
+        "C>T": 78,
+        "T>A": 100,
+        "T>C": 38,
+        "T>G": 70
+      }
+    },
+    "TCGA-24-1550-01": {
+      "AGE": 40,
+      "CANCER_TYPE": "Lung",
+      "MUTATION_COUNT": 16,
+      "MUTATION_SPECTRUM": {
+        "C>A": 8,
+        "C>G": 31,
+        "C>T": 7,
+        "T>A": 45,
+        "T>C": 52,
+        "T>G": 4
+      }
+    },
+    "TCGA-24-1552-01": {
+      "AGE": 22,
+      "CANCER_TYPE": "Lung",
+      "MUTATION_COUNT": 409,
+      "MUTATION_SPECTRUM": {
+        "C>A": 87,
+        "C>G": 21,
+        "C>T": 37,
+        "T>A": 93,
+        "T>C": 5,
+        "T>G": 27
+      }
+    },
+    "TCGA-24-1553-01": {
+      "AGE": 42,
+      "CANCER_TYPE": null,
+      "MUTATION_COUNT": 457,
+      "MUTATION_SPECTRUM": {
+        "C>A": 57,
+        "C>G": 54,
+        "C>T": 67,
+        "T>A": 48,
+        "T>C": 6,
+        "T>G": 59
+      }
+    },
+    "TCGA-24-1565-01": {
+      "AGE": 70,
+      "CANCER_TYPE": "Lung",
+      "MUTATION_COUNT": 3,
+      "MUTATION_SPECTRUM": {
+        "C>A": 77,
+        "C>G": 45,
+        "C>T": 18,
+        "T>A": 19,
+        "T>C": 62,
+        "T>G": 5
+      }
+    },
+    "TCGA-24-1842-01": {
+      "AGE": 59,
+      "CANCER_TYPE": null,
+      "MUTATION_COUNT": 8,
+      "MUTATION_SPECTRUM": {
+        "C>A": 16,
+        "C>G": 96,
+        "C>T": 60,
+        "T>A": 31,
+        "T>C": 79,
+        "T>G": 80
+      }
+    },
+    "TCGA-24-1843-01": {
+      "AGE": 24,
+      "CANCER_TYPE": "Breast",
+      "MUTATION_COUNT": 907,
+      "MUTATION_SPECTRUM": {
+        "C>A": 97,
+        "C>G": 67,
+        "C>T": 66,
+        "T>A": 18,
+        "T>C": 89,
+        "T>G": 40
+      }
+    },
+    "TCGA-24-1844-01": {
+      "AGE": 21,
+      "CANCER_TYPE": "Lung",
+      "MUTATION_COUNT": 450,
+      "MUTATION_SPECTRUM": {
+        "C>A": 69,
+        "C>G": 37,
+        "C>T": 81,
+        "T>A": 57,
+        "T>C": 8,
+        "T>G": 3
+      }
+    },
+    "TCGA-24-1845-01": {
+      "AGE": 63,
+      "CANCER_TYPE": "Lung",
+      "MUTATION_COUNT": 70,
+      "MUTATION_SPECTRUM": {
+        "C>A": 1,
+        "C>G": 60,
+        "C>T": 85,
+        "T>A": 32,
+        "T>C": 70,
+        "T>G": 62
+      }
+    },
+    "TCGA-24-1846-01": {
+      "AGE": 72,
+      "CANCER_TYPE": "Lung",
+      "MUTATION_COUNT": 3,
+      "MUTATION_SPECTRUM": {
+        "C>A": 89,
+        "C>G": 58,
+        "C>T": 17,
+        "T>A": 89,
+        "T>C": 73,
+        "T>G": 96
+      }
+    },
+    "TCGA-24-1847-01": {
+      "AGE": 77,
+      "CANCER_TYPE": null,
+      "MUTATION_COUNT": 12,
+      "MUTATION_SPECTRUM": {
+        "C>A": 60,
+        "C>G": 18,
+        "C>T": 4,
+        "T>A": 77,
+        "T>C": 87,
+        "T>G": 1
+      }
+    },
+    "TCGA-24-1849-01": {
+      "AGE": 78,
+      "CANCER_TYPE": null,
+      "MUTATION_COUNT": 7,
+      "MUTATION_SPECTRUM": {
+        "C>A": 71,
+        "C>G": 63,
+        "C>T": 28,
+        "T>A": 49,
+        "T>C": 23,
+        "T>G": 62
+      }
+    },
+    "TCGA-24-1850-01": {
+      "AGE": 76,
+      "CANCER_TYPE": "Lung",
+      "MUTATION_COUNT": 23,
+      "MUTATION_SPECTRUM": {
+        "C>A": 91,
+        "C>G": 20,
+        "C>T": 65,
+        "T>A": 2,
+        "T>C": 18,
+        "T>G": 18
+      }
+    },
+    "TCGA-24-1852-01": {
+      "AGE": 66,
+      "CANCER_TYPE": "Prostate",
+      "MUTATION_COUNT": 591,
+      "MUTATION_SPECTRUM": {
+        "C>A": 57,
+        "C>G": 93,
+        "C>T": 75,
+        "T>A": 43,
+        "T>C": 12,
+        "T>G": 48
+      }
+    },
+    "TCGA-24-1920-01": {
+      "AGE": 54,
+      "CANCER_TYPE": "Prostate",
+      "MUTATION_COUNT": 7,
+      "MUTATION_SPECTRUM": {
+        "C>A": 25,
+        "C>G": 4,
+        "C>T": 44,
+        "T>A": 84,
+        "T>C": 24,
+        "T>G": 24
+      }
+    },
+    "TCGA-24-1923-01": {
+      "AGE": 29,
+      "CANCER_TYPE": "Lung",
+      "MUTATION_COUNT": 1,
+      "MUTATION_SPECTRUM": {
+        "C>A": 87,
+        "C>G": 91,
+        "C>T": 49,
+        "T>A": 84,
+        "T>C": 87,
+        "T>G": 26
+      }
+    },
+    "TCGA-24-1924-01": {
+      "AGE": 21,
+      "CANCER_TYPE": "Lung",
+      "MUTATION_COUNT": 9,
+      "MUTATION_SPECTRUM": {
+        "C>A": 0,
+        "C>G": 37,
+        "C>T": 63,
+        "T>A": 8,
+        "T>C": 97,
+        "T>G": 42
+      }
+    },
+    "TCGA-24-1927-01": {
+      "AGE": 73,
+      "CANCER_TYPE": "Breast",
+      "MUTATION_COUNT": 552,
+      "MUTATION_SPECTRUM": {
+        "C>A": 89,
+        "C>G": 57,
+        "C>T": 75,
+        "T>A": 44,
+        "T>C": 1,
+        "T>G": 4
+      }
+    },
+    "TCGA-24-1928-01": {
+      "AGE": 57,
+      "CANCER_TYPE": "Prostate",
+      "MUTATION_COUNT": 2,
+      "MUTATION_SPECTRUM": {
+        "C>A": 53,
+        "C>G": 39,
+        "C>T": 25,
+        "T>A": 36,
+        "T>C": 76,
+        "T>G": 91
+      }
+    },
+    "TCGA-24-1930-01": {
+      "AGE": 54,
+      "CANCER_TYPE": null,
+      "MUTATION_COUNT": 139,
+      "MUTATION_SPECTRUM": {
+        "C>A": 21,
+        "C>G": 92,
+        "C>T": 22,
+        "T>A": 28,
+        "T>C": 61,
+        "T>G": 100
+      }
+    },
+    "TCGA-24-2020-01": {
+      "AGE": 25,
+      "CANCER_TYPE": "Breast",
+      "MUTATION_COUNT": 132,
+      "MUTATION_SPECTRUM": {
+        "C>A": 38,
+        "C>G": 24,
+        "C>T": 74,
+        "T>A": 60,
+        "T>C": 50,
+        "T>G": 38
+      }
+    },
+    "TCGA-24-2023-01": {
+      "AGE": 42,
+      "CANCER_TYPE": "Breast",
+      "MUTATION_COUNT": 815,
+      "MUTATION_SPECTRUM": {
+        "C>A": 4,
+        "C>G": 91,
+        "C>T": 76,
+        "T>A": 67,
+        "T>C": 9,
+        "T>G": 65
+      }
+    },
+    "TCGA-24-2026-01": {
+      "AGE": 66,
+      "CANCER_TYPE": "Prostate",
+      "MUTATION_COUNT": 783,
+      "MUTATION_SPECTRUM": {
+        "C>A": 48,
+        "C>G": 90,
+        "C>T": 51,
+        "T>A": 22,
+        "T>C": 5,
+        "T>G": 34
+      }
+    },
+    "TCGA-24-2027-01": {
+      "AGE": 75,
+      "CANCER_TYPE": "Breast",
+      "MUTATION_COUNT": 291,
+      "MUTATION_SPECTRUM": {
+        "C>A": 68,
+        "C>G": 19,
+        "C>T": 95,
+        "T>A": 23,
+        "T>C": 29,
+        "T>G": 92
+      }
+    },
+    "TCGA-24-2029-01": {
+      "AGE": 37,
+      "CANCER_TYPE": "Prostate",
+      "MUTATION_COUNT": 4,
+      "MUTATION_SPECTRUM": {
+        "C>A": 19,
+        "C>G": 74,
+        "C>T": 60,
+        "T>A": 6,
+        "T>C": 80,
+        "T>G": 83
+      }
+    },
+    "TCGA-24-2033-01": {
+      "AGE": 38,
+      "CANCER_TYPE": "Prostate",
+      "MUTATION_COUNT": 660,
+      "MUTATION_SPECTRUM": {
+        "C>A": 97,
+        "C>G": 62,
+        "C>T": 96,
+        "T>A": 17,
+        "T>C": 66,
+        "T>G": 91
+      }
+    },
+    "TCGA-24-2038-01": {
+      "AGE": 67,
+      "CANCER_TYPE": "Lung",
+      "MUTATION_COUNT": 27,
+      "MUTATION_SPECTRUM": {
+        "C>A": 92,
+        "C>G": 95,
+        "C>T": 30,
+        "T>A": 27,
+        "T>C": 44,
+        "T>G": 26
+      }
+    },
+    "TCGA-24-2295-01": {
+      "AGE": 53,
+      "CANCER_TYPE": "Prostate",
+      "MUTATION_COUNT": 13,
+      "MUTATION_SPECTRUM": {
+        "C>A": 99,
+        "C>G": 76,
+        "C>T": 25,
+        "T>A": 94,
+        "T>C": 75,
+        "T>G": 60
+      }
+    },
+    "TCGA-25-1312-01": {
+      "AGE": 62,
+      "CANCER_TYPE": "Prostate",
+      "MUTATION_COUNT": 122,
+      "MUTATION_SPECTRUM": {
+        "C>A": 3,
+        "C>G": 30,
+        "C>T": 35,
+        "T>A": 24,
+        "T>C": 89,
+        "T>G": 33
+      }
+    },
+    "TCGA-25-1314-01": {
+      "AGE": 67,
+      "CANCER_TYPE": "Breast",
+      "MUTATION_COUNT": 14,
+      "MUTATION_SPECTRUM": {
+        "C>A": 53,
+        "C>G": 29,
+        "C>T": 59,
+        "T>A": 96,
+        "T>C": 98,
+        "T>G": 44
+      }
+    },
+    "TCGA-25-1316-01": {
+      "AGE": 22,
+      "CANCER_TYPE": "Breast",
+      "MUTATION_COUNT": 35,
+      "MUTATION_SPECTRUM": {
+        "C>A": 39,
+        "C>G": 78,
+        "C>T": 29,
+        "T>A": 15,
+        "T>C": 63,
+        "T>G": 16
+      }
+    },
+    "TCGA-25-1317-01": {
+      "AGE": 37,
+      "CANCER_TYPE": "Prostate",
+      "MUTATION_COUNT": 550,
+      "MUTATION_SPECTRUM": {
+        "C>A": 89,
+        "C>G": 78,
+        "C>T": 47,
+        "T>A": 65,
+        "T>C": 72,
+        "T>G": 65
+      }
+    },
+    "TCGA-25-1323-01": {
+      "AGE": 48,
+      "CANCER_TYPE": "Prostate",
+      "MUTATION_COUNT": 1,
+      "MUTATION_SPECTRUM": {
+        "C>A": 50,
+        "C>G": 26,
+        "C>T": 21,
+        "T>A": 64,
+        "T>C": 49,
+        "T>G": 22
+      }
+    },
+    "TCGA-25-1325-01": {
+      "AGE": 64,
+      "CANCER_TYPE": "Prostate",
+      "MUTATION_COUNT": 8,
+      "MUTATION_SPECTRUM": {
+        "C>A": 80,
+        "C>G": 21,
+        "C>T": 34,
+        "T>A": 84,
+        "T>C": 78,
+        "T>G": 44
+      }
+    },
+    "TCGA-25-1328-01": {
+      "AGE": 70,
+      "CANCER_TYPE": "Lung",
+      "MUTATION_COUNT": 9,
+      "MUTATION_SPECTRUM": {
+        "C>A": 2,
+        "C>G": 90,
+        "C>T": 31,
+        "T>A": 30,
+        "T>C": 10,
+        "T>G": 30
+      }
+    },
+    "TCGA-25-1633-01": {
+      "AGE": 54,
+      "CANCER_TYPE": "Prostate",
+      "MUTATION_COUNT": 2,
+      "MUTATION_SPECTRUM": {
+        "C>A": 83,
+        "C>G": 84,
+        "C>T": 83,
+        "T>A": 86,
+        "T>C": 53,
+        "T>G": 71
+      }
+    },
+    "TCGA-25-1870-01": {
+      "AGE": 59,
+      "CANCER_TYPE": "Lung",
+      "MUTATION_COUNT": 15,
+      "MUTATION_SPECTRUM": {
+        "C>A": 93,
+        "C>G": 21,
+        "C>T": 19,
+        "T>A": 81,
+        "T>C": 50,
+        "T>G": 5
+      }
+    },
+    "TCGA-25-1871-01": {
+      "AGE": 63,
+      "CANCER_TYPE": "Breast",
+      "MUTATION_COUNT": 1,
+      "MUTATION_SPECTRUM": {
+        "C>A": 72,
+        "C>G": 92,
+        "C>T": 7,
+        "T>A": 25,
+        "T>C": 31,
+        "T>G": 89
+      }
+    },
+    "TCGA-25-1877-01": {
+      "AGE": 25,
+      "CANCER_TYPE": "Prostate",
+      "MUTATION_COUNT": 136,
+      "MUTATION_SPECTRUM": {
+        "C>A": 49,
+        "C>G": 91,
+        "C>T": 90,
+        "T>A": 37,
+        "T>C": 72,
+        "T>G": 15
+      }
+    },
+    "TCGA-25-1878-01": {
+      "AGE": 34,
+      "CANCER_TYPE": "Prostate",
+      "MUTATION_COUNT": 76,
+      "MUTATION_SPECTRUM": {
+        "C>A": 30,
+        "C>G": 42,
+        "C>T": 56,
+        "T>A": 82,
+        "T>C": 27,
+        "T>G": 33
+      }
+    },
+    "TCGA-25-2042-01": {
+      "AGE": 63,
+      "CANCER_TYPE": null,
+      "MUTATION_COUNT": 14,
+      "MUTATION_SPECTRUM": {
+        "C>A": 58,
+        "C>G": 47,
+        "C>T": 33,
+        "T>A": 14,
+        "T>C": 51,
+        "T>G": 46
+      }
+    },
+    "TCGA-25-2390-01": {
+      "AGE": 69,
+      "CANCER_TYPE": null,
+      "MUTATION_COUNT": 87,
+      "MUTATION_SPECTRUM": {
+        "C>A": 89,
+        "C>G": 48,
+        "C>T": 85,
+        "T>A": 46,
+        "T>C": 42,
+        "T>G": 7
+      }
+    },
+    "TCGA-25-2396-01": {
+      "AGE": 66,
+      "CANCER_TYPE": "Breast",
+      "MUTATION_COUNT": 3,
+      "MUTATION_SPECTRUM": {
+        "C>A": 49,
+        "C>G": 6,
+        "C>T": 87,
+        "T>A": 23,
+        "T>C": 36,
+        "T>G": 44
+      }
+    },
+    "TCGA-25-2397-01": {
+      "AGE": 44,
+      "CANCER_TYPE": "Breast",
+      "MUTATION_COUNT": 551,
+      "MUTATION_SPECTRUM": {
+        "C>A": 89,
+        "C>G": 16,
+        "C>T": 98,
+        "T>A": 47,
+        "T>C": 4,
+        "T>G": 78
+      }
+    }
+  }
+}
