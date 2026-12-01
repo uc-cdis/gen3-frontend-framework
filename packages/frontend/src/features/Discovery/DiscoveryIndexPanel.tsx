@@ -55,9 +55,9 @@ const DiscoveryIndexPanel = ({
   const dataHook = useMemo(
     () =>
       getDiscoveryDataLoader(
-        configuration?.features?.dataLoader?.dataFetchFunction,
+        configuration.features.dataLoader?.dataFetchFunction,
       ) ?? useLoadAllMDSData,
-    [configuration?.features?.dataLoader?.dataFetchFunction],
+    [configuration.features.dataLoader?.dataFetchFunction],
   );
   const [pagination, setPagination] = useState<MRT_PaginationState>({
     pageIndex: 0,
@@ -137,29 +137,28 @@ const DiscoveryIndexPanel = ({
   });
 
   const selectedRecords = useMemo(() => {
-    const uidField = configuration?.minimalFieldMapping?.uid ?? 'guid';
-    const filterSelectedMembers = (data: Array<Record<string, any>>) =>
-      data?.filter(
-        (member) => uidField in member && selections.includes(member[uidField]),
+    const uidField = configuration.minimalFieldMapping.uid;
+    const filterSelectedMembers = (data: Array<Record<string, unknown>>) =>
+      data.filter(
+        (member) =>
+          uidField in member && selections.includes(member[uidField] as string),
       );
     return filterSelectedMembers(data);
-  }, [data, configuration?.minimalFieldMapping?.uid, selections]);
+  }, [data, configuration.minimalFieldMapping.uid, selections]);
 
   const [showAdvancedSearch, { toggle: toggleAdvancedSearch }] =
     useDisclosure(false);
 
   const [isDropdownTagViewerOpen, setIsDropdownTagViewerOpen] = useState(false);
-  const tagViewerContentRef = useRef<HTMLDivElement | null>(null);
-  const enableSearchBar = configuration?.features?.search?.searchBar?.enabled;
+  const enableSearchBar = configuration.features.search?.searchBar?.enabled;
   const enableSearchableTags =
-    configuration?.features?.search?.tagSearchDropdown?.enabled;
+    configuration.features.search?.tagSearchDropdown?.enabled;
   const enableSearchInputSelectableFields =
-    configuration?.features?.search?.searchBar?.searchableTextFields ||
-    configuration?.features?.search?.searchBar
-      ?.searchableAndSelectableTextFields;
+    configuration.features.search?.searchBar?.searchableTextFields ||
+    configuration.features.search?.searchBar?.searchableAndSelectableTextFields;
 
   const categoryTypes =
-    configuration?.features?.search?.tagSearchDropdown?.categoryTypes;
+    configuration.features.search?.tagSearchDropdown?.categoryTypes;
 
   const tagCategoryMenus = useMemo(() => {
     if (!categoryTypes || !tagCategoryData) {
@@ -184,13 +183,12 @@ const DiscoveryIndexPanel = ({
       <div className="p-4 w-full bg-base-lightest">
         <StudyProvider>
           <div className="w-full">
-            {configuration.features?.pageTitle &&
-            configuration?.features?.pageTitle.enabled ? (
-              <Text size="xl">{configuration?.features?.pageTitle.text}</Text>
+            {configuration.features.pageTitle.enabled ? (
+              <Text size="xl">{configuration.features.pageTitle.text}</Text>
             ) : null}
-            {configuration.features?.chartsSection?.enabled && (
+            {configuration.features.chartsSection?.enabled && (
               <CollapsableCharts
-                config={configuration.features?.chartsSection}
+                config={configuration.features.chartsSection}
                 data={chartData}
                 isSuccess={dataRequestStatus.isSuccess}
               />
@@ -216,11 +214,11 @@ const DiscoveryIndexPanel = ({
                         }}
                         searchChanged={(v) => setSearchBarTerms(v.split(' '))}
                         placeholder={
-                          configuration?.features?.search?.searchBar
+                          configuration.features.search?.searchBar
                             ?.placeholder ?? 'Search...'
                         }
                         label={
-                          configuration?.features?.search?.searchBar
+                          configuration.features.search?.searchBar
                             ?.inputSubtitle
                         }
                       />
@@ -258,7 +256,7 @@ const DiscoveryIndexPanel = ({
                             }
                           >
                             {`${
-                              configuration?.features?.search?.tagSearchDropdown
+                              configuration.features.search?.tagSearchDropdown
                                 ?.collapsibleButtonText || 'Tag Panel'
                             }`}
                           </Button>
@@ -271,11 +269,11 @@ const DiscoveryIndexPanel = ({
                           searchMode={searchMode}
                           setSearchMode={setSearchMode}
                           searchableTextFields={
-                            configuration?.features?.search?.searchBar
+                            configuration.features.search?.searchBar
                               ?.searchableTextFields
                           }
                           searchableAndSelectableTextFields={
-                            configuration?.features?.search?.searchBar
+                            configuration.features.search?.searchBar
                               ?.searchableAndSelectableTextFields
                           }
                           setSelectedFieldsForSearchIndexing={
@@ -295,7 +293,7 @@ const DiscoveryIndexPanel = ({
                 </div>
               )}
             </div>
-            {configuration?.features?.aiSearch && (
+            {configuration.features.aiSearch && (
               <div className="mb-4">
                 <div className="flex w-full bg-base-max p-4 rounded-lg">
                   <AiSearch />
@@ -303,13 +301,13 @@ const DiscoveryIndexPanel = ({
               </div>
             )}
             <div className="flex flex-row">
-              {configuration?.features?.advSearchFilters?.enabled ? (
+              {configuration.features.advSearchFilters?.enabled ? (
                 <Button onClick={toggleAdvancedSearch} color="accent">
                   Filters
                 </Button>
               ) : null}
 
-              {configuration?.features?.exportFromDiscovery?.enabled ? (
+              {configuration.features.exportFromDiscovery?.enabled ? (
                 <ActionBar
                   buttons={configuration.features.exportFromDiscovery.buttons}
                   exportDataFields={
@@ -328,7 +326,7 @@ const DiscoveryIndexPanel = ({
               ) : null}
             </div>
             <div className="flex justify-start">
-              {configuration?.features?.advSearchFilters?.enabled ? (
+              {configuration.features.advSearchFilters?.enabled ? (
                 <AdvancedSearchPanel
                   advSearchFilters={advancedSearchFilterValues}
                   opened={showAdvancedSearch}
