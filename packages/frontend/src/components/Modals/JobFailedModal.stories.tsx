@@ -1,7 +1,7 @@
 import React from 'react';
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { Button } from '@mantine/core';
-import { modals } from '@mantine/modals';
+import { useModals } from '@mantine/modals';
 
 const MODAL_KEY = 'jobFailedModal';
 
@@ -13,20 +13,22 @@ interface SowerJobFailedStoryProps {
 const JobFailedStory = ({
   title,
   message,
-}: SowerJobFailedStoryProps): React.ReactElement => (
-  <Button
-    color="primary.5"
-    onClick={() =>
-      modals.openContextModal({
-        modal: MODAL_KEY,
-        title,
-        innerProps: { message },
-      })
-    }
-  >
-    Open Job Failed modal
-  </Button>
-);
+}: SowerJobFailedStoryProps): React.ReactElement => {
+  const { openContextModal } = useModals();
+  return (
+    <Button
+      color="primary.5"
+      onClick={() =>
+        openContextModal(MODAL_KEY, {
+          title,
+          innerProps: { message },
+        })
+      }
+    >
+      Open Job Failed modal
+    </Button>
+  );
+};
 
 const meta = {
   title: 'Modals/SowerJobFailed',

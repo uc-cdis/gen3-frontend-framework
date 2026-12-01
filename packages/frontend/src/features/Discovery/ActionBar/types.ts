@@ -13,8 +13,9 @@ export interface ExportActionProps<
 
 export interface ExportActionButtonProps<
   T extends Record<string, any> = Record<string, any>,
+  B extends ExportSelectionActionButton = ExportSelectionActionButton,
 > extends ExportActionProps<T> {
-  buttonConfig: ExportSelectionActionButton;
+  buttonConfig: B;
   classNames?: StylingOverride;
 }
 

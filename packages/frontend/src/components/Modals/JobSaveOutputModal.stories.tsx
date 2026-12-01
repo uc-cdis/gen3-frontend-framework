@@ -1,7 +1,7 @@
 import React from 'react';
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { Button } from '@mantine/core';
-import { modals } from '@mantine/modals';
+import { useModals } from '@mantine/modals';
 
 const MODAL_KEY = 'jobSaveOutputModal';
 
@@ -15,20 +15,22 @@ const JobSaveOutputStory = ({
   title,
   message,
   jobId,
-}: SowerJobSaveOutputStoryProps): React.ReactElement => (
-  <Button
-    color="primary.5"
-    onClick={() =>
-      modals.openContextModal({
-        modal: MODAL_KEY,
-        title,
-        innerProps: { message, jobId },
-      })
-    }
-  >
-    Open Save Job Output modal
-  </Button>
-);
+}: SowerJobSaveOutputStoryProps): React.ReactElement => {
+  const { openContextModal } = useModals();
+  return (
+    <Button
+      color="primary.5"
+      onClick={() =>
+        openContextModal(MODAL_KEY, {
+          title,
+          innerProps: { message, jobId },
+        })
+      }
+    >
+      Open Save Job Output modal
+    </Button>
+  );
+};
 
 const meta = {
   title: 'Modals/SowerJobSaveOutput',

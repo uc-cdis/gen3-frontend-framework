@@ -1,5 +1,6 @@
 import React from 'react';
 import type { ExportActionButtonProps } from './types';
+import type { ExportSelectionActionButton } from '../types';
 import { FiDownload as DownloadIcon } from 'react-icons/fi';
 import SubmitSowerJobButton from '../../Sower/actions/SubmitSowerJobButton';
 import generateFilenameWithoutPrefix from '../../../utils/generateFilenameWithoutPrefix';
@@ -9,7 +10,10 @@ const DownloadAllAsZipButton = ({
   buttonConfig,
   selectedResources,
   exportDataFields,
-}: ExportActionButtonProps) => {
+}: ExportActionButtonProps<
+  Record<string, any>,
+  Extract<ExportSelectionActionButton, { type: 'zip' }>
+>) => {
   const { dataObjectField, datasetIdField } = exportDataFields;
 
   const fileMetadata = processZipFileMetadata(
@@ -32,10 +36,10 @@ const DownloadAllAsZipButton = ({
     <SubmitSowerJobButton
       label={buttonConfig.label ?? 'Export Zip'}
       rightIcon={<DownloadIcon />}
-      tooltipText="Download Zippy"
+      tooltipText="Download Zip"
       actions={{
         jobAction: {
-          name: 'export-files-to-zip',
+          name: 'export-files-to-zip', // sower job name
           parameters: {
             zipFilename: `${zipFilename}.zip`,
             fileMetadata,
@@ -43,6 +47,7 @@ const DownloadAllAsZipButton = ({
         },
         outputAction: {
           name: 'showSowerJobComplete',
+          parameters: buttonConfig?.params?.output,
         },
       }}
     />

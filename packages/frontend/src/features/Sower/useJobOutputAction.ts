@@ -11,6 +11,7 @@ import {
 } from '@gen3/core';
 import { bindSowerOutputJob } from './actions/sowerActionUtils';
 import { isValidUrl } from '../../utils/isUrl';
+import { modals } from '@mantine/modals';
 
 /**
  * Watches the sower job list for completed jobs that have a sendJobAction pending.
@@ -56,7 +57,7 @@ const useJobOutputAction: () => void = () => {
             return;
           }
 
-          // if there is a mesdage and not a output url
+          // if there is a message and not a output url
           // then set the output error and continue to display the message
           if (!isValidUrl(data.output)) {
             console.warn(
@@ -69,6 +70,15 @@ const useJobOutputAction: () => void = () => {
                 outputError: true,
               }),
             );
+            // also show Job Failed Modal
+            modals.openContextModal({
+              modal: 'jobFailedModal',
+              title: 'Job Failed',
+              innerProps: {
+                message: data.output,
+              },
+            });
+            return;
           }
 
           if (!job.actions.outputAction) {

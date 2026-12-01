@@ -16,42 +16,49 @@ const createActionButton = ({
   verifyExternalLogins,
   dataLibraryStoreMode,
 }: ExportActionButtonProps) => {
-  return {
-    manifest: (
-      <DownloadManifestButton
-        buttonConfig={buttonConfig}
-        selectedResources={selectedResources}
-        exportDataFields={exportDataFields}
-        key={buttonConfig.type}
-      />
-    ),
-    addToDataLibrary: (
-      <AddToDataLibrary
-        buttonConfig={buttonConfig}
-        selectedResources={selectedResources}
-        exportDataFields={exportDataFields}
-        key={buttonConfig.type}
-        verifyExternalLogins={verifyExternalLogins}
-        dataLibraryStoreMode={dataLibraryStoreMode}
-      />
-    ),
-    exportToWorkspace: (
-      <ExportToWorkspaceButton
-        buttonConfig={buttonConfig}
-        selectedResources={selectedResources}
-        exportDataFields={exportDataFields}
-        key={buttonConfig.type}
-      />
-    ),
-    zip: (
-      <DownloadAllAsZipButton
-        buttonConfig={buttonConfig}
-        selectedResources={selectedResources}
-        exportDataFields={exportDataFields}
-        key={buttonConfig.type}
-      />
-    ),
-  }[buttonConfig.type as string];
+  const key = buttonConfig.type;
+  switch (buttonConfig.type) {
+    case 'manifest':
+      return (
+        <DownloadManifestButton
+          buttonConfig={buttonConfig}
+          selectedResources={selectedResources}
+          exportDataFields={exportDataFields}
+          key={key}
+        />
+      );
+    case 'addToDataLibrary':
+      return (
+        <AddToDataLibrary
+          buttonConfig={buttonConfig}
+          selectedResources={selectedResources}
+          exportDataFields={exportDataFields}
+          key={key}
+          verifyExternalLogins={verifyExternalLogins}
+          dataLibraryStoreMode={dataLibraryStoreMode}
+        />
+      );
+    case 'exportToWorkspace':
+      return (
+        <ExportToWorkspaceButton
+          buttonConfig={buttonConfig}
+          selectedResources={selectedResources}
+          exportDataFields={exportDataFields}
+          key={key}
+        />
+      );
+    case 'zip':
+      return (
+        <DownloadAllAsZipButton
+          buttonConfig={buttonConfig}
+          selectedResources={selectedResources}
+          exportDataFields={exportDataFields}
+          key={key}
+        />
+      );
+    default:
+      return undefined;
+  }
 };
 
 interface ActionBarProps extends ExportFromDiscoveryActions {
