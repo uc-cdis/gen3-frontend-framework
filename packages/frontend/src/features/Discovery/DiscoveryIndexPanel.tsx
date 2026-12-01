@@ -308,6 +308,7 @@ const DiscoveryIndexPanel = ({
                   Filters
                 </Button>
               ) : null}
+
               {configuration?.features?.exportFromDiscovery?.enabled ? (
                 <ActionBar
                   buttons={configuration.features.exportFromDiscovery.buttons}

@@ -54,11 +54,13 @@ const DownloadManifestButton = ({
     buttonConfig.requiresLogin ?? false,
     'manifest',
   );
+  const label = buttonConfig?.label ?? 'Download Manifest';
+  const needsLogin = (buttonConfig.requiresLogin ?? false) && !isAuthenticated;
 
   return (
     <DiscoveryActionButton
       data-testid="download-manifest-button"
-      label={buttonConfig?.label ?? 'Download Manifest'}
+      label={needsLogin ? `Login to ${label}` : label}
       icon={<Icon icon="gen3:download" width="1.25rem" height="1.25rem" />}
       disabled={disabled}
       tooltip={

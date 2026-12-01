@@ -95,10 +95,13 @@ const ExportToWorkspaceButton = ({
     }
   }, [fileManifestExportResults, router]);
 
+  const label = buttonConfig?.label ?? 'Open In Workspace';
+  const needsLogin = (buttonConfig.requiresLogin ?? false) && !isAuthenticated;
+
   return (
     <DiscoveryActionButton
-      data-testid="download-manifest-button"
-      label={buttonConfig?.label ?? 'Download Manifest'}
+      data-testid="export-to-workspace-button"
+      label={needsLogin ? `Login to ${label}` : label}
       icon={<Icon icon="gen3:arrow-export" width="1.25rem" height="1.25rem" />}
       disabled={disabled}
       tooltip={

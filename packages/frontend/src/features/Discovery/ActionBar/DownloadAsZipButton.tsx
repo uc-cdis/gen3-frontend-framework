@@ -2,17 +2,30 @@ import React from 'react';
 import DiscoveryActionButton from './DiscoveryActionButton';
 import { ExportActionButtonProps } from './types';
 import { FiDownload as DownloadIcon } from 'react-icons/fi';
+import { useIsAuthenticated } from '../../../lib/session/session';
+import { getDisabledState } from './utils';
 
 const DownloadAsZipButton = ({
   buttonConfig,
   selectedResources,
-  exportDataFields,
 }: ExportActionButtonProps) => {
+  const { isAuthenticated } = useIsAuthenticated();
+  const { disabled, disabledReason } = getDisabledState(
+    isAuthenticated,
+    selectedResources.length,
+    buttonConfig.requiresLogin ?? false,
+    'zip',
+  );
+  const label = buttonConfig?.label ?? 'Download Zip';
+  const needsLogin = (buttonConfig.requiresLogin ?? false) && !isAuthenticated;
+
   return (
     <DiscoveryActionButton
-      label="Download Zip"
+      data-testid="download-zip-button"
+      label={needsLogin ? `Login to ${label}` : label}
       icon={<DownloadIcon />}
-      tooltip="Download Zip"
+      disabled={disabled}
+      tooltip={disabledReason ?? buttonConfig?.tooltip ?? 'Download Zip'}
       onClick={() => {}}
     />
   );

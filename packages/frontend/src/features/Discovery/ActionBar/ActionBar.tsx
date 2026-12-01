@@ -6,6 +6,7 @@ import AddToDataLibrary from './AddToDataLibrary';
 import { DataLibraryStoreMode } from '@gen3/core';
 import { Text } from '@mantine/core';
 import ExportToWorkspaceButton from './ExportToWorkspaceButton';
+import DownloadAsZipButton from './DownloadAsZipButton';
 import { LoginGate } from '../../../components/Login/LoginGate';
 
 const createActionButton = ({
@@ -16,6 +17,14 @@ const createActionButton = ({
   dataLibraryStoreMode,
 }: ExportActionButtonProps) => {
   return {
+    zip: (
+      <DownloadAsZipButton
+        buttonConfig={buttonConfig}
+        selectedResources={selectedResources}
+        exportDataFields={exportDataFields}
+        key={buttonConfig.type}
+      />
+    ),
     manifest: (
       <DownloadManifestButton
         buttonConfig={buttonConfig}
