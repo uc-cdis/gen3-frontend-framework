@@ -1,4 +1,5 @@
-import { CustomTrackOption, RuleSetParams } from 'oncoprintjs';
+import type { CustomTrackOption, RuleSetParams } from 'oncoprintjs';
+import { type UserTrackSpec } from 'oncoprintjs';
 
 export interface OncoprintAppConfiguration {
   clinicalTracks?: ClinicalTrackConfig[];
@@ -6,10 +7,10 @@ export interface OncoprintAppConfiguration {
 
 export type RGBA = [number, number, number, number];
 
-export type Datum = { uid: string; attr_val?: unknown; na: boolean };
-
-export type Row = { id: string; [field: string]: unknown };
-
+/**
+ *  Configure a clinical track. `key` is the identity for the track (like a
+ *  React key); oncoprint's numeric TrackId is managed internally.
+ */
 export type ClinicalTrackConfig = {
   key: string; // unique, used for diffing
   field: string; // property on each row, e.g. "vital_status"
@@ -24,12 +25,49 @@ export type ClinicalTrackConfig = {
   | { datatype: 'counts'; categories: { label: string; color: string }[] } // field is {cat: n}
 );
 
-export type TrackSpec = {
-  cfg: ClinicalTrackConfig;
-  data: Datum[];
-  ruleSetParams: RuleSetParams;
+export type ClinicalDatatype = ClinicalTrackConfig['datatype'];
+
+/** Maps each clinical datatype to the type of its attr_val. */
+export type ClinicalValueMap = {
+  string: string;
+  number: number;
+  counts: Record<string, number>;
 };
 
+export type ClinicalValue = ClinicalValueMap[ClinicalDatatype];
+
+export type ClinicalDatum<V = ClinicalValue> = {
+  uid: string;
+  field?: string;
+  value?: V;
+  valueCount?: Record<string, number>;
+  na: boolean;
+};
+
+/** Raw input row; values are validated against cfg.datatype in buildClinicalTrack. */
+export type Row = { id: string; [field: string]: unknown };
+
+/** Config narrowed to a single datatype. */
+export type ClinicalTrackConfigOf<K extends ClinicalDatatype> = Extract<
+  ClinicalTrackConfig,
+  { datatype: K }
+>;
+
+/**
+ * Configured track with data and oncoprintjs rule set params.
+ * Distributive over K: the default is a union of the per-datatype specs,
+ * so narrowing on `spec.cfg.datatype` is correlated with `spec.data`.
+ */
+export type ClinicalTrackSpec<K extends ClinicalDatatype = ClinicalDatatype> =
+  K extends K
+    ? {
+        cfg: ClinicalTrackConfigOf<K>;
+        data: ClinicalDatum<ClinicalValueMap[K]>[];
+        ruleSetParams: RuleSetParams;
+      }
+    : never;
+
+// Genetic types
 export type GeneticTrackDatum = {
   trackLabel: string;
   sample?: string;
@@ -58,4 +96,19 @@ export type GeneticTrackSpec = {
   expansionTrackList?: GeneticTrackSpec[];
   labelColor?: string;
   customOptions?: CustomTrackOption[];
+};
+
+/**
+ * A declarative track. `key` is the identity for the track (like a
+ * React key); oncoprint's numeric TrackId is managed internally.
+ */
+export type OncoprintTrack<D> = Omit<
+  UserTrackSpec<D>,
+  'data' | 'data_id_key'
+> & {
+  key: string;
+  data: D[];
+  /** Property on each datum that holds the column id (e.g. "sample"). */
+  data_id_key: string & keyof D;
+  rule_set_params: RuleSetParams;
 };

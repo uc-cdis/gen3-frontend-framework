@@ -10,27 +10,9 @@ import {
   type TrackId,
   type UserTrackSpec,
 } from 'oncoprintjs';
+import type { OncoprintTrack } from './types';
 
-/**
- * A declarative track. `key` is the identity for the track (like a
- * React key); oncoprint's numeric TrackId is managed internally.
- *
- * Updates that are applied in place:
- *   - a new `data` array reference          -> setTrackData
- *   - a new `rule_set_params` reference     -> setRuleSet
- * Any other prop change is ignored for an existing track; change `key` to
- * force the track to be removed and re-added.
- */
-export type OncoprintTrack<D> = Omit<
-  UserTrackSpec<D>,
-  'data' | 'data_id_key'
-> & {
-  key: string;
-  data: D[];
-  /** Property on each datum that holds the column id (e.g. "sample"). */
-  data_id_key: string & keyof D;
-  rule_set_params: RuleSetParams;
-};
+export type { OncoprintTrack };
 
 export interface OncoprintProps<D> {
   tracks: OncoprintTrack<D>[];
