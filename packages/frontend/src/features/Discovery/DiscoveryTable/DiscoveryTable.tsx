@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import type {
   MRT_Cell,
   MRT_ColumnDef,
@@ -107,14 +107,21 @@ const DiscoveryTable = ({
   const [rowSelection, setRowSelection] = useState<MRT_RowSelectionState>({}); //ts type available
   const size = discoveryConfig.tableConfig.size || 'sm';
 
+  // the study id from the URL should open the details drawer only once per page
+  // load; otherwise any later data change (e.g. clearing the search) reopens it
+  const openedFromWindowRef = useRef(false);
+
   useEffect(() => {
-    if (!studyIdFromWindow || !data) return;
+    if (openedFromWindowRef.current || !studyIdFromWindow || !data) return;
     const uidKey = config.minimalFieldMapping.uid;
     if (Array.isArray(data)) {
       const foundStudy = data.find(
         (item) => item[uidKey] === studyIdFromWindow,
       );
-      if (foundStudy) setStudyDetails(foundStudy);
+      if (foundStudy) {
+        setStudyDetails(foundStudy);
+        openedFromWindowRef.current = true;
+      }
     }
   }, [
     studyIdFromWindow,
