@@ -1,6 +1,6 @@
 {
   "name": "@gen3/toolsff",
-  "version": "0.13.8",
+  "version": "0.13.9",
   "description": "tools for processing Gen3 commons content: color theme, icons, sharedFilters",
   "main": "index.js",
   "type": "module",
@@ -28,12 +28,9 @@
   "license": "Apache-2.0",
   "dependencies": {
     "@iconify/tools": "^5.0.14",
-    "axios": "^1.20.0",
+    "axios": "^1.22.0",
     "tinycolor2": "^1.6.0",
-    "undici": "^8.12.2"
-  },
-  "devDependencies": {
-    "rollup-plugin-executable": "^1.6.3"
+    "undici": "^8.14.0"
   },
   "peerDependencies": {
     "ts-node": "^10.9.2"
