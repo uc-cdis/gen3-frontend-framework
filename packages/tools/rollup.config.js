@@ -1,6 +1,14 @@
 import { swc } from 'rollup-plugin-swc3';
 import peerDepsExternal from 'rollup-plugin-peer-deps-external';
-import executable from 'rollup-plugin-executable';
+import { chmodSync } from 'node:fs';
+
+// Marks the emitted bundle as executable (chmod 755) so it can run as a CLI.
+const executable = () => ({
+  name: 'executable',
+  writeBundle(options) {
+    if (options.file) chmodSync(options.file, 0o755);
+  },
+});
 
 export default [
   {
