@@ -11,7 +11,7 @@ import { useDiscoveryContext } from '../../Discovery/DiscoveryProvider';
 
 const StudyDetails = () => {
   const { discoveryConfig: config } = useDiscoveryContext();
-  const index = config.minimalFieldMapping.uid ?? 'unknown';
+  const index = config.minimalFieldMapping.uid;
   const detailView = config.detailView;
   const simpleDetailsView = config.simpleDetailsView;
   const authz = config.features.authorization;

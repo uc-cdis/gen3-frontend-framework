@@ -1,12 +1,11 @@
 import React from 'react';
-import { JSONObject } from '@gen3/core';
+import type { JSONObject } from '@gen3/core';
 import DownloadButtonsRow from './DownloadButtonsRow/DownloadButtonsRow';
 import StandaloneDataDownloadButton from './StandaloneDataDownloadButton';
 import {
   MAX_NUMBER_OF_ITEMS_IN_LIST,
   ProcessData,
-  processedDatumForDataDownloadList,
-  sourceFieldData,
+  type sourceFieldData,
 } from './Utils/ProcessData';
 import { useStudyDownloadAccess } from './Utils/useStudyDownloadAccess';
 import { Alert } from '@mantine/core';
@@ -15,11 +14,6 @@ import { toString } from 'lodash';
 interface DataDownloadListProps {
   readonly data: JSONObject;
 }
-
-type DataDownloadListData = {
-  processedDataForDataDownloadList: processedDatumForDataDownloadList[];
-  dataForDataDownloadListHasBeenTruncated: boolean;
-};
 
 const DataDownloadList = ({ data }: DataDownloadListProps) => {
   const DataDownloadListData = ProcessData(
