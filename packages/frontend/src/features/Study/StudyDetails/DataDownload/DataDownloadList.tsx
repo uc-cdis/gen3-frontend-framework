@@ -8,7 +8,9 @@ import {
   processedDatumForDataDownloadList,
   sourceFieldData,
 } from './Utils/ProcessData';
+import { useStudyDownloadAccess } from './Utils/useStudyDownloadAccess';
 import { Alert } from '@mantine/core';
+import { toString } from 'lodash';
 
 interface DataDownloadListProps {
   readonly data: JSONObject;
@@ -23,6 +25,7 @@ const DataDownloadList = ({ data }: DataDownloadListProps) => {
   const DataDownloadListData = ProcessData(
     data['__manifest'] as sourceFieldData,
   );
+  const downloadAccess = useStudyDownloadAccess(data);
   return (
     <>
       <DownloadButtonsRow data={data} />
@@ -36,8 +39,9 @@ const DataDownloadList = ({ data }: DataDownloadListProps) => {
         (fileInfo, i: number) => (
           <StandaloneDataDownloadButton
             key={`${fileInfo.guid}_${i}`}
-            data={fileInfo.guid as unknown as JSONObject}
-            title={fileInfo.title as string}
+            guid={toString(fileInfo.guid)}
+            title={toString(fileInfo.title)}
+            {...downloadAccess}
           />
         ),
       )}
