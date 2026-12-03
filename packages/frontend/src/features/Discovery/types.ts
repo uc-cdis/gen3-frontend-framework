@@ -160,6 +160,10 @@ interface OutputActionParams {
   output?: Record<string, unknown>; // parameters for the output action
 }
 
+/**
+ * Type of buttons for Discovery Export.
+ * Will use Sower where applicable.
+ */
 export type ExportSelectionActionButton = ActionButtonConfig &
   (
     | { type: 'zip'; params?: OutputActionParams }

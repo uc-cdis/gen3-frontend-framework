@@ -75,7 +75,9 @@ const useJobOutputAction: () => void = () => {
               modal: 'jobFailedModal',
               title: 'Job Failed',
               innerProps: {
-                message: data.output,
+                message:
+                  job.actions.outputAction?.parameters?.failedMessage ??
+                  data.output,
               },
             });
             return;

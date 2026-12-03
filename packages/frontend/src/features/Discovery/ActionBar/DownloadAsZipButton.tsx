@@ -47,7 +47,7 @@ const DownloadAllAsZipButton = ({
         },
         outputAction: {
           name: 'showSowerJobComplete',
-          parameters: buttonConfig?.params?.output,
+          parameters: buttonConfig.params?.output,
         },
       }}
     />

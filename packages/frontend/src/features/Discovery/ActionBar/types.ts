@@ -1,6 +1,6 @@
-import { DataLibraryStoreMode, ExportDatasetFields } from '@gen3/core';
-import { ExportSelectionActionButton } from '../types';
-import { StylingOverride } from '../../../types';
+import type { DataLibraryStoreMode, ExportDatasetFields } from '@gen3/core';
+import type { ExportSelectionActionButton } from '../types';
+import type { StylingOverride } from '../../../types';
 
 export interface ExportActionProps<
   T extends Record<string, any> = Record<string, any>,
