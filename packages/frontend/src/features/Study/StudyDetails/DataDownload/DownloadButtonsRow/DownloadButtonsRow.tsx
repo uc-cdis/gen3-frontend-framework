@@ -210,16 +210,38 @@ const DownloadButtonsRow = ({ data }: DownloadButtonsRowProps) => {
           )}
         </>
       )}
-      <Button
-        onClick={() => {
-          onDownloadAllFiles();
-          setDownloadStatus({ inProgress: true });
-        }}
-        variant="outline"
-        size="sm"
-      >
-        Download All Files
-      </Button>
+      {isUserLoggedIn && !isHEALLoginNeeded ? (
+        <Button
+          onClick={() => {
+            onDownloadAllFiles();
+            setDownloadStatus({ inProgress: true });
+          }}
+          variant="outline"
+          size="sm"
+        >
+          Download All Files
+        </Button>
+      ) : (
+        <ConditionalPopover
+          noData={noData}
+          userHasAccessToDownload={userHasAccessToDownload}
+          missingRequiredIdentityProviders={missingRequiredIdentityProviders}
+        >
+          <Button
+            className="discovery-action-bar-button"
+            data-testid="login-to-download-all-files"
+            variant="outline"
+            size="sm"
+            disabled={Boolean(noData) || downloadStatus.inProgress}
+            onClick={() => {
+              handleRedirectFromDiscoveryDetailsToLoginClick(studyUID);
+            }}
+          >
+            Login to
+            <br /> Download All Files
+          </Button>
+        </ConditionalPopover>
+      )}
     </div>
   );
 };
