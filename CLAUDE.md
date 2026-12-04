@@ -123,7 +123,7 @@ JupyterLite workspace UI — components, hooks, API layer, and auth integration 
 | Testing        | Jest 30 + ts-jest + React Testing Library |
 | Linter         | **oxlint** (not ESLint)                   |
 | Formatter      | Prettier 3                                |
-| Node           | >= 24.22.1 (enforced, see `.nvmrc`)       |
+| Node           | >= 24.22.3 (enforced, see `.nvmrc`)       |
 
 ## Code Conventions
 
