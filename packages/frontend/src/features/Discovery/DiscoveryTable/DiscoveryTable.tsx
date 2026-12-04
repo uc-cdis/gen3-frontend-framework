@@ -66,7 +66,6 @@ const isSelectable = (
   row: MRT_RowData,
   config?: SelectableRowConfiguration,
 ) => {
-  console.log('isSelectable', row, config);
   if (!config) return false;
   if (!Object.hasOwn(row.original, config.field)) return false;
   const fieldValue = row.original[config.field];
