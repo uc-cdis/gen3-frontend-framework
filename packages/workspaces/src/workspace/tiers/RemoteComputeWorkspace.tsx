@@ -28,6 +28,7 @@ export type RemoteComputeWorkspaceProps = {
   userId: string;
   notebookName?: string;
   label?: string;
+  subLabel?: string;
 };
 
 /**
@@ -46,6 +47,7 @@ const RemoteComputeWorkspace = React.memo(
         onReady = () => {},
         onError = () => {},
         label,
+        subLabel,
       }: RemoteComputeWorkspaceProps,
       ref,
     ) => {
@@ -186,6 +188,7 @@ const RemoteComputeWorkspace = React.memo(
             <MicroContainerReduxPanel
               enableOptions={enableOptions}
               label={label}
+              subLabel={subLabel}
             />
           </div>
         );
