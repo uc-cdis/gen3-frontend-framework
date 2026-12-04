@@ -1,12 +1,19 @@
-import React, { ReactNode, useEffect } from 'react';
+import React, { ReactNode, useEffect, useRef, useState } from 'react';
+import { FocusTrap } from '@mantine/core';
 
 import SettingsPanel from '../../workspace/WorkspaceLayout/SettingsPanel';
 import WorkspaceToolbar from './WorkspaceToolbar';
-import { useDisclosure, useResizeObserver } from '@mantine/hooks';
+import {
+  useDisclosure,
+  useResizeObserver,
+  useWindowEvent,
+} from '@mantine/hooks';
 import {
   CoreState,
   selectWorkspaceFullscreen,
   selectWorkspaceTier,
+  setWorkspaceFullscreen,
+  useCoreDispatch,
   useCoreSelector,
 } from '@gen3/core';
 import { WorkspaceTier } from '../../types';
@@ -15,6 +22,11 @@ import {
   FreeWorkspaceTierConfiguration,
   RemoteComputeWorkspaceTierConfiguration,
 } from '../tiers/types';
+
+// true fullscreen: cover the whole viewport, including the site header
+const FULLSCREEN_STYLE =
+  'fixed top-0 left-0 w-full h-full z-[100] flex flex-col bg-base-lightest';
+const DEFAULT_STYLE = 'flex flex-col w-full grow';
 
 interface WorkspaceLayoutProps {
   children: ReactNode;
@@ -40,6 +52,46 @@ const WorkspaceLayout = ({
   const isFullScreen = useCoreSelector((state) =>
     selectWorkspaceFullscreen(state),
   );
+  const coreDispatch = useCoreDispatch();
+
+  // leaving the workspace should never leave the page stuck in fullscreen
+  useEffect(
+    () => () => {
+      coreDispatch(setWorkspaceFullscreen(false));
+    },
+    [coreDispatch],
+  );
+
+  // Escape leaves fullscreen, unless it was meant for another dialog or menu
+  useWindowEvent('keydown', (event) => {
+    if (!isFullScreen || event.key !== 'Escape' || event.defaultPrevented) {
+      return;
+    }
+    const target = event.target as HTMLElement | null;
+    if (
+      target?.closest?.(
+        '[role="dialog"]:not([data-workspace-fullscreen]), [role="menu"], [role="listbox"]',
+      )
+    ) {
+      return;
+    }
+    coreDispatch(setWorkspaceFullscreen(false));
+  });
+
+  // tell screen reader users when the mode changes (not on first render)
+  const [announcement, setAnnouncement] = useState('');
+  const isFirstRender = useRef(true);
+  useEffect(() => {
+    if (isFirstRender.current) {
+      isFirstRender.current = false;
+      return;
+    }
+    setAnnouncement(
+      isFullScreen
+        ? 'Fullscreen mode on. Press Escape to exit.'
+        : 'Fullscreen mode off.',
+    );
+  }, [isFullScreen]);
 
   useEffect(() => {
     if (isFullScreen) {
@@ -54,35 +106,47 @@ const WorkspaceLayout = ({
   if (!workspaceTier) return null;
 
   return (
-    <div className="flex flex-col w-full grow">
-      <WorkspaceToolbar
-        toolbarConfiguration={tierConfiguration.toolbar}
-        ref={toolbarRef}
-      />
+    // while fullscreen the workspace behaves as a modal: focus stays inside it
+    <FocusTrap active={isFullScreen}>
       <div
-        className="flex w-full nowrap"
-        style={{
-          height: `calc(100% - ${toolbarRect?.height ?? 0}px`,
-        }}
+        className={isFullScreen ? FULLSCREEN_STYLE : DEFAULT_STYLE}
+        role={isFullScreen ? 'dialog' : 'region'}
+        aria-modal={isFullScreen ? true : undefined}
+        aria-label={isFullScreen ? 'Workspace, fullscreen' : 'Workspace'}
+        data-workspace-fullscreen={isFullScreen ? '' : undefined}
       >
-        {tierConfiguration.dataAndTools.enabled && (
-          <ToolsPanel
-            expanded={toolsExpanded}
-            setExpanded={setToolsExpanded}
-            width={tierConfiguration.dataAndTools.width}
-          />
-        )}
-        {children}
-        {tierConfiguration.settings.enabled && (
-          <SettingsPanel
-            showKernels={tierConfiguration.settings.showKernels}
-            expanded={settingsExpanded}
-            setExpanded={setSettingsExpanded}
-            width={tierConfiguration.settings.width}
-          />
-        )}
+        <div role="status" aria-live="polite" className="sr-only">
+          {announcement}
+        </div>
+        <WorkspaceToolbar
+          toolbarConfiguration={tierConfiguration.toolbar}
+          ref={toolbarRef}
+        />
+        <div
+          className="flex w-full nowrap"
+          style={{
+            height: `calc(100% - ${toolbarRect?.height ?? 0}px`,
+          }}
+        >
+          {tierConfiguration.dataAndTools.enabled && (
+            <ToolsPanel
+              expanded={toolsExpanded}
+              setExpanded={setToolsExpanded}
+              width={tierConfiguration.dataAndTools.width}
+            />
+          )}
+          {children}
+          {tierConfiguration.settings.enabled && (
+            <SettingsPanel
+              showKernels={tierConfiguration.settings.showKernels}
+              expanded={settingsExpanded}
+              setExpanded={setSettingsExpanded}
+              width={tierConfiguration.settings.width}
+            />
+          )}
+        </div>
       </div>
-    </div>
+    </FocusTrap>
   );
 };
 
