@@ -6,7 +6,7 @@
   "type": "module",
   "engines": {
     "npm": ">=11.16.0",
-    "node": ">=24.22.1"
+    "node": ">=24.22.3"
   },
   "scripts": {
     "lint": "oxlint src",

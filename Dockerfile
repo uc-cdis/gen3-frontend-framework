@@ -5,7 +5,7 @@
 # JupyterLite stage — independent of the TypeScript build.
 # It only needs the static config/scripts from packages/workspaces, so it is
 # cached separately and BuildKit runs it in parallel with the `builder` stage.
-FROM node:24.22.1-alpine3.23 AS lite
+FROM node:24.22.3-alpine3.23 AS lite
 
 # Python, bash, and curl for the JupyterLite build.
 # No real micromamba binary needed — see stub below.
@@ -59,7 +59,7 @@ RUN --mount=type=cache,target=/root/.cache/uv \
 
 # ─────────────────────────────────────────────
 # Build stage
-FROM --platform=$BUILDPLATFORM node:24.22.1-alpine3.23 AS builder
+FROM --platform=$BUILDPLATFORM node:24.22.3-alpine3.23 AS builder
 
 ARG TARGETPLATFORM
 ARG BUILDPLATFORM
@@ -107,7 +107,7 @@ RUN --mount=type=cache,target=/gen3/packages/sampleCommons/.next/cache \
 
 # ─────────────────────────────────────────────
 # Production stage
-FROM node:24.22.1-alpine3.23 AS runner
+FROM node:24.22.3-alpine3.23 AS runner
 
 WORKDIR /gen3
 
