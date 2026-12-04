@@ -7,7 +7,7 @@
   "author": "Center for Translational Data Science",
   "engines": {
     "npm": ">=11.19.1",
-    "node": ">=24.22.1"
+    "node": ">=24.22.3"
   },
   "main": "dist/index/cjs/index.js",
   "module": "dist/index/esm/index.js",

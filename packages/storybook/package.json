@@ -9,7 +9,7 @@
   ],
   "engines": {
     "npm": ">=11.19.1",
-    "node": ">=24.22.1"
+    "node": ">=24.22.3"
   },
   "author": "craigrbarnes <craig.barnes@intelligentlight.com>",
   "license": "Apache-2.0",
