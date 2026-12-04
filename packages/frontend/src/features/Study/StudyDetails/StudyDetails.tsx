@@ -11,7 +11,7 @@ import { useDiscoveryContext } from '../../Discovery/DiscoveryProvider';
 
 const StudyDetails = () => {
   const { discoveryConfig: config } = useDiscoveryContext();
-  const index = config.minimalFieldMapping.uid ?? 'unknown';
+  const index = config.minimalFieldMapping.uid;
   const detailView = config.detailView;
   const simpleDetailsView = config.simpleDetailsView;
   const authz = config.features.authorization;
@@ -24,7 +24,14 @@ const StudyDetails = () => {
   const defaultPermaLinkValue = `${origin}/${defaultPath}/notfound`;
   const [permalink, setPermalink] = useState(defaultPermaLinkValue);
   const pushUrl = useCallback(
-    (path: string) => router.push(path, undefined, { shallow: true }),
+    (path: string) => {
+      // router identity changes on every route change; without this guard the
+      // effect below re-pushes the same URL forever and cancels other navigations
+      if (router.asPath.split(/[?#]/)[0] === path) {
+        return Promise.resolve(true);
+      }
+      return router.push(path, undefined, { shallow: true });
+    },
     [router],
   );
   const studyId = toString(studyDetails[index]);

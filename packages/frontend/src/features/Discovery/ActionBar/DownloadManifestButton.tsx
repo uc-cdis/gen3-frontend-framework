@@ -9,13 +9,13 @@ import { combineManifests, getDisabledState } from './utils';
 import { Icon } from '@iconify-icon/react';
 
 const handleDownloadManifestClick = <
-  T extends Record<string, any> = Record<string, any>,
+  T extends Record<string, unknown> = Record<string, unknown>,
 >({
   exportDataFields,
   selectedResources,
 }: ExportActionProps<T>) => {
   const { dataObjectField } = exportDataFields;
-  if (dataObjectField === undefined) {
+  if (!dataObjectField) {
     notifications.show({
       title: 'Error notification',
       message:
@@ -54,16 +54,18 @@ const DownloadManifestButton = ({
     buttonConfig.requiresLogin ?? false,
     'manifest',
   );
+  const label = buttonConfig.label ?? 'Download Manifest';
+  const needsLogin = (buttonConfig.requiresLogin ?? false) && !isAuthenticated;
 
   return (
     <DiscoveryActionButton
       data-testid="download-manifest-button"
-      label={buttonConfig?.label ?? 'Download Manifest'}
+      label={needsLogin ? `Login to ${label}` : label}
       icon={<Icon icon="gen3:download" width="1.25rem" height="1.25rem" />}
       disabled={disabled}
       tooltip={
         disabledReason ??
-        buttonConfig?.tooltip ??
+        buttonConfig.tooltip ??
         'Download Manifest of selected studies'
       }
       onClick={() => {

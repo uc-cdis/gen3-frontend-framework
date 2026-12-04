@@ -1,18 +1,10 @@
-import React, { useCallback, useEffect, useMemo } from 'react';
-import {
-  useAddFileManifestMutation,
-  useAddMetadataManifestMutation,
-} from '@gen3/core';
+import React, { useCallback, useEffect } from 'react';
+import { useAddFileManifestMutation } from '@gen3/core';
 import DiscoveryActionButton from './DiscoveryActionButton';
 import type { ExportActionButtonProps } from './types';
 import { notifications } from '@mantine/notifications';
 import { useIsAuthenticated } from '../../../lib/session/session';
-import {
-  extractFileManifest,
-  getDisabledState,
-  hasKeysToRemove,
-  prepareMetadata,
-} from './utils';
+import { extractFileManifest, getDisabledState } from './utils';
 import { Icon } from '@iconify-icon/react';
 import { useRouter } from 'next/router';
 
@@ -30,15 +22,6 @@ const ExportToWorkspaceButton = ({
   );
   const [triggerFileManifestExport, fileManifestExportResults] =
     useAddFileManifestMutation();
-  const [triggerMetadataExport, metadataManifestExportResults] =
-    useAddMetadataManifestMutation();
-  const keysToRemove: Array<string> = useMemo(
-    () =>
-      hasKeysToRemove(buttonConfig.params)
-        ? buttonConfig.params.keysToRemove
-        : [],
-    [buttonConfig.params],
-  );
 
   const router = useRouter();
 
@@ -53,11 +36,6 @@ const ExportToWorkspaceButton = ({
       });
       return;
     }
-    // combine manifests from all selected studies
-    const manifest = prepareMetadata(selectedResources, [
-      dataObjectField,
-      ...keysToRemove,
-    ]);
 
     const fileManifest = extractFileManifest(
       selectedResources,
@@ -78,12 +56,7 @@ const ExportToWorkspaceButton = ({
     // now export the manifest using the export to manifest calls
 
     await triggerFileManifestExport(fileManifest).unwrap();
-  }, [
-    exportDataFields,
-    keysToRemove,
-    selectedResources,
-    triggerFileManifestExport,
-  ]);
+  }, [exportDataFields, selectedResources, triggerFileManifestExport]);
 
   useEffect(() => {
     if (fileManifestExportResults.status === 'fulfilled') {
@@ -95,15 +68,18 @@ const ExportToWorkspaceButton = ({
     }
   }, [fileManifestExportResults, router]);
 
+  const label = buttonConfig.label ?? 'Open In Workspace';
+  const needsLogin = (buttonConfig.requiresLogin ?? false) && !isAuthenticated;
+
   return (
     <DiscoveryActionButton
-      data-testid="download-manifest-button"
-      label={buttonConfig?.label ?? 'Download Manifest'}
+      data-testid="export-to-workspace-button"
+      label={needsLogin ? `Login to ${label}` : label}
       icon={<Icon icon="gen3:arrow-export" width="1.25rem" height="1.25rem" />}
       disabled={disabled}
       tooltip={
         disabledReason ??
-        buttonConfig?.tooltip ??
+        buttonConfig.tooltip ??
         'Export Selection to Workspace'
       }
       onClick={handleExportManifestClick}

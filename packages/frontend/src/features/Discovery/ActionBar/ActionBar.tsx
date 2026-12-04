@@ -6,6 +6,7 @@ import AddToDataLibrary from './AddToDataLibrary';
 import { DataLibraryStoreMode } from '@gen3/core';
 import { Text } from '@mantine/core';
 import ExportToWorkspaceButton from './ExportToWorkspaceButton';
+import DownloadAsZipButton from './DownloadAsZipButton';
 import { LoginGate } from '../../../components/Login/LoginGate';
 
 const createActionButton = ({
@@ -16,6 +17,14 @@ const createActionButton = ({
   dataLibraryStoreMode,
 }: ExportActionButtonProps) => {
   return {
+    zip: (
+      <DownloadAsZipButton
+        buttonConfig={buttonConfig}
+        selectedResources={selectedResources}
+        exportDataFields={exportDataFields}
+        key={buttonConfig.type}
+      />
+    ),
     manifest: (
       <DownloadManifestButton
         buttonConfig={buttonConfig}
@@ -46,7 +55,7 @@ const createActionButton = ({
 };
 
 interface ActionBarProps extends ExportFromDiscoveryActions {
-  selectedResources: any[];
+  selectedResources: Array<Record<string, unknown>>;
 }
 
 const ActionBar: React.FC<ActionBarProps> = ({
@@ -63,7 +72,7 @@ const ActionBar: React.FC<ActionBarProps> = ({
           ? 'No resources selected'
           : `${selectedResources.length} selected`}
       </Text>
-      {buttons?.map((button) => {
+      {buttons.map((button) => {
         const btn = createActionButton({
           buttonConfig: button,
           selectedResources,
