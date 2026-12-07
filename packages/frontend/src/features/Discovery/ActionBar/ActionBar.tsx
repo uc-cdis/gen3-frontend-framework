@@ -62,7 +62,7 @@ const createActionButton = ({
 };
 
 interface ActionBarProps extends ExportFromDiscoveryActions {
-  selectedResources: any[];
+  selectedResources: Array<Record<string, unknown>>;
 }
 
 const ActionBar: React.FC<ActionBarProps> = ({
@@ -79,7 +79,7 @@ const ActionBar: React.FC<ActionBarProps> = ({
           ? 'No resources selected'
           : `${selectedResources.length} selected`}
       </Text>
-      {buttons?.map((button) => {
+      {buttons.map((button) => {
         const btn = createActionButton({
           buttonConfig: button,
           selectedResources,

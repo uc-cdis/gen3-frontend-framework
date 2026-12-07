@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import type {
   MRT_Cell,
   MRT_ColumnDef,
@@ -14,7 +14,7 @@ import {
   type MRT_SortingState,
   useMantineReactTable,
 } from 'mantine-react-table-open';
-import { LoadingOverlay, Text } from '@mantine/core';
+import { Loader, LoadingOverlay, Text } from '@mantine/core';
 import { useDeepCompareEffect, useDeepCompareMemo } from 'use-deep-compare';
 import { getManualSortingAndPagination, jsonPathAccessor } from '../utils';
 import { DiscoveryTableCellRenderer } from './TableRenderers/CellRendererFactory';
@@ -73,7 +73,7 @@ const isSelectable = (
 };
 
 interface DiscoveryTableProps {
-  data: Array<Record<string, any>>;
+  data: Array<MRT_RowData>;
   hits: number;
   studyIdFromWindow?: string;
   dataRequestStatus: DataRequestStatus;
@@ -102,19 +102,26 @@ const DiscoveryTable = ({
 }: DiscoveryTableProps) => {
   const { discoveryConfig: config } = useDiscoveryContext();
   const { setStudyDetails } = useStudyContext();
-  const { isError } = dataRequestStatus;
+  const { isLoading, isError, isFetching } = dataRequestStatus;
   const manualSortingAndPagination = getManualSortingAndPagination(config);
   const [rowSelection, setRowSelection] = useState<MRT_RowSelectionState>({}); //ts type available
   const size = discoveryConfig.tableConfig.size || 'sm';
 
+  // the study id from the URL should open the details drawer only once per page
+  // load; otherwise any later data change (e.g. clearing the search) reopens it
+  const openedFromWindowRef = useRef(false);
+
   useEffect(() => {
-    if (!studyIdFromWindow || !data) return;
+    if (openedFromWindowRef.current || !studyIdFromWindow) return;
     const uidKey = config.minimalFieldMapping.uid;
     if (Array.isArray(data)) {
       const foundStudy = data.find(
         (item) => item[uidKey] === studyIdFromWindow,
       );
-      if (foundStudy) setStudyDetails(foundStudy);
+      if (foundStudy) {
+        setStudyDetails(foundStudy);
+        openedFromWindowRef.current = true;
+      }
     }
   }, [
     studyIdFromWindow,
@@ -148,10 +155,9 @@ const DiscoveryTable = ({
 
   // TODO: Note when adding serverside sorting, filtering, and pagination this config will need to be updated
   const cols = useDeepCompareMemo(() => {
-    const studyColumns = config.studyColumns ?? [];
-    return studyColumns.map((columnDef, idx) => {
-      const sortingFn = getSortingFunction(columnDef?.contentType);
-      const isDataAccessFilter = columnDef?.contentType === 'dataAccess';
+    return config.studyColumns.map((columnDef, idx) => {
+      const sortingFn = getSortingFunction(columnDef.contentType);
+      const isDataAccessFilter = columnDef.contentType === 'dataAccess';
       return {
         key: `${columnDef.field}-${idx}`,
         field: columnDef.field,
@@ -169,12 +175,12 @@ const DiscoveryTable = ({
         Cell: columnDef.contentType
           ? extractCellValue(
               DiscoveryTableCellRenderer(
-                columnDef?.contentType,
-                columnDef?.cellRenderFunction ?? 'default',
+                columnDef.contentType,
+                columnDef.cellRenderFunction ?? 'default',
                 {
-                  ...columnDef?.params,
+                  ...columnDef.params,
                   size: size,
-                  valueIfNotAvailable: columnDef?.valueIfNotAvailable ?? '',
+                  valueIfNotAvailable: columnDef.valueIfNotAvailable ?? '',
                 },
               ),
             )
@@ -189,21 +195,21 @@ const DiscoveryTable = ({
                 },
               ),
             ),
-      } as MRT_ColumnDef<any>;
+      } as MRT_ColumnDef<MRT_RowData>;
     });
   }, [config.studyColumns, searchTerm, selectedFieldsForSearchIndexing]);
 
   const checkIfRowIsSelectable = (row: MRT_RowData) => {
-    if (config.tableConfig?.selectableRows) return true;
-    if (config.tableConfig?.selectableRowConfiguration) {
+    if (config.tableConfig.selectableRows) return true;
+    if (config.tableConfig.selectableRowConfiguration) {
       return isSelectable(row, config.tableConfig.selectableRowConfiguration);
     }
     return false;
   };
 
   const table = useMantineReactTable({
-    columns: cols as any[],
-    data: data ?? [],
+    columns: cols,
+    data,
     manualSorting: manualSortingAndPagination,
     manualPagination: manualSortingAndPagination,
     paginateExpandedRows: false,
@@ -222,10 +228,10 @@ const DiscoveryTable = ({
     enableStickyHeader: true,
     enableStickyFooter: true,
     getRowId: (originalRow) =>
-      config?.minimalFieldMapping?.uid &&
+      config.minimalFieldMapping.uid &&
       config.minimalFieldMapping.uid in originalRow
         ? originalRow[config.minimalFieldMapping.uid]
-        : (originalRow?.id ?? undefined),
+        : (originalRow.id ?? undefined),
     renderDetailPanel: ({ row }) => (
       <RowDetailPanel row={row} searchTerm={searchTerm} />
     ),
@@ -233,14 +239,14 @@ const DiscoveryTable = ({
     state: {
       density: 'xs',
       rowSelection,
-
+      isLoading,
       ...(manualSortingAndPagination
         ? {
             pagination,
             sorting,
           }
         : {}),
-
+      showProgressBars: isFetching,
       showAlertBanner: isError,
       expanded: config.tableConfig.expandableRows === true ? true : undefined,
       columnVisibility: {
@@ -306,9 +312,16 @@ const DiscoveryTable = ({
 
   useDeepCompareEffect(() => {
     //fetch data based on row selection state
-    setSelection(rowSelection ? Object.keys(rowSelection) : []);
+    setSelection(Object.keys(rowSelection));
   }, [rowSelection, setSelection]);
 
+  if (dataRequestStatus.isLoading) {
+    return (
+      <div className="flex w-full py-24 relative justify-center">
+        <Loader variant="dots" />
+      </div>
+    );
+  }
   if (dataRequestStatus.isError) {
     return (
       <div className="flex w-full py-24 h-100 relative justify-center">

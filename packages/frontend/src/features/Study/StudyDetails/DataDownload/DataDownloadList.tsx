@@ -2,13 +2,16 @@ import React from 'react';
 import type { JSONObject } from '@gen3/core';
 import DownloadButtonsRow from './DownloadButtonsRow/DownloadButtonsRow';
 import StandaloneDataDownloadButton from './StandaloneDataDownloadButton';
-import type {
-  processedDatumForDataDownloadList,
-  sourceFieldData,
+import type { processedDatumForDataDownloadList } from './Utils/ProcessData';
+import {
+  MAX_NUMBER_OF_ITEMS_IN_LIST,
+  processData,
+  type sourceFieldData,
 } from './Utils/ProcessData';
-import { MAX_NUMBER_OF_ITEMS_IN_LIST, processData } from './Utils/ProcessData';
+import { useStudyDownloadAccess } from './Utils/useStudyDownloadAccess';
 import { Alert } from '@mantine/core';
 import { useDiscoveryContext } from '../../../Discovery/DiscoveryProvider';
+import { toString } from 'lodash';
 
 interface DataDownloadListProps {
   readonly data: JSONObject;
@@ -26,6 +29,7 @@ const DataDownloadList = ({ data }: DataDownloadListProps) => {
   const dataDownloadListData = processData(
     data[dataObjectField] as sourceFieldData,
   );
+  const downloadAccess = useStudyDownloadAccess(data);
   return (
     <>
       <DownloadButtonsRow data={data} />
@@ -35,13 +39,16 @@ const DataDownloadList = ({ data }: DataDownloadListProps) => {
           title={`More than ${MAX_NUMBER_OF_ITEMS_IN_LIST} files found. Visit repository to view all files.`}
         />
       )}
-      {dataDownloadListData.processedDataForDataDownloadList.map((fileInfo) => (
-        <StandaloneDataDownloadButton
-          key={`${fileInfo.guid}`}
-          data={fileInfo.guid as unknown as JSONObject}
-          title={fileInfo.title as string}
-        />
-      ))}
+      {dataDownloadListData.processedDataForDataDownloadList.map(
+        (fileInfo, i: number) => (
+          <StandaloneDataDownloadButton
+            key={`${fileInfo.guid}_${i}`}
+            guid={toString(fileInfo.guid)}
+            title={toString(fileInfo.title)}
+            {...downloadAccess}
+          />
+        ),
+      )}
     </>
   );
 };
