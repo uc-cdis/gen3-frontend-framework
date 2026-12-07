@@ -41,11 +41,7 @@ import { IsColumnSearchable } from './SearchHighlighting/IsColumnSearchable';
 import DataAccessFilterDropdown from './DataAccessFilterDropdown';
 import { createNumericSort, defaultStringSort } from './sorting';
 
-const CompareFn = (
-  fieldValue: string,
-  cmpOp: RowSelectCompareFunctions,
-  value?: string | number,
-) => {
+const CompareFn = (fieldValue: string, cmpOp: RowSelectCompareFunctions) => {
   switch (cmpOp) {
     case 'alwaysTrue':
       return true;
@@ -69,7 +65,7 @@ const isSelectable = (
   if (!config) return false;
   if (!Object.hasOwn(row.original, config.field)) return false;
   const fieldValue = row.original[config.field];
-  return CompareFn(fieldValue, config.comparer, config.value);
+  return CompareFn(fieldValue, config.comparer);
 };
 
 interface DiscoveryTableProps {
