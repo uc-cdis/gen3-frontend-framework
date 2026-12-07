@@ -39,6 +39,7 @@
       }
     },
     "remote": {
+      "launchingSubLabel": "Usually takes 30–90 seconds on a cold start.",
       "dataAndTools": {
         "width": 300
       },
