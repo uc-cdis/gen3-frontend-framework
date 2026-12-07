@@ -62,21 +62,25 @@ const WorkspaceLayout = ({
     [coreDispatch],
   );
 
-  // Escape leaves fullscreen, unless it was meant for another dialog or menu
-  useWindowEvent('keydown', (event) => {
-    if (!isFullScreen || event.key !== 'Escape' || event.defaultPrevented) {
-      return;
-    }
-    const target = event.target as HTMLElement | null;
-    if (
-      target?.closest?.(
-        '[role="dialog"]:not([data-workspace-fullscreen]), [role="menu"], [role="listbox"]',
-      )
-    ) {
-      return;
-    }
-    coreDispatch(setWorkspaceFullscreen(false));
-  });
+  // Escape leaves fullscreen, unless it was meant for another widget.
+  useWindowEvent(
+    'keydown',
+    (event) => {
+      if (!isFullScreen || event.key !== 'Escape') {
+        return;
+      }
+      const target = event.target as HTMLElement | null;
+      if (
+        target?.closest?.(
+          '[role="dialog"], [role="menu"], [role="listbox"], [role="combobox"][aria-expanded="true"], [aria-haspopup][aria-expanded="true"]',
+        )
+      ) {
+        return;
+      }
+      coreDispatch(setWorkspaceFullscreen(false));
+    },
+    true,
+  );
 
   // tell screen reader users when the mode changes (not on first render)
   const [announcement, setAnnouncement] = useState('');
@@ -106,14 +110,12 @@ const WorkspaceLayout = ({
   if (!workspaceTier) return null;
 
   return (
-    // while fullscreen the workspace behaves as a modal: focus stays inside it
+    // while fullscreen keyboard focus stays inside the workspace.
     <FocusTrap active={isFullScreen}>
       <div
         className={isFullScreen ? FULLSCREEN_STYLE : DEFAULT_STYLE}
-        role={isFullScreen ? 'dialog' : 'region'}
-        aria-modal={isFullScreen ? true : undefined}
-        aria-label={isFullScreen ? 'Workspace, fullscreen' : 'Workspace'}
-        data-workspace-fullscreen={isFullScreen ? '' : undefined}
+        role="region"
+        aria-label="Workspace"
       >
         <div role="status" aria-live="polite" className="sr-only">
           {announcement}
