@@ -17,7 +17,7 @@
         {
           "resource": "/workspace",
           "service": "jupyterhub",
-          "method": "read"
+          "method": "access"
         }
       ],
       "redirect403": "/WorkspaceRequestAccess"
