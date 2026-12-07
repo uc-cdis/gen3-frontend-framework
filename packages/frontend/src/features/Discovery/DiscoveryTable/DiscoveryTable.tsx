@@ -47,6 +47,8 @@ const CompareFn = (fieldValue: string, cmpOp: RowSelectCompareFunctions) => {
       return true;
     case 'arrayNotEmpty':
       return Array.isArray(fieldValue) && fieldValue.length > 0;
+    default:
+      return true;
   }
 };
 
@@ -196,8 +198,9 @@ const DiscoveryTable = ({
   }, [config.studyColumns, searchTerm, selectedFieldsForSearchIndexing]);
 
   const checkIfRowIsSelectable = (row: MRT_RowData) => {
-    if (config.tableConfig.selectableRows) return true;
+    if (config.tableConfig.selectableRows) return true; // if we just want to select any row
     if (config.tableConfig.selectableRowConfiguration) {
+      // otherwise we want to select only some rows using a pre-defined function
       return isSelectable(row, config.tableConfig.selectableRowConfiguration);
     }
     return false;
