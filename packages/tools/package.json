@@ -30,7 +30,7 @@
     "@iconify/tools": "^5.0.14",
     "axios": "^1.22.0",
     "tinycolor2": "^1.6.0",
-    "undici": "^8.14.0"
+    "undici": "^8.14.1"
   },
   "peerDependencies": {
     "ts-node": "^10.9.2"
