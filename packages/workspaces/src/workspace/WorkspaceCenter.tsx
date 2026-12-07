@@ -107,6 +107,7 @@ const WorkspaceCenter = ({
               userId={authContext?.username || 'anonymous'}
               enableOptions={config?.enableOptions}
               label={config.stoppedLabel}
+              subLabel={config.launchingSubLabel}
             />
           </WorkspaceLayout>
         </MicroContainerReduxProvider>
