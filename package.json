@@ -63,7 +63,6 @@
   },
   "devDependencies": {
     "@axe-core/react": "^4.10.0",
-    "@next/bundle-analyzer": "^16.2.12",
     "@rollup/plugin-json": "^6.1.0",
     "@rollup/plugin-terser": "^1.0.0",
     "@rollup/plugin-typescript": "^12.3.0",
@@ -111,7 +110,7 @@
   "overrides": {
     "js-yaml": "^4.3.1",
     "tar": "7.5.22",
-    "undici@7.29.0": "7.30.1",
+    "undici@7.29.0": "7.30.5",
     "open@10.1.0": "^11.0.0",
     "open@^10.2.0": "^11.0.0",
     "rollup-plugin-copy": {
