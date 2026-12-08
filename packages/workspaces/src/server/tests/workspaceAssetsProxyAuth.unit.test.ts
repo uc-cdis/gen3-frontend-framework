@@ -23,13 +23,19 @@ describe('workspace assets extension proxy auth and header filtering', () => {
   let assetRoot: string;
   let privateKey: CryptoKey;
   let otherPrivateKey: CryptoKey;
+  let rsaPrivateKey: CryptoKey;
   let proxyCalls: http.RequestOptions[];
   let jwksServer: http.Server;
   let JWKS_URL: string;
 
-  const sign = (key: CryptoKey, claims: Record<string, unknown>, exp = '1h') =>
+  const sign = (
+    key: CryptoKey,
+    claims: Record<string, unknown>,
+    exp = '1h',
+    header: { alg: string; kid: string } = { alg: 'ML-DSA-44', kid: 'k1' },
+  ) =>
     new SignJWT(claims)
-      .setProtectedHeader({ alg: 'ML-DSA-44', kid: 'k1' })
+      .setProtectedHeader(header)
       .setExpirationTime(exp)
       .sign(key);
 
@@ -45,10 +51,17 @@ describe('workspace assets extension proxy auth and header filtering', () => {
       kid: 'k1',
       alg: 'ML-DSA-44',
     };
+    const rsaPair = await generateKeyPair('RS256');
+    rsaPrivateKey = rsaPair.privateKey;
+    const rsaPublicJwk: JWK = {
+      ...(await exportJWK(rsaPair.publicKey)),
+      kid: 'rsa1',
+      alg: 'RS256',
+    };
     // Real HTTP JWKS endpoint, so createRemoteJWKSet is exercised end to end.
     jwksServer = http.createServer((_req, res) => {
       res.setHeader('Content-Type', 'application/json');
-      res.end(JSON.stringify({ keys: [publicJwk] }));
+      res.end(JSON.stringify({ keys: [publicJwk, rsaPublicJwk] }));
     });
     await new Promise<void>((resolve) =>
       jwksServer.listen(0, '127.0.0.1', resolve),
@@ -155,7 +168,7 @@ describe('workspace assets extension proxy auth and header filtering', () => {
   });
 
   describe('JWT verification', () => {
-    it('injects identity headers for a validly signed token', async () => {
+    it('injects identity headers for a validly ML-DSA-44 signed token', async () => {
       const jwt = await sign(privateKey, claims);
       const res = await run(
         { authorization: `Bearer ${jwt}` },
@@ -166,6 +179,19 @@ describe('workspace assets extension proxy auth and header filtering', () => {
       expect(headers['REMOTE_USER']).toBe('uid:42,alice@example.org');
       expect(headers['X-Gen3-User-ID']).toBe('uid:42,alice@example.org');
       expect(headers['Authorization']).toBe(`Bearer ${jwt}`);
+    });
+
+    it('injects identity headers for a validly signed RS256 token', async () => {
+      const jwt = await sign(rsaPrivateKey, claims, '1h', {
+        alg: 'RS256',
+        kid: 'rsa1',
+      });
+      const res = await run(
+        { authorization: `Bearer ${jwt}` },
+        { jwksUrl: JWKS_URL },
+      );
+      expect(res.statusCode).not.toBe(401);
+      expect(forwarded()['REMOTE_USER']).toBe('uid:42,alice@example.org');
     });
 
     it('rejects a token signed by an unknown key', async () => {

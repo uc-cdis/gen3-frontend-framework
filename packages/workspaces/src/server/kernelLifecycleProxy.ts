@@ -108,7 +108,7 @@ export interface KernelLifecycleProxyConfig {
    * Token extractor injected by the host application.
    * In gen3-vectis: `(req) => getAccessToken(req.headers['cookie'] ?? '') ?? null`
    * When omitted a minimal Bearer-header/cookie fallback is used (dev/standalone only).
-   * Ambassador has already done RS256 verification — this is extraction only.
+   * Ambassador has already done signature verification — this is extraction only.
    */
   getToken?: (req: NextApiRequest) => string | null;
 }
