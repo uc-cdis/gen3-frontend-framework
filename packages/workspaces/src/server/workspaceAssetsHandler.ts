@@ -182,6 +182,8 @@ const REMOTE_DISABLED_EXTENSIONS = [
   '@jupyterlite/services-extension:session-manager',
   '@jupyterlite/application-extension:service-worker-manager',
   '@jupyterlab/apputils-extension:themes',
+  '@jupyterlab/docmanager-extension:download',
+  '@jupyterlab/filebrowser-extension:download',
 ];
 
 // ---------- helpers ----------
@@ -671,6 +673,11 @@ export function createWorkspaceAssetsHandler(
     ? [...REMOTE_DISABLED_EXTENSIONS, ...options.additionalDisabledExtensions]
     : REMOTE_DISABLED_EXTENSIONS;
 
+  console.warn(
+    '[workspace-assets] disabled extensions:',
+    JSON.stringify(disabledExtensions),
+  );
+
   const branding: BrandingConfig | undefined =
     options?.appName || options?.faviconUrl || options?.pageTitle
       ? {
@@ -863,6 +870,10 @@ export function createWorkspaceAssetsHandler(
       res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
       try {
         const html = fs.readFileSync(filePath, 'utf-8');
+        console.warn(
+          '[workspace-assets] injecting disabledExtensions into',
+          filePath,
+        );
         const injected = injectRemoteConfig(html, req, remoteInjectionConfig);
         res.status(200).send(injected);
       } catch {
