@@ -27,11 +27,11 @@ import filterByAdvSearch from './../processData/filterByAdvSearch';
 import { hasSearchTerms } from '../../Search/utils';
 import {
   addCommonsToTags,
-  processAdvancedSearchTerms,
   processAllSummaries,
   processAuthorizations,
   processChartData,
 } from '../utils';
+import { processAdvancedSearchTerms } from '../advancedSearchFilterValues';
 import type { SummaryStatisticsConfig } from '../../Statistics';
 import type { SummaryStatistics } from '../../Statistics/types';
 import { useDeepCompareEffect } from 'use-deep-compare';

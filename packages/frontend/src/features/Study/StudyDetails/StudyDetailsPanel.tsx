@@ -25,7 +25,7 @@ const StudyDetailsPanel = ({
   });
   return (
     <div>
-      <Text size="lg" className="mb-4">
+      <Text size="lg" fw={700} className="mb-4">
         {headerText}
       </Text>
       <Text size="sm" className="mb-4">

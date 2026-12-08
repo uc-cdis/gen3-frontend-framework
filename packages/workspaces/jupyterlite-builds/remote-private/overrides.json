@@ -6,6 +6,10 @@
         "items": [
           {
             "command": "docmanager:download",
+            "disabled": true
+          },
+          {
+            "command": "docmanager:download",
             "args": { "isMenu": true },
             "disabled": true
           }

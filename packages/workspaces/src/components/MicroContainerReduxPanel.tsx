@@ -36,11 +36,14 @@ const PanelStyle =
 interface MicroContainerReduxPanelProps {
   enableOptions?: boolean;
   label?: string;
+  // optional hint shown under the elapsed time while launching, not rendered if undefined
+  subLabel?: string;
 }
 
 const MicroContainerReduxPanel = ({
   enableOptions = false,
   label = ' Start your personal micro compute environment. Use it for light analysis, upgrade to a GPU kernel when you need to run large workflows.',
+  subLabel,
 }: MicroContainerReduxPanelProps) => {
   const { launch, terminate, containerHash } = useMicroContainerReduxContext();
   const {
@@ -198,9 +201,9 @@ const MicroContainerReduxPanel = ({
           <p className="mt-1 text-sm text-base-darker">
             Elapsed: {elapsedSec} {elapsedSec === 1 ? 'second' : 'seconds'}
           </p>
-          <p className="mt-1 text-xs text-base-dark">
-            Usually takes 30–90 seconds on a cold start.
-          </p>
+          {subLabel && (
+            <p className="mt-1 text-xs text-base-dark">{subLabel}</p>
+          )}
         </div>
         <Button onClick={terminate} variant="outline">
           Cancel

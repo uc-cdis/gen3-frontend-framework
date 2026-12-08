@@ -1,7 +1,11 @@
 {
   "name": "@gen3/samplecommons",
-  "version": "0.13.8",
+  "version": "0.13.10",
   "private": true,
+  "engines": {
+    "npm": ">=11.19.1",
+    "node": ">=24.22.3"
+  },
   "scripts": {
     "analyze": "ANALYZE=true npm run build",
     "build": "next build",
@@ -49,7 +53,7 @@
     "@next/mdx": "^16.4.5",
     "file-saver": "^2.0.5",
     "file-system-db": "^2.1.0",
-    "jose": "^6.1.0",
+    "jose": "^6.3.1",
     "jsonpath-plus": "^10.3.0",
     "mantine-react-table-open": "^9.0.6",
     "next": "^16.4.5",

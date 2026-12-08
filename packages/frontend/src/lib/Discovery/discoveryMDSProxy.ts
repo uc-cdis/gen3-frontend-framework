@@ -10,7 +10,7 @@ import {
   sortData,
 } from '../../features/Discovery/DataLoaders/processData';
 import { combineData } from '../../features/Discovery/DataLoaders/preProcessData';
-import { processAdvancedSearchTerms } from '../../features/Discovery/DataLoaders/utils';
+import { processAdvancedSearchTerms } from '../../features/Discovery/DataLoaders/advancedSearchFilterValues';
 import addAccessLevelsMetaData from './addAccessLevelsMetaData';
 
 export const GEN3_METADATA_SERVICE =
@@ -19,8 +19,8 @@ export const GEN3_METADATA_SERVICE =
 let cachedData: Array<JSONObject> = [];
 let cacheTime = 0;
 const CACHE_DURATION = 12 * 60 * 60 * 1000; // 12 hours in milliseconds
-const mdsAggregateApi = `${GEN3_METADATA_SERVICE}/mds/aggregate/metadata?data=True&limit=2000&offset=0`;
-const mdsMetadataApi = `${GEN3_METADATA_SERVICE}/mds/metadata?data=True&_guid_type=unregistered_discovery_metadata&limit=2000&offset=0`;
+const mdsAggregateApi = `${GEN3_METADATA_SERVICE}/aggregate/metadata?data=True&limit=2000&offset=0`;
+const mdsMetadataApi = `${GEN3_METADATA_SERVICE}/metadata?data=True&_guid_type=unregistered_discovery_metadata&limit=2000&offset=0`;
 
 // Filter options are built from the full study list
 const getAdvancedSearchFilterValues = (

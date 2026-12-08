@@ -30,7 +30,7 @@ export function extractTokenFallback(req: NextApiRequest): string | null {
 
 /**
  * Decode JWT payload claims without cryptographic verification.
- * Ambassador has already verified the RS256 signature — we just need the sub claim
+ * Ambassador has already verified the signature — we just need the sub claim
  * to set the REMOTE_USER header for per-user isolation enforcement downstream.
  */
 // Maximum JWT string length accepted before base64 decoding.
@@ -38,7 +38,7 @@ export function extractTokenFallback(req: NextApiRequest): string | null {
 // outer passport can easily exceed 8 KiB (50 visas × ~2 KB each ≈ 136 KB encoded).
 // 512 KiB covers the most complex real-world passports while still guarding against
 // crafted JWTs designed to exhaust server memory.  Ambassador has already verified
-// the RS256 signature — this cap only defends the local base64/JSON decode step.
+// the signature — this cap only defends the local base64/JSON decode step.
 const MAX_JWT_LENGTH = 524288; // 512 KiB
 
 export function decodeJwtClaims(jwt: string): Record<string, unknown> | null {
@@ -62,7 +62,7 @@ export function decodeJwtClaims(jwt: string): Record<string, unknown> | null {
 const jwksCache = new Map<string, JWTVerifyGetKey>();
 
 /**
- * Verify a JWT's RS256 signature (and exp/nbf) against a remote JWKS, e.g.
+ * Verify a JWT's signature (RS256 or ML-DSA-44) (and exp/nbf) against a remote JWKS, e.g.
  * Fence's `/.well-known/jwks`, and return its claims. Returns null when the
  * token is oversized, malformed, expired, or fails verification, or the JWKS
  * cannot be fetched. The JWKS fetch is cached and rate-limited by jose.
@@ -79,7 +79,7 @@ export async function verifyJwtClaims(
       jwksCache.set(jwksUrl, getKey);
     }
     const { payload } = await jwtVerify(jwt, getKey, {
-      algorithms: ['RS256'],
+      algorithms: ['RS256', 'ML-DSA-44'],
     });
     return payload as Record<string, unknown>;
   } catch (error: unknown) {

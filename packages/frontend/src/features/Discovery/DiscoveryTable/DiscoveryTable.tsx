@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import type {
   MRT_Cell,
   MRT_ColumnDef,
@@ -41,16 +41,14 @@ import { IsColumnSearchable } from './SearchHighlighting/IsColumnSearchable';
 import DataAccessFilterDropdown from './DataAccessFilterDropdown';
 import { createNumericSort, defaultStringSort } from './sorting';
 
-const CompareFn = (
-  fieldValue: string,
-  cmpOp: RowSelectCompareFunctions,
-  value?: string | number,
-) => {
+const CompareFn = (fieldValue: string, cmpOp: RowSelectCompareFunctions) => {
   switch (cmpOp) {
     case 'alwaysTrue':
       return true;
     case 'arrayNotEmpty':
       return Array.isArray(fieldValue) && fieldValue.length > 0;
+    default:
+      return true;
   }
 };
 
@@ -69,11 +67,11 @@ const isSelectable = (
   if (!config) return false;
   if (!Object.hasOwn(row.original, config.field)) return false;
   const fieldValue = row.original[config.field];
-  return CompareFn(fieldValue, config.comparer, config.value);
+  return CompareFn(fieldValue, config.comparer);
 };
 
 interface DiscoveryTableProps {
-  data: Array<Record<string, any>>;
+  data: Array<MRT_RowData>;
   hits: number;
   studyIdFromWindow?: string;
   dataRequestStatus: DataRequestStatus;
@@ -107,14 +105,21 @@ const DiscoveryTable = ({
   const [rowSelection, setRowSelection] = useState<MRT_RowSelectionState>({}); //ts type available
   const size = discoveryConfig.tableConfig.size || 'sm';
 
+  // the study id from the URL should open the details drawer only once per page
+  // load; otherwise any later data change (e.g. clearing the search) reopens it
+  const openedFromWindowRef = useRef(false);
+
   useEffect(() => {
-    if (!studyIdFromWindow || !data) return;
+    if (openedFromWindowRef.current || !studyIdFromWindow) return;
     const uidKey = config.minimalFieldMapping.uid;
     if (Array.isArray(data)) {
       const foundStudy = data.find(
         (item) => item[uidKey] === studyIdFromWindow,
       );
-      if (foundStudy) setStudyDetails(foundStudy);
+      if (foundStudy) {
+        setStudyDetails(foundStudy);
+        openedFromWindowRef.current = true;
+      }
     }
   }, [
     studyIdFromWindow,
@@ -148,10 +153,9 @@ const DiscoveryTable = ({
 
   // TODO: Note when adding serverside sorting, filtering, and pagination this config will need to be updated
   const cols = useDeepCompareMemo(() => {
-    const studyColumns = config.studyColumns ?? [];
-    return studyColumns.map((columnDef, idx) => {
-      const sortingFn = getSortingFunction(columnDef?.contentType);
-      const isDataAccessFilter = columnDef?.contentType === 'dataAccess';
+    return config.studyColumns.map((columnDef, idx) => {
+      const sortingFn = getSortingFunction(columnDef.contentType);
+      const isDataAccessFilter = columnDef.contentType === 'dataAccess';
       return {
         key: `${columnDef.field}-${idx}`,
         field: columnDef.field,
@@ -169,12 +173,12 @@ const DiscoveryTable = ({
         Cell: columnDef.contentType
           ? extractCellValue(
               DiscoveryTableCellRenderer(
-                columnDef?.contentType,
-                columnDef?.cellRenderFunction ?? 'default',
+                columnDef.contentType,
+                columnDef.cellRenderFunction ?? 'default',
                 {
-                  ...columnDef?.params,
+                  ...columnDef.params,
                   size: size,
-                  valueIfNotAvailable: columnDef?.valueIfNotAvailable ?? '',
+                  valueIfNotAvailable: columnDef.valueIfNotAvailable ?? '',
                 },
               ),
             )
@@ -189,21 +193,22 @@ const DiscoveryTable = ({
                 },
               ),
             ),
-      } as MRT_ColumnDef<any>;
+      } as MRT_ColumnDef<MRT_RowData>;
     });
   }, [config.studyColumns, searchTerm, selectedFieldsForSearchIndexing]);
 
   const checkIfRowIsSelectable = (row: MRT_RowData) => {
-    if (config.tableConfig?.selectableRows) return true;
-    if (config.tableConfig?.selectableRowConfiguration) {
+    if (config.tableConfig.selectableRows) return true; // if we just want to select any row
+    if (config.tableConfig.selectableRowConfiguration) {
+      // otherwise we want to select only some rows using a pre-defined function
       return isSelectable(row, config.tableConfig.selectableRowConfiguration);
     }
     return false;
   };
 
   const table = useMantineReactTable({
-    columns: cols as any[],
-    data: data ?? [],
+    columns: cols,
+    data,
     manualSorting: manualSortingAndPagination,
     manualPagination: manualSortingAndPagination,
     paginateExpandedRows: false,
@@ -222,10 +227,10 @@ const DiscoveryTable = ({
     enableStickyHeader: true,
     enableStickyFooter: true,
     getRowId: (originalRow) =>
-      config?.minimalFieldMapping?.uid &&
+      config.minimalFieldMapping.uid &&
       config.minimalFieldMapping.uid in originalRow
         ? originalRow[config.minimalFieldMapping.uid]
-        : (originalRow?.id ?? undefined),
+        : (originalRow.id ?? undefined),
     renderDetailPanel: ({ row }) => (
       <RowDetailPanel row={row} searchTerm={searchTerm} />
     ),
@@ -266,9 +271,17 @@ const DiscoveryTable = ({
         textTransform: 'uppercase',
       },
     },
-    mantineSelectCheckboxProps: ({ row }) => ({
-      title: 'Click to select item for download or open in workspace',
-    }),
+    mantineSelectCheckboxProps: ({ row }) => {
+      if (checkIfRowIsSelectable(row))
+        // TODO: make these messages configurable https://ctds-planx.atlassian.net/browse/GFF-609
+        return {
+          title: 'Click to select item for download or open in workspace',
+        };
+      else
+        return {
+          title: 'No data available to export or download',
+        };
+    },
     mantineTableBodyRowProps: ({ row }) => ({
       onClick: () => {
         setStudyDetails(() => {
@@ -298,7 +311,7 @@ const DiscoveryTable = ({
 
   useDeepCompareEffect(() => {
     //fetch data based on row selection state
-    setSelection(rowSelection ? Object.keys(rowSelection) : []);
+    setSelection(Object.keys(rowSelection));
   }, [rowSelection, setSelection]);
 
   if (dataRequestStatus.isLoading) {

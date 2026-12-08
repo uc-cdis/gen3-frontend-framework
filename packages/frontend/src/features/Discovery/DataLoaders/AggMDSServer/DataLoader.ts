@@ -10,7 +10,7 @@ import type {
   SearchTerms,
 } from '../../types';
 
-import { getFilterValuesByKey } from '../../Search/utils';
+import { getFilterValuesByKey } from '../advancedSearchFilterValues';
 
 // TODO remove after debugging
 // import { reactWhatChanged as RWC } from 'react-what-changed';

@@ -4,18 +4,18 @@ import FileSaver from 'file-saver';
 import type { ExportActionButtonProps, ExportActionProps } from './types';
 import { notifications } from '@mantine/notifications';
 import { useIsAuthenticated } from '../../../lib/session/session';
-import { MANIFEST_FILENAME } from '../../../types/constants';
 import { combineManifests, getDisabledState } from './utils';
 import { Icon } from '@iconify-icon/react';
+import generateFilenameWithoutPrefix from '../../../utils/generateFilenameWithoutPrefix';
 
 const handleDownloadManifestClick = <
-  T extends Record<string, any> = Record<string, any>,
+  T extends Record<string, unknown> = Record<string, unknown>,
 >({
   exportDataFields,
   selectedResources,
 }: ExportActionProps<T>) => {
-  const { dataObjectField } = exportDataFields;
-  if (dataObjectField === undefined) {
+  const { dataObjectField, datasetIdField } = exportDataFields;
+  if (!dataObjectField) {
     notifications.show({
       title: 'Error notification',
       message:
@@ -36,10 +36,18 @@ const handleDownloadManifestClick = <
     });
     return;
   }
+
+  const datasetId = selectedResources[0]?.[datasetIdField];
+
+  const filename = generateFilenameWithoutPrefix(
+    'manifest',
+    typeof datasetId === 'string' ? datasetId : undefined,
+  );
+
   const blob = new Blob([JSON.stringify(manifest, null, 2)], {
     type: 'text/json',
   });
-  FileSaver.saveAs(blob, MANIFEST_FILENAME);
+  FileSaver.saveAs(blob, `${filename}.json`);
 };
 
 const DownloadManifestButton = ({
@@ -54,16 +62,18 @@ const DownloadManifestButton = ({
     buttonConfig.requiresLogin ?? false,
     'manifest',
   );
+  const label = buttonConfig.label ?? 'Download Manifest';
+  const needsLogin = (buttonConfig.requiresLogin ?? false) && !isAuthenticated;
 
   return (
     <DiscoveryActionButton
       data-testid="download-manifest-button"
-      label={buttonConfig?.label ?? 'Download Manifest'}
-      icon={<Icon icon="gen3:download" width="1.25rem" height="1.25rem" />}
+      label={needsLogin ? `Login to ${label}` : label}
+      icon={<Icon icon="gen3:datafile" width="1.25rem" height="1.25rem" />}
       disabled={disabled}
-      tooltip={
+      tooltipText={
         disabledReason ??
-        buttonConfig?.tooltip ??
+        buttonConfig.tooltip ??
         'Download Manifest of selected studies'
       }
       onClick={() => {

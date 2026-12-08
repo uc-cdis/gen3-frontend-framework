@@ -7,6 +7,7 @@ import { DataLibraryStoreMode } from '@gen3/core';
 import { Text } from '@mantine/core';
 import ExportToWorkspaceButton from './ExportToWorkspaceButton';
 import { LoginGate } from '../../../components/Login/LoginGate';
+import DownloadAllAsZipButton from './DownloadAsZipButton';
 
 const createActionButton = ({
   buttonConfig,
@@ -15,38 +16,53 @@ const createActionButton = ({
   verifyExternalLogins,
   dataLibraryStoreMode,
 }: ExportActionButtonProps) => {
-  return {
-    manifest: (
-      <DownloadManifestButton
-        buttonConfig={buttonConfig}
-        selectedResources={selectedResources}
-        exportDataFields={exportDataFields}
-        key={buttonConfig.type}
-      />
-    ),
-    addToDataLibrary: (
-      <AddToDataLibrary
-        buttonConfig={buttonConfig}
-        selectedResources={selectedResources}
-        exportDataFields={exportDataFields}
-        key={buttonConfig.type}
-        verifyExternalLogins={verifyExternalLogins}
-        dataLibraryStoreMode={dataLibraryStoreMode}
-      />
-    ),
-    exportToWorkspace: (
-      <ExportToWorkspaceButton
-        buttonConfig={buttonConfig}
-        selectedResources={selectedResources}
-        exportDataFields={exportDataFields}
-        key={buttonConfig.type}
-      />
-    ),
-  }[buttonConfig.type as string];
+  const key = buttonConfig.type;
+  switch (buttonConfig.type) {
+    case 'manifest':
+      return (
+        <DownloadManifestButton
+          buttonConfig={buttonConfig}
+          selectedResources={selectedResources}
+          exportDataFields={exportDataFields}
+          key={key}
+        />
+      );
+    case 'addToDataLibrary':
+      return (
+        <AddToDataLibrary
+          buttonConfig={buttonConfig}
+          selectedResources={selectedResources}
+          exportDataFields={exportDataFields}
+          key={key}
+          verifyExternalLogins={verifyExternalLogins}
+          dataLibraryStoreMode={dataLibraryStoreMode}
+        />
+      );
+    case 'exportToWorkspace':
+      return (
+        <ExportToWorkspaceButton
+          buttonConfig={buttonConfig}
+          selectedResources={selectedResources}
+          exportDataFields={exportDataFields}
+          key={key}
+        />
+      );
+    case 'zip':
+      return (
+        <DownloadAllAsZipButton
+          buttonConfig={buttonConfig}
+          selectedResources={selectedResources}
+          exportDataFields={exportDataFields}
+          key={key}
+        />
+      );
+    default:
+      return undefined;
+  }
 };
 
 interface ActionBarProps extends ExportFromDiscoveryActions {
-  selectedResources: any[];
+  selectedResources: Array<Record<string, unknown>>;
 }
 
 const ActionBar: React.FC<ActionBarProps> = ({
@@ -63,7 +79,7 @@ const ActionBar: React.FC<ActionBarProps> = ({
           ? 'No resources selected'
           : `${selectedResources.length} selected`}
       </Text>
-      {buttons?.map((button) => {
+      {buttons.map((button) => {
         const btn = createActionButton({
           buttonConfig: button,
           selectedResources,

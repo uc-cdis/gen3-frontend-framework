@@ -43,10 +43,9 @@ const WorkspaceRequestForm = ({
         'Unable to load data from Requester, form may not submit correctly. Try refreshing this page',
       );
     }
-    // TEMP: skipped so the default form shows for users with an existing request. Restore before merging.
-    // if (data && data.length > 0) {
-    //   setFormSuccess(true);
-    // }
+    if (data && data.length > 0) {
+      setFormSuccess(true);
+    }
   }, [isLoading, isError]);
 
   const [requestQuery] = useCreateRequestMutation();

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Checkbox, Radio } from '@mantine/core';
+import { Checkbox, Radio, SimpleGrid } from '@mantine/core';
 import { SearchMode } from '../constants';
 
 interface SearchInputSelectableFieldsProps {
@@ -52,7 +52,7 @@ const SearchInputSelectableFields = ({
   return (
     <>
       <Radio.Group onChange={onRadioChange} value={searchMode}>
-        <div className="flex space-x-4 pt-4">
+        <div className="flex space-x-4 pt-4 mb-1">
           <Radio value={SearchMode.FULL_TEXT} label="Full Text Search" />
           <Radio
             value={SearchMode.RESTRICTED}
@@ -65,16 +65,21 @@ const SearchInputSelectableFields = ({
         onChange={onCheckboxGroupChange}
       >
         <div className="flex flex-wrap">
-          {checkboxGroupOptions.map((checkbox, index) => (
-            <div key={index} className="flex items-center mt-1 mr-4">
+          <SimpleGrid
+            cols={{ base: 1, sm: 2, lg: 3, xl: 4 }}
+            spacing={{ base: 10, sm: 'sm' }}
+            verticalSpacing="xs"
+            autoFlow="auto-fit"
+          >
+            {checkboxGroupOptions.map((checkbox, index) => (
               <Checkbox
                 key={index}
                 label={checkbox.label}
                 value={checkbox.value as string}
                 disabled={searchMode === SearchMode.FULL_TEXT}
               />
-            </div>
-          ))}
+            ))}
+          </SimpleGrid>
         </div>
       </Checkbox.Group>
     </>

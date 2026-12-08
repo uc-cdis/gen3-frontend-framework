@@ -11,8 +11,8 @@ const jestConfig: JestConfigWithTsJest = {
     '^@/utils/(.*)$': '<rootDir>/src/utils/$1',
     '^redux-persist/lib/storage/createWebStorage$':
       '<rootDir>/__mocks__/createWebStorageMock.js',
-    'jsonpath-plus': '<rootDir>/../../node_modules/jsonpath-plus',
-    flat: '<rootDir>/../../node_modules/flat',
+    '^jsonpath-plus$': '<rootDir>/../../node_modules/jsonpath-plus',
+    '^flat$': '<rootDir>/../../node_modules/flat',
   },
   transform: {
     '^.+\\.(ts|tsx)?$': [

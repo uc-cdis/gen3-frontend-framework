@@ -10,15 +10,10 @@ import {
 } from '@gen3/core';
 import type { SummaryStatisticsConfig } from '../Statistics';
 import type { SummaryStatistics } from '../Statistics/types';
-import type {
-  AdvancedSearchFilters,
-  DiscoveryIndexConfig,
-  KeyValueSearchFilter,
-} from '../types';
+import type { DiscoveryIndexConfig } from '../types';
 import { AccessLevel } from '../../../utils';
 import { userHasMethodForServiceOnResource } from '../../authorization/utils';
 import { METADATA_ITEM_AUTHORIZATION_FIELD } from '../constants';
-import { getFilterValuesByKey } from '../Search/utils';
 import type { TagData } from '../../Study/types';
 
 /**
@@ -284,33 +279,6 @@ export const processChartData = (
   });
 
   return results;
-};
-
-export const processAdvancedSearchTerms = (
-  advSearchFilters: AdvancedSearchFilters,
-  data: JSONObject[],
-  uidField: string,
-): ReadonlyArray<KeyValueSearchFilter> => {
-  return advSearchFilters.filters.map((filter) => {
-    const { key, keyDisplayName } = filter;
-    const values = getFilterValuesByKey(
-      key,
-      data,
-      advSearchFilters.field,
-      uidField,
-    ).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
-    return {
-      key,
-      keyDisplayName,
-      valueDisplayNames: values.reduce(
-        (acc, cur) => {
-          acc[cur] = cur;
-          return acc;
-        },
-        {} as Record<string, string>,
-      ),
-    };
-  });
 };
 
 // isTagsArray type guard

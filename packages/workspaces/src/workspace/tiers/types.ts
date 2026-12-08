@@ -44,6 +44,8 @@ export interface RemoteComputeWorkspaceTierConfiguration extends WorkspaceTierIn
   type: Extract<WorkspaceTier, 'remote'>;
   startTimeLimit?: number; // time limit in seconds
   stoppedLabel?: string;
+  // hint shown while the workspace is launching, e.g. an expected start time. Not shown if unset
+  launchingSubLabel?: string;
 }
 
 export type RemoteComputeWorkspaceHandle = {

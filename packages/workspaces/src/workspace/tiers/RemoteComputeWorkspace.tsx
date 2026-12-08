@@ -28,6 +28,7 @@ export type RemoteComputeWorkspaceProps = {
   userId: string;
   notebookName?: string;
   label?: string;
+  subLabel?: string;
 };
 
 /**
@@ -46,6 +47,7 @@ const RemoteComputeWorkspace = React.memo(
         onReady = () => {},
         onError = () => {},
         label,
+        subLabel,
       }: RemoteComputeWorkspaceProps,
       ref,
     ) => {
@@ -93,6 +95,7 @@ const RemoteComputeWorkspace = React.memo(
 
         let mounted = true;
         let attempts = 0;
+        let lastError: string | undefined;
         const maxAttempts = 60; // ~30s at 500ms intervals
 
         const poll = () => {
@@ -108,13 +111,16 @@ const RemoteComputeWorkspace = React.memo(
               return;
             }
           } catch (error: unknown) {
-            if (error instanceof Error) {
-              console.error(`Remote error ${error.message}`);
-            }
-            // cross-origin or not loaded yet
+            // cross-origin (e.g. mid-navigation or redirected) or not loaded
+            // yet: keep polling, and only report if we never become ready.
+            if (error instanceof Error) lastError = error.message;
           }
           if (attempts < maxAttempts) {
             window.setTimeout(poll, 500);
+          } else if (lastError) {
+            console.warn(
+              `[RemoteComputeWorkspace] JupyterLite app never became ready: ${lastError}`,
+            );
           }
         };
 
@@ -186,6 +192,7 @@ const RemoteComputeWorkspace = React.memo(
             <MicroContainerReduxPanel
               enableOptions={enableOptions}
               label={label}
+              subLabel={subLabel}
             />
           </div>
         );

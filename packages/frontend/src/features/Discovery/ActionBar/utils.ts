@@ -2,6 +2,7 @@ import { GEN3_DOMAIN } from '@gen3/core';
 import type { ActionButtonType } from '../types';
 import { cloneDeep } from 'lodash';
 import { removeKeys } from '../../../utils/removeKey';
+import generateFilenameWithoutPrefix from '../../../utils/generateFilenameWithoutPrefix';
 
 export interface DisabledState {
   disabled: boolean;
@@ -14,7 +15,7 @@ const DEFAULT_NO_SELECTION_MSG =
 const NO_SELECTION_MESSAGES: Partial<Record<ActionButtonType, string>> = {
   manifest: 'You must select at least one study to download a manifest',
   download: 'You must select at least one study to download a manifest',
-  zip: 'You must select at least one study to download a manifest',
+  zip: 'You must select at least one study to download a zip file',
   exportToWorkspace:
     'You must select at least one study to export to a workspace',
   addToDataLibrary:
@@ -26,7 +27,7 @@ const LOGIN_REQUIRED_MESSAGES: Record<ActionButtonType, string> = {
   exportToWorkspace: 'You must be logged in to export to a workspace',
   externalLink: 'You must be logged in to open an external link',
   download: 'You must be logged in to download a manifest',
-  zip: 'You must be logged in to download a manifest',
+  zip: 'You must be logged in to download a zip file',
   addToDataLibrary: 'You must be logged in to add a study to the data library',
   link: 'You must be logged in to open an external link',
 };
@@ -143,4 +144,46 @@ export const prepareMetadata = <
     // Otherwise just return the cloned object
     return clonedObj;
   });
+};
+
+export const processZipFileMetadata = (
+  uidFieldName: string,
+  manifestFieldName: string,
+  fileCategory: string,
+  selectedResources: Array<Record<string, any>>,
+) => {
+  const fileMetadata: any = {};
+  const hostname = window.location.hostname;
+  selectedResources.forEach((study) => {
+    const uid = study[uidFieldName];
+    if (typeof uid !== 'string' || uid === '') return;
+
+    const filename = generateFilenameWithoutPrefix(fileCategory, uid);
+    const fileMetadataKey =
+      fileCategory === 'all_files' || fileCategory === 'file' ? uid : filename;
+
+    const manifest = study[manifestFieldName];
+    if (Array.isArray(manifest)) {
+      const useStudyCommonsUrl =
+        typeof study.commons_url === 'string' &&
+        !hostname.includes(study.commons_url);
+      // PlanX addition to allow hostname based DRS in manifest download clients
+      (fileMetadata[fileMetadataKey] ??= {}).file_manifest = useStudyCommonsUrl
+        ? manifest.map((x: Record<string, unknown>) => ({
+            ...x,
+            commons_url: 'commons_url' in x ? x.commons_url : study.commons_url,
+          }))
+        : [...manifest];
+    }
+
+    if (
+      fileCategory === 'all_files' &&
+      Array.isArray(study.external_file_metadata)
+    ) {
+      (fileMetadata[fileMetadataKey] ??= {}).external_file_metadata = [
+        ...study.external_file_metadata,
+      ];
+    }
+  });
+  return fileMetadata;
 };

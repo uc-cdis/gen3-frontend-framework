@@ -1,4 +1,8 @@
-import { combineManifests, getDisabledState } from '../utils';
+import {
+  combineManifests,
+  getDisabledState,
+  processZipFileMetadata,
+} from '../utils';
 
 jest.mock('@gen3/core', () => ({
   GEN3_DOMAIN: 'commons1.gen3.org',
@@ -80,5 +84,105 @@ describe('getDisabledState', () => {
     const state = getDisabledState(true, 3, true, 'manifest');
     expect(state.disabled).toBe(false);
     expect(state.disabledReason).toBeUndefined();
+  });
+});
+
+describe('processZipFileMetadata', () => {
+  const run = (resources: Array<Record<string, any>>, category = 'all_files') =>
+    processZipFileMetadata('uid', 'files', category, resources);
+
+  it('returns an empty object for an empty selection', () => {
+    expect(run([])).toEqual({});
+  });
+
+  it('keys the manifest by uid for all_files', () => {
+    const result = run([{ uid: 'study-1', files: [{ file_id: 'f1' }] }]);
+    expect(result).toEqual({
+      'study-1': { file_manifest: [{ file_id: 'f1' }] },
+    });
+  });
+
+  it.each([
+    ['missing', undefined],
+    ['empty string', ''],
+    ['number', 5],
+    ['object', { a: 1 }],
+    ['array', ['x']],
+  ])('skips studies whose uid is %s', (_label, uid) => {
+    const study: Record<string, any> = { files: [{ file_id: 'f1' }] };
+    if (uid !== undefined) study.uid = uid;
+    expect(run([study])).toEqual({});
+  });
+
+  it.each([
+    ['string', 'not-an-array'],
+    ['object', { file_id: 'f1' }],
+    ['null', null],
+    ['undefined', undefined],
+  ])(
+    'does not throw and omits file_manifest when manifest is %s',
+    (_l, files) => {
+      expect(() => run([{ uid: 'study-1', files }])).not.toThrow();
+      expect(run([{ uid: 'study-1', files }])).toEqual({});
+    },
+  );
+
+  it('injects commons_url when it is a string for another host', () => {
+    const result = run([
+      {
+        uid: 'study-1',
+        commons_url: 'other.example.org',
+        files: [{ file_id: 'f1' }, { file_id: 'f2', commons_url: 'own.org' }],
+      },
+    ]);
+    expect(result['study-1'].file_manifest).toEqual([
+      { file_id: 'f1', commons_url: 'other.example.org' },
+      { file_id: 'f2', commons_url: 'own.org' },
+    ]);
+  });
+
+  it('does not inject commons_url when it is not a string', () => {
+    const result = run([
+      { uid: 'study-1', commons_url: 123, files: [{ file_id: 'f1' }] },
+    ]);
+    expect(result['study-1'].file_manifest).toEqual([{ file_id: 'f1' }]);
+  });
+
+  it('does not inject commons_url when it matches the current hostname', () => {
+    const result = run([
+      {
+        uid: 'study-1',
+        commons_url: window.location.hostname,
+        files: [{ file_id: 'f1' }],
+      },
+    ]);
+    expect(result['study-1'].file_manifest).toEqual([{ file_id: 'f1' }]);
+  });
+
+  it('includes external_file_metadata only for all_files and only if an array', () => {
+    const ext = [{ name: 'e1' }];
+    expect(
+      run([
+        { uid: 's', files: [{ file_id: 'f' }], external_file_metadata: ext },
+      ]).s.external_file_metadata,
+    ).toEqual(ext);
+    expect(run([{ uid: 's', external_file_metadata: 'bad' }])).toEqual({});
+    expect(
+      run(
+        [{ uid: 's', files: [{ file_id: 'f' }], external_file_metadata: ext }],
+        'file',
+      ).s.external_file_metadata,
+    ).toBeUndefined();
+  });
+
+  it('keys by generated filename for non-file categories', () => {
+    const result = run(
+      [{ uid: 'study-1', files: [{ file_id: 'f1' }] }],
+      'manifest',
+    );
+    const keys = Object.keys(result);
+    expect(keys).toHaveLength(1);
+    expect(keys[0]).toContain('study-1');
+    expect(keys[0]).toMatch(/-manifest$/);
   });
 });
