@@ -1,7 +1,8 @@
 import { createElement } from 'react';
 import { notifications } from '@mantine/notifications';
 import type { JobOutputAction } from '@gen3/core';
-import { isObject, isString } from '@gen3/core';
+import { fetchFencePresignedURL, isObject, isString } from '@gen3/core';
+import { modals } from '@mantine/modals';
 
 interface BaseOutputActionParameters extends Record<string, unknown> {
   output?: string;
@@ -37,6 +38,22 @@ export const notificationOutputAction: JobOutputAction = async ({
   notifications.show({
     title: 'Job Complete Default Notification',
     message: `${guid} completed: ${message}`,
+  });
+};
+
+export const showSowerJobCompleteModalOutputAction: JobOutputAction = async ({
+  parameters,
+  onError = () => null,
+}) => {
+  const { jobId, message } = parameters;
+
+  modals.openContextModal({
+    modal: 'jobSaveOutputModal',
+    title: 'Save Job Output',
+    innerProps: {
+      message: message ?? 'Your file is ready',
+      jobId,
+    },
   });
 };
 

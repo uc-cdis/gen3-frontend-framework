@@ -4,9 +4,15 @@ import type { ButtonProps } from '@mantine/core';
 import { Button, Tooltip } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
 import type { CreateAndExportOutputConfig } from '@gen3/core';
-import { useIsUserLoggedIn, useSubmitSowerJobMutation } from '@gen3/core';
+import {
+  isString,
+  useIsUserLoggedIn,
+  useSubmitSowerJobMutation,
+} from '@gen3/core';
 import { buildSubmitSowerJob } from './sowerActionUtils';
 import { hasOutputAction } from './sowerActionFactory';
+
+const DEFAULT_JOB_START_MESSAGE = 'Job Submitted Successfully';
 
 interface SubmitSowerJobButtonProps {
   actions: CreateAndExportOutputConfig;
@@ -56,6 +62,14 @@ interface SubmitSowerJobButtonProps {
    * variant of maintine buttom
    */
   variant?: ButtonProps['variant'];
+  /*
+   * optional error handling function
+   */
+  onError?: () => void;
+  /*
+   * optional successful submission
+   */
+  onSuccess?: () => void;
 }
 
 const SubmitSowerJobButton = forwardRef<
@@ -68,6 +82,8 @@ const SubmitSowerJobButton = forwardRef<
       label,
       tooltipText,
       disabled = false,
+      onSuccess,
+      onError,
       ...props
     }: SubmitSowerJobButtonProps,
     ref,
@@ -78,20 +94,30 @@ const SubmitSowerJobButton = forwardRef<
     const isLoggedIn = useIsUserLoggedIn();
     const buttonDisabled = disabled || !isLoggedIn;
 
+    // parameters is Record<string, unknown>, so narrow before using as a message
+    const startedMessage = actions.jobAction?.parameters?.jobStartedMessage;
+    const jobStartedMessage = isString(startedMessage)
+      ? startedMessage
+      : DEFAULT_JOB_START_MESSAGE;
+
     useEffect(() => {
       if (isSuccess) {
-        notifications.show({
-          title: 'Job Submission',
-          message: 'Job Submitted Successfully',
-        });
+        if (onSuccess) onSuccess();
+        else
+          notifications.show({
+            title: 'Job Submission',
+            message: jobStartedMessage,
+          });
       }
       if (isError) {
-        notifications.show({
-          title: 'Job Submission',
-          message: 'Job Submission Failed',
-        });
+        if (onError) onError();
+        else
+          notifications.show({
+            title: 'Job Submission',
+            message: 'Job Submission Failed',
+          });
       }
-    }, [isSuccess, isError]);
+    }, [isSuccess, isError, onError, onSuccess, jobStartedMessage]);
 
     const { jobAction, outputAction } = actions;
 

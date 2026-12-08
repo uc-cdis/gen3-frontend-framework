@@ -4,9 +4,9 @@ import FileSaver from 'file-saver';
 import type { ExportActionButtonProps, ExportActionProps } from './types';
 import { notifications } from '@mantine/notifications';
 import { useIsAuthenticated } from '../../../lib/session/session';
-import { MANIFEST_FILENAME } from '../../../types/constants';
 import { combineManifests, getDisabledState } from './utils';
 import { Icon } from '@iconify-icon/react';
+import generateFilenameWithoutPrefix from '../../../utils/generateFilenameWithoutPrefix';
 
 const handleDownloadManifestClick = <
   T extends Record<string, unknown> = Record<string, unknown>,
@@ -14,7 +14,7 @@ const handleDownloadManifestClick = <
   exportDataFields,
   selectedResources,
 }: ExportActionProps<T>) => {
-  const { dataObjectField } = exportDataFields;
+  const { dataObjectField, datasetIdField } = exportDataFields;
   if (!dataObjectField) {
     notifications.show({
       title: 'Error notification',
@@ -36,10 +36,18 @@ const handleDownloadManifestClick = <
     });
     return;
   }
+
+  const datasetId = selectedResources[0]?.[datasetIdField];
+
+  const filename = generateFilenameWithoutPrefix(
+    'manifest',
+    typeof datasetId === 'string' ? datasetId : undefined,
+  );
+
   const blob = new Blob([JSON.stringify(manifest, null, 2)], {
     type: 'text/json',
   });
-  FileSaver.saveAs(blob, MANIFEST_FILENAME);
+  FileSaver.saveAs(blob, `${filename}.json`);
 };
 
 const DownloadManifestButton = ({
@@ -61,9 +69,9 @@ const DownloadManifestButton = ({
     <DiscoveryActionButton
       data-testid="download-manifest-button"
       label={needsLogin ? `Login to ${label}` : label}
-      icon={<Icon icon="gen3:download" width="1.25rem" height="1.25rem" />}
+      icon={<Icon icon="gen3:datafile" width="1.25rem" height="1.25rem" />}
       disabled={disabled}
-      tooltip={
+      tooltipText={
         disabledReason ??
         buttonConfig.tooltip ??
         'Download Manifest of selected studies'

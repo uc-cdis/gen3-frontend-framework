@@ -15,7 +15,7 @@ const LinkField = (linkValue: string) => (
     target="_blank"
     rel="noreferrer"
   >
-    <Text c="utility.0" className="underline">
+    <Text c="utility.0" className="underline" size="sm">
       {linkValue}
     </Text>
   </Link>

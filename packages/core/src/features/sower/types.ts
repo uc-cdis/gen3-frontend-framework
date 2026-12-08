@@ -8,6 +8,14 @@ export const SowerJobStatus = {
 export type SowerJobStatus =
   (typeof SowerJobStatus)[keyof typeof SowerJobStatus];
 
+/** Jobs whose status can still change, so they need to keep being polled. */
+export const isPollableStatus = (status: SowerJobStatus): boolean =>
+  status === SowerJobStatus.Running || status === SowerJobStatus.Unknown;
+
+/** Completed and Failed are final: a later Unknown must not overwrite them. */
+export const isTerminalStatus = (status: SowerJobStatus): boolean =>
+  status === SowerJobStatus.Completed || status === SowerJobStatus.Failed;
+
 export type JobId = string;
 
 // Job Status read from the sower service
@@ -64,6 +72,7 @@ export interface CreateAndExportOutputConfig {
 export interface DispatchedJobWithOutputAction {
   dispatchJob: DispatchJobParameters;
   outputAction?: JobActionFunctionConfig; // output action is optional
+  errorAction?: JobActionFunctionConfig;
 }
 
 export enum SowerJobStage {
@@ -74,7 +83,19 @@ export enum SowerJobStage {
 export interface ExtendedJobStatus extends JobStatus {
   created: number;
   updated: number;
+  /**
+   * Set the output data from the completed job
+   */
   outputGUID?: string;
+  /**
+   * Set when the output action indicates an error
+   */
+  outputError?: boolean;
+  /**
+   * Set when a job has been Unknown for longer than the configured timeout.
+   * Polling is paused until the user retries or the status changes.
+   */
+  statusStale?: boolean;
 }
 
 export interface JobWithActions extends ExtendedJobStatus {

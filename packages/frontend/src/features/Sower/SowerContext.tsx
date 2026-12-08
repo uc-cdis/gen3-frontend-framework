@@ -1,6 +1,7 @@
 import type { ReactElement, ReactNode } from 'react';
 import React, { useEffect, useRef } from 'react';
 import {
+  isPollableStatus,
   selectSowerJobsList,
   selectUserAuthStatus,
   SowerJobStage,
@@ -10,15 +11,17 @@ import {
   useCoreSelector,
   useLazyGetMultipleSowerJobStatusQuery,
   useLazyGetSowerJobListQuery,
+  useLazyGetSowerOutputQuery,
 } from '@gen3/core';
 import useJobOutputAction from './useJobOutputAction';
 import useSowerJobExpiration from './useSowerJobExpiration';
+import useSowerUnknownTimeout from './useSowerUnknownTimeout';
 import { useDeepCompareEffect } from 'use-deep-compare';
 import { notifications } from '@mantine/notifications';
 import type { SowerConfiguration } from './types';
 
 /**
- * Polls the status of all Running jobs tracked in the sower slice and
+ * Polls the status of all Running and Unknown jobs tracked in the sower slice and
  * dispatches updateSowerJobStatus as statuses change. This drives
  * useJobOutputAction, which fires output callbacks when jobs complete.
  */
@@ -29,8 +32,10 @@ const useSowerPolling = () => {
   const jobs = useCoreSelector(selectSowerJobsList);
   const [trigger, result] = useLazyGetMultipleSowerJobStatusQuery();
 
+  // Unknown jobs may still resolve, so keep polling them until they time out
+  // (statusStale), at which point the user must retry.
   const runningIds = jobs
-    .filter((j) => j.status === SowerJobStatus.Running)
+    .filter((j) => isPollableStatus(j.status) && !j.statusStale)
     .map((j) => j.uid);
 
   const pollerKey = [...runningIds]
@@ -111,6 +116,7 @@ const useSowerHydration = () => {
 const useSowerFailureNotifications = () => {
   const jobs = useCoreSelector(selectSowerJobsList);
   const notifiedRef = useRef<Set<string> | null>(null);
+  const [fetchOutput] = useLazyGetSowerOutputQuery();
 
   useEffect(() => {
     if (notifiedRef.current === null) {
@@ -128,15 +134,18 @@ const useSowerFailureNotifications = () => {
       )
         continue;
       notifiedRef.current.add(job.uid);
-      notifications.show({
-        id: `sower-failed-${job.uid}`,
-        title: 'Job Failed',
-        message:
-          job.stage === SowerJobStage.SendJobOutput
-            ? `${job.name} finished, but its output could not be processed`
-            : `${job.name} failed`,
-        color: 'red',
-      });
+      if (job.actions.errorAction) {
+        console.warn('useSowerFailureNotifications');
+      } else
+        notifications.show({
+          id: `sower-failed-${job.uid}`,
+          title: 'Job Failed',
+          message:
+            (job.outputGUID ?? job.stage === SowerJobStage.SendJobOutput)
+              ? `${job.name} finished, but its output could not be processed`
+              : `${job.name} failed`,
+          color: 'red',
+        });
     }
   }, [jobs]);
 };
@@ -149,6 +158,7 @@ export const SowerProvider = ({
   config?: SowerConfiguration;
 }): ReactElement => {
   useSowerJobExpiration(config);
+  useSowerUnknownTimeout(config);
   useSowerPolling();
   useSowerHydration();
   useJobOutputAction();

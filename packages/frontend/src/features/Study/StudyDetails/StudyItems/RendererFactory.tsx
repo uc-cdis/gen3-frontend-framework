@@ -1,5 +1,6 @@
-import React, { JSX, ReactElement } from 'react';
-import { JSONValue } from '@gen3/core';
+import type { JSX, ReactElement } from 'react';
+import React from 'react';
+import type { JSONValue } from '@gen3/core';
 import { Text } from '@mantine/core';
 
 export type FieldRendererFunction = (
