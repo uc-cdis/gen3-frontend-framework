@@ -89,7 +89,7 @@
     "graphql-ws": "^5.16.2",
     "igv": "^3.7.3",
     "isomorphic-dompurify": "^4.9.0",
-    "jose": "^6.1.0",
+    "jose": "^6.3.1",
     "js-cookie": "^3.0.5",
     "json-file-database": "^2.0.3",
     "jszip": "^3.10.1",

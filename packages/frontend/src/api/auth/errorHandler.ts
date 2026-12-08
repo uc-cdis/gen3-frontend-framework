@@ -25,6 +25,18 @@ const ERRORS = {
   UNKNOWN: 'Unknown error',
 };
 
+const STATUS_MESSAGES: Record<number, string> = {
+  400: 'Bad request',
+  401: 'Unauthorized',
+  403: 'Forbidden',
+  404: 'Not found',
+  429: 'Too many requests',
+  500: 'Internal server error',
+  502: 'Bad gateway',
+  503: 'Service unavailable',
+  504: 'Gateway timeout',
+};
+
 /**
  * Handles and returns an appropriate error response based on the provided error.
  *
@@ -46,7 +58,17 @@ export const getWebTokenErrorResponse = (
   res: NextApiResponse,
 ): NextApiResponse => {
   if (isFetchError(error)) {
-    res.status(error.status).json({ message: error.statusText });
+    // Do not forward upstream statusText/details to the client
+    console.error('Upstream fetch error:', error.status, error.statusText);
+    const status =
+      Number.isInteger(error.status) &&
+      error.status >= 400 &&
+      error.status < 600
+        ? error.status
+        : HTTP_INTERNAL_ERROR;
+    res
+      .status(status)
+      .json({ message: STATUS_MESSAGES[status] ?? ERRORS.UNKNOWN });
     return res;
   }
 
@@ -72,7 +94,9 @@ export const getWebTokenErrorResponse = (
   }
 
   if (error instanceof Error) {
-    res.status(HTTP_INTERNAL_ERROR).json({ message: error.message });
+    // Log details server-side only; never return error.message to the client
+    console.error('Unhandled auth error:', error);
+    res.status(HTTP_INTERNAL_ERROR).json({ message: ERRORS.UNKNOWN });
     return res;
   }
 

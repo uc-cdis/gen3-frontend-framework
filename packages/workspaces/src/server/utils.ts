@@ -79,7 +79,7 @@ export async function verifyJwtClaims(
       jwksCache.set(jwksUrl, getKey);
     }
     const { payload } = await jwtVerify(jwt, getKey, {
-      algorithms: ['RS256'],
+      algorithms: ['RS256', 'ML-DSA-44'],
     });
     return payload as Record<string, unknown>;
   } catch (error: unknown) {
