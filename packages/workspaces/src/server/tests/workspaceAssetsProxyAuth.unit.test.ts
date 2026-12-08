@@ -29,7 +29,7 @@ describe('workspace assets extension proxy auth and header filtering', () => {
 
   const sign = (key: CryptoKey, claims: Record<string, unknown>, exp = '1h') =>
     new SignJWT(claims)
-      .setProtectedHeader({ alg: 'RS256', kid: 'k1' })
+      .setProtectedHeader({ alg: 'ML-DSA-44', kid: 'k1' })
       .setExpirationTime(exp)
       .sign(key);
 
@@ -37,13 +37,13 @@ describe('workspace assets extension proxy auth and header filtering', () => {
     assetRoot = fs.mkdtempSync(nodePath.join(os.tmpdir(), 'gff-auth-'));
     fs.mkdirSync(nodePath.join(assetRoot, 'remote'));
     fs.mkdirSync(nodePath.join(assetRoot, 'free'));
-    const pair = await generateKeyPair('RS256');
+    const pair = await generateKeyPair('ML-DSA-44');
     privateKey = pair.privateKey;
-    otherPrivateKey = (await generateKeyPair('RS256')).privateKey;
+    otherPrivateKey = (await generateKeyPair('ML-DSA-44')).privateKey;
     const publicJwk: JWK = {
       ...(await exportJWK(pair.publicKey)),
       kid: 'k1',
-      alg: 'RS256',
+      alg: 'ML-DSA-44',
     };
     // Real HTTP JWKS endpoint, so createRemoteJWKSet is exercised end to end.
     jwksServer = http.createServer((_req, res) => {

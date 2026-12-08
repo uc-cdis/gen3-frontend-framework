@@ -53,7 +53,7 @@
     "@next/mdx": "^16.4.5",
     "file-saver": "^2.0.5",
     "file-system-db": "^2.1.0",
-    "jose": "^6.1.0",
+    "jose": "^6.3.1",
     "jsonpath-plus": "^10.3.0",
     "mantine-react-table-open": "^9.0.6",
     "next": "^16.4.5",
