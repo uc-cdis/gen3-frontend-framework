@@ -185,8 +185,7 @@ const WorkspaceToolbar = forwardRef<HTMLDivElement, WorkspaceToolbarProps>(
             <Button
               size="sm"
               variant="outline"
-              aria-label={fullscreenLabel}
-              aria-pressed={isFullscreen}
+              data-autofocus
               color="primary.5"
               onClick={toggleFullscreen}
               leftSection={

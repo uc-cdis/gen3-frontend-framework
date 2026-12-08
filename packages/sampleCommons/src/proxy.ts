@@ -4,21 +4,9 @@ export { proxy } from './proxy-impl';
 
 export const config = {
   matcher: [
-    '/AISearch/:authzRest*',
-    '/Analysis/:authzRest*',
-    '/staticNotebook/(.*)',
-    '/Crosswalk/:authzRest*',
-    '/DataConnections/:authzRest*',
-    '/DataDictionary/:authzRest*',
     '/DataLibrary/:authzRest*',
-    '/notebook/:authzRest*',
-    '/Profile/:authzRest*',
-    '/Query/:authzRest*',
-    '/Submission/:authzRest*',
     '/Workspace/:authzRest*',
-    '/Workspaces/:authzRest*',
-    '/app/CohortDiscovery/:authzRest*',
-    '/app/MetadataDictionary/:authzRest*',
+    '/Profile/:authzRest*',
     '/Login',
   ],
 };

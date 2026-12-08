@@ -1,14 +1,17 @@
-import { useEffect, useRef } from 'react';
+import { useEffect } from 'react';
 import {
   selectSowerJobsList,
   SowerJobStage,
   SowerJobStatus,
   updateSowerJob,
+  updateSowerJobOutputError,
   useCoreDispatch,
   useCoreSelector,
   useLazyGetSowerOutputQuery,
 } from '@gen3/core';
 import { bindSowerOutputJob } from './actions/sowerActionUtils';
+import { isValidUrl } from '../../utils/isUrl';
+import { modals } from '@mantine/modals';
 
 /**
  * Watches the sower job list for completed jobs that have a sendJobAction pending.
@@ -21,12 +24,6 @@ const useJobOutputAction: () => void = () => {
   const jobs = useCoreSelector(selectSowerJobsList);
   const dispatch = useCoreDispatch();
   const [fetchOutput] = useLazyGetSowerOutputQuery();
-  // Held in a ref so the effect dependency array only reacts to job list
-  // changes, not to RTK Query trigger identity changes between renders.
-  const fetchOutputRef = useRef(fetchOutput);
-  useEffect(() => {
-    fetchOutputRef.current = fetchOutput;
-  }, [fetchOutput]);
 
   useEffect(() => {
     const pending = jobs.filter(
@@ -44,24 +41,45 @@ const useJobOutputAction: () => void = () => {
         }),
       );
 
-      const setOutputStageError = () => {
-        dispatch(
-          updateSowerJob({
-            jobId: job.uid,
-            stage: SowerJobStage.SendJobOutput,
-            status: SowerJobStatus.Failed,
-          }),
-        );
-      };
-
-      fetchOutputRef
-        .current(job.uid)
+      fetchOutput(job.uid)
         .then(async ({ data, error }) => {
           if (error) {
-            // failure notification is handled by useSowerFailureNotifications
-            setOutputStageError();
+            console.warn(
+              `useJobOutputAction: job ${job.uid} failed to fetch output`,
+            );
             return;
           }
+
+          if (!data) {
+            console.warn(
+              `useJobOutputAction: job ${job.uid} has no output data`,
+            );
+            return;
+          }
+
+          // if there is a message and not an output url
+          // then set the output error and continue to display the message
+          if (!isValidUrl(data.output)) {
+            dispatch(
+              updateSowerJobOutputError({
+                jobId: job.uid,
+                outputGUID: data.output,
+                outputError: true,
+              }),
+            );
+            // also show Job Failed Modal
+            modals.openContextModal({
+              modal: 'jobFailedModal',
+              title: 'Job Failed',
+              innerProps: {
+                message:
+                  job.actions.outputAction?.parameters?.failedMessage ??
+                  data.output,
+              },
+            });
+            return;
+          }
+
           if (!job.actions.outputAction) {
             console.warn(
               `useJobOutputAction: job ${job.uid} has no outputActionFunction`,
@@ -79,20 +97,19 @@ const useJobOutputAction: () => void = () => {
           await outputAction?.actionFunction({
             parameters: {
               ...job.actions.outputAction.parameters,
-              output: data?.output,
+              output: data.output,
               guid: job.uid,
             },
           });
         })
         .catch((err: Error) => {
-          setOutputStageError();
           console.error(
             `useJobOutputAction: failed to fetch output for job ${job.uid}`,
             err,
           );
         });
     }
-  }, [jobs, dispatch]);
+  }, [jobs, dispatch, fetchOutput]);
 };
 
 export default useJobOutputAction;
