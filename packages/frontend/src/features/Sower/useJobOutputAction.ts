@@ -57,12 +57,9 @@ const useJobOutputAction: () => void = () => {
             return;
           }
 
-          // if there is a message and not a output url
+          // if there is a message and not an output url
           // then set the output error and continue to display the message
           if (!isValidUrl(data.output)) {
-            console.warn(
-              `useJobOutputAction: job ${job.uid} has invalid output URL setting to failed`,
-            );
             dispatch(
               updateSowerJobOutputError({
                 jobId: job.uid,

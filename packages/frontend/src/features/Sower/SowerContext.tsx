@@ -135,7 +135,7 @@ const useSowerFailureNotifications = () => {
         continue;
       notifiedRef.current.add(job.uid);
       if (job.actions.errorAction) {
-        console.log('useSowerFailureNotifications');
+        console.warn('useSowerFailureNotifications');
       } else
         notifications.show({
           id: `sower-failed-${job.uid}`,

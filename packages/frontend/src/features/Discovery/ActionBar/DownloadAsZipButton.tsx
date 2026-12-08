@@ -1,10 +1,11 @@
 import React from 'react';
 import type { ExportActionButtonProps } from './types';
 import type { ExportSelectionActionButton } from '../types';
-import { FiDownload as DownloadIcon } from 'react-icons/fi';
 import SubmitSowerJobButton from '../../Sower/actions/SubmitSowerJobButton';
 import generateFilenameWithoutPrefix from '../../../utils/generateFilenameWithoutPrefix';
-import { processZipFileMetadata } from './utils';
+import { getDisabledState, processZipFileMetadata } from './utils';
+import { useIsAuthenticated } from '../../../lib/session/session';
+import { Icon } from '@iconify-icon/react';
 
 const DownloadAllAsZipButton = ({
   buttonConfig,
@@ -15,6 +16,13 @@ const DownloadAllAsZipButton = ({
   Extract<ExportSelectionActionButton, { type: 'zip' }>
 >) => {
   const { dataObjectField, datasetIdField } = exportDataFields;
+  const { isAuthenticated } = useIsAuthenticated();
+  const { disabled, disabledReason } = getDisabledState(
+    isAuthenticated,
+    selectedResources.length,
+    buttonConfig.requiresLogin ?? false,
+    'zip',
+  );
 
   const fileMetadata = processZipFileMetadata(
     datasetIdField,
@@ -34,9 +42,17 @@ const DownloadAllAsZipButton = ({
 
   return (
     <SubmitSowerJobButton
+      data-testid="download-zip-button"
       label={buttonConfig.label ?? 'Export Zip'}
-      rightIcon={<DownloadIcon />}
-      tooltipText="Download Zip"
+      rightSection={
+        <Icon icon="gen3:download" width="1.25rem" height="1.25rem" />
+      }
+      tooltipText={
+        disabledReason ??
+        buttonConfig.tooltip ??
+        'Directly download data (up to 250Mb) from selected studies'
+      }
+      disabled={disabled}
       actions={{
         jobAction: {
           name: 'export-files-to-zip', // sower job name

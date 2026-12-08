@@ -15,7 +15,7 @@ const DEFAULT_NO_SELECTION_MSG =
 const NO_SELECTION_MESSAGES: Partial<Record<ActionButtonType, string>> = {
   manifest: 'You must select at least one study to download a manifest',
   download: 'You must select at least one study to download a manifest',
-  zip: 'You must select at least one study to download a manifest',
+  zip: 'You must select at least one study to download a zip file',
   exportToWorkspace:
     'You must select at least one study to export to a workspace',
   addToDataLibrary:
@@ -27,7 +27,7 @@ const LOGIN_REQUIRED_MESSAGES: Record<ActionButtonType, string> = {
   exportToWorkspace: 'You must be logged in to export to a workspace',
   externalLink: 'You must be logged in to open an external link',
   download: 'You must be logged in to download a manifest',
-  zip: 'You must be logged in to download a manifest',
+  zip: 'You must be logged in to download a zip file',
   addToDataLibrary: 'You must be logged in to add a study to the data library',
   link: 'You must be logged in to open an external link',
 };

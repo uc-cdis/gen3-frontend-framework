@@ -108,7 +108,6 @@ interface DiscoveryDropdownTagViewerProps {
 const DiscoveryDropdownTagViewer = ({
   tagCategoryData,
 }: DiscoveryDropdownTagViewerProps) => {
-  console.log('tagCategoryData', tagCategoryData);
   if (!tagCategoryData || tagCategoryData?.length === 0) return null;
 
   return (

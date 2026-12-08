@@ -93,7 +93,6 @@ export const useAggMetaMDSProxy = ({
   // update value count to reflect total number of studies
   summaryStatistics[0].value = data.hits;
 
-  console.log('data.displayedData 0..25', data.displayedData.slice(0, 25));
   return {
     data: data.displayedData,
     hits: data.hits,

@@ -14,15 +14,13 @@ const NavigationNotifier = ({ children }: NavigationNotifierProps) => {
 
   return (
     <Indicator
-      inline
       label={runningJobs.length}
       maxValue={99}
-      position="top-end"
+      position="middle-end"
       color="utility.1"
-      size={22}
-      withBorder
+      size={23}
       processing
-      offset={16}
+      offset={18}
       disabled={runningJobs.length === 0}
     >
       {children}

@@ -69,7 +69,7 @@ const DownloadManifestButton = ({
     <DiscoveryActionButton
       data-testid="download-manifest-button"
       label={needsLogin ? `Login to ${label}` : label}
-      icon={<Icon icon="gen3:download" width="1.25rem" height="1.25rem" />}
+      icon={<Icon icon="gen3:datafile" width="1.25rem" height="1.25rem" />}
       disabled={disabled}
       tooltipText={
         disabledReason ??
