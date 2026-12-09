@@ -100,7 +100,7 @@ const DataAccessFilterDropdown = () => {
   const handleReset = () => {
     setDraftAccessLevels(
       Object.entries(
-        discoveryConfig.features.authorization?.supportedValues ?? {},
+        discoveryConfig.features?.authorization?.supportedValues ?? {},
       ).reduce<number[]>((acc, [key, value]) => {
         if (value.enabled && key in StringToSupportedAccessLevels)
           acc.push(StringToSupportedAccessLevels[key]);
@@ -121,7 +121,7 @@ const DataAccessFilterDropdown = () => {
       <Popover.Target>
         <Tooltip
           label={
-            discoveryConfig.features.authorization?.tooltip ??
+            discoveryConfig.features?.authorization?.tooltip ??
             'Filter by data access'
           }
         >

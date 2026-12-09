@@ -65,11 +65,9 @@ const AddNotification: React.FC<AddNotificationProps> = ({
 
   const newCart = [...currentCart, ...itemsToAdd];
 
-  const alreadyInCart = items?.filter((f) => {
-    return currentCart?.map((c) => {
-      return c.id.includes(f.id);
-    });
-  });
+  const alreadyInCart = items?.filter((f) =>
+    currentCart?.map((c) => c.id).includes(f.id),
+  );
 
   useEffect(() => {
     if (itemsToAdd.length > 0) {
