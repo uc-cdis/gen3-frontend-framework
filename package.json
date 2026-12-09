@@ -39,9 +39,9 @@
     "storybook": "lerna run storybook --scope=@gen3/storybook",
     "build:start": "npm run build && npm run start",
     "setProxy": "(cd ./packages/tools/localDev/nginx/; ./configureNginx.sh -d $npm_config_domain)",
-    "test": "npm run test --workspaces",
-    "test:int": "npm run test:int --workspaces",
-    "test:all": "npm run test:all --workspaces"
+    "test": "npm run test -w @gen3/core -w @gen3/frontend -w @gen3/workspaces",
+    "test:int": "npm run test:int -w @gen3/core -w @gen3/frontend",
+    "test:all": "npm run test:all -w @gen3/core -w @gen3/frontend"
   },
   "keywords": [],
   "author": "",

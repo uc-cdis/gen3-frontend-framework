@@ -1,11 +1,10 @@
 import { ActionIcon, Button } from '@mantine/core';
 import { cleanNotifications, showNotification } from '@mantine/notifications';
 import { focusStyles } from '../../utils';
+import type { CartItem, CoreDispatch } from '@gen3/core';
 import {
   addItemsToCart,
   CART_LIMIT,
-  CartItem,
-  CoreDispatch,
   removeItemsFromCart,
   selectCart,
   selectCartItem,
