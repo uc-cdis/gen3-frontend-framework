@@ -31,8 +31,6 @@ export default function OncoprintApp({
     [clinicalTracks],
   );
 
-  console.log('specs', specs);
-
   const tracks = useMemo(
     () =>
       specs
@@ -55,6 +53,8 @@ export default function OncoprintApp({
     a.click();
     URL.revokeObjectURL(a.href);
   };
+
+  console.log('tracks', tracks);
 
   return (
     <div className="m-2 w-full min-w-0 border-1 border-base-lighter p-2">

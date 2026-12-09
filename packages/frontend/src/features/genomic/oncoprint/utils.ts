@@ -53,8 +53,8 @@ function toData<V>(
 ): ClinicalDatum<V>[] {
   return rows.map((r) => {
     const raw = r[field];
-    const attr_val = NA_VALUES.has(raw) ? undefined : parse(raw);
-    return { uid: r.id, attr_val, na: attr_val === undefined };
+    const value = NA_VALUES.has(raw) ? undefined : parse(raw);
+    return { uid: r.id, value: value, na: value === undefined };
   });
 }
 
@@ -150,7 +150,7 @@ function numberRuleSet(
     : [0, 1];
   return {
     type: RuleSetType.BAR,
-    value_key: 'attr_val',
+    value_key: 'value',
     value_range: cfg.range ?? computed,
     log_scale: cfg.logScale,
   } as RuleSetParams;
@@ -159,7 +159,7 @@ function numberRuleSet(
 function countsRuleSet(cfg: ClinicalTrackConfigOf<'counts'>): RuleSetParams {
   return {
     type: RuleSetType.STACKED_BAR,
-    value_key: 'attr_val',
+    value_key: 'value',
     categories: cfg.categories.map((c) => c.label),
     fills: cfg.categories.map((c) => hexToRGBA(c.color)),
   } as RuleSetParams;
@@ -171,7 +171,7 @@ function stringRuleSet(
 ): RuleSetParams {
   return {
     type: RuleSetType.CATEGORICAL,
-    category_key: 'attr_val',
+    category_key: 'value',
     category_to_color: assignColors(data, cfg.colors),
   } as RuleSetParams;
 }
