@@ -57,7 +57,7 @@
     "@gen3/core": "^0.13.10",
     "@gen3/frontend": "^0.13.10",
     "camelcase-keys": "^10.0.2",
-    "jose": "^6.2.12"
+    "jose": "^6.3.1"
   },
   "peerDependencies": {
     "@mantine/core": "^9.6.2",

@@ -1,14 +1,21 @@
 import React from 'react';
-import DiscoveryActionButton from './DiscoveryActionButton';
 import type { ExportActionButtonProps } from './types';
-import { FiDownload as DownloadIcon } from 'react-icons/fi';
+import type { ExportSelectionActionButton } from '../types';
+import SubmitSowerJobButton from '../../Sower/actions/SubmitSowerJobButton';
+import generateFilenameWithoutPrefix from '../../../utils/generateFilenameWithoutPrefix';
+import { getDisabledState, processZipFileMetadata } from './utils';
 import { useIsAuthenticated } from '../../../lib/session/session';
-import { getDisabledState } from './utils';
+import { Icon } from '@iconify-icon/react';
 
-const DownloadAsZipButton = ({
+const DownloadAllAsZipButton = ({
   buttonConfig,
   selectedResources,
-}: ExportActionButtonProps) => {
+  exportDataFields,
+}: ExportActionButtonProps<
+  Record<string, any>,
+  Extract<ExportSelectionActionButton, { type: 'zip' }>
+>) => {
+  const { dataObjectField, datasetIdField } = exportDataFields;
   const { isAuthenticated } = useIsAuthenticated();
   const { disabled, disabledReason } = getDisabledState(
     isAuthenticated,
@@ -16,19 +23,51 @@ const DownloadAsZipButton = ({
     buttonConfig.requiresLogin ?? false,
     'zip',
   );
-  const label = buttonConfig.label ?? 'Download Zip';
-  const needsLogin = (buttonConfig.requiresLogin ?? false) && !isAuthenticated;
+
+  const fileMetadata = processZipFileMetadata(
+    datasetIdField,
+    dataObjectField,
+    'all_files',
+    selectedResources,
+  );
+  let zipFilename;
+  if (Object.keys(fileMetadata).length === 1) {
+    zipFilename = generateFilenameWithoutPrefix(
+      'all_files',
+      Object.keys(fileMetadata)[0],
+    );
+  } else {
+    zipFilename = generateFilenameWithoutPrefix('all_files');
+  }
 
   return (
-    <DiscoveryActionButton
+    <SubmitSowerJobButton
       data-testid="download-zip-button"
-      label={needsLogin ? `Login to ${label}` : label}
-      icon={<DownloadIcon />}
+      label={buttonConfig.label ?? 'Export Zip'}
+      rightSection={
+        <Icon icon="gen3:download" width="1.25rem" height="1.25rem" />
+      }
+      tooltipText={
+        disabledReason ??
+        buttonConfig.tooltip ??
+        'Directly download data (up to 250Mb) from selected studies'
+      }
       disabled={disabled}
-      tooltip={disabledReason ?? buttonConfig.tooltip ?? 'Download Zip'}
-      onClick={() => alert('Pending sower implementation')}
+      actions={{
+        jobAction: {
+          name: 'export-files-to-zip', // sower job name
+          parameters: {
+            zipFilename: `${zipFilename}.zip`,
+            fileMetadata,
+          },
+        },
+        outputAction: {
+          name: 'showSowerJobComplete',
+          parameters: buttonConfig.params?.output,
+        },
+      }}
     />
   );
 };
 
-export default DownloadAsZipButton;
+export default DownloadAllAsZipButton;

@@ -77,7 +77,7 @@ const ExportToWorkspaceButton = ({
       label={needsLogin ? `Login to ${label}` : label}
       icon={<Icon icon="gen3:arrow-export" width="1.25rem" height="1.25rem" />}
       disabled={disabled}
-      tooltip={
+      tooltipText={
         disabledReason ??
         buttonConfig.tooltip ??
         'Export Selection to Workspace'

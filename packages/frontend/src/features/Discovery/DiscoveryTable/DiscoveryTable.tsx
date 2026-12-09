@@ -47,6 +47,8 @@ const CompareFn = (fieldValue: string, cmpOp: RowSelectCompareFunctions) => {
       return true;
     case 'arrayNotEmpty':
       return Array.isArray(fieldValue) && fieldValue.length > 0;
+    default:
+      return true;
   }
 };
 
@@ -196,8 +198,9 @@ const DiscoveryTable = ({
   }, [config.studyColumns, searchTerm, selectedFieldsForSearchIndexing]);
 
   const checkIfRowIsSelectable = (row: MRT_RowData) => {
-    if (config.tableConfig.selectableRows) return true;
+    if (config.tableConfig.selectableRows) return true; // if we just want to select any row
     if (config.tableConfig.selectableRowConfiguration) {
+      // otherwise we want to select only some rows using a pre-defined function
       return isSelectable(row, config.tableConfig.selectableRowConfiguration);
     }
     return false;
@@ -268,9 +271,17 @@ const DiscoveryTable = ({
         textTransform: 'uppercase',
       },
     },
-    mantineSelectCheckboxProps: () => ({
-      title: 'Click to select item for download or open in workspace',
-    }),
+    mantineSelectCheckboxProps: ({ row }) => {
+      if (checkIfRowIsSelectable(row))
+        // TODO: make these messages configurable https://ctds-planx.atlassian.net/browse/GFF-609
+        return {
+          title: 'Click to select item for download or open in workspace',
+        };
+      else
+        return {
+          title: 'No data available to export or download',
+        };
+    },
     mantineTableBodyRowProps: ({ row }) => ({
       onClick: () => {
         setStudyDetails(() => {
