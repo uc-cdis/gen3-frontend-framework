@@ -67,7 +67,6 @@
     "@rollup/plugin-terser": "^1.0.0",
     "@rollup/plugin-typescript": "^12.3.0",
     "@storybook/nextjs-vite": "^11.0.2",
-    "@swc/cli": "^0.8.1",
     "@swc/core": "^1.15.46",
     "@testing-library/jest-dom": "^5.16.5",
     "@testing-library/react": "^16.3.2",
@@ -154,10 +153,10 @@
     "rimraf": "$rimraf"
   },
   "optionalDependencies": {
-    "@nx/nx-darwin-arm64": "^20.7.1",
-    "@nx/nx-linux-arm64-gnu": "^20.7.1",
-    "@nx/nx-linux-x64-gnu": "^20.7.1",
-    "@swc/core-linux-x64-gnu": "^1.11.10"
+    "@nx/nx-darwin-arm64": "^24.1.1",
+    "@nx/nx-linux-arm64-gnu": "^24.1.1",
+    "@nx/nx-linux-x64-gnu": "^24.1.1",
+    "@swc/core-linux-x64-gnu": "^1.16.30"
   },
   "allowScripts": {
     "unrs-resolver": true,
