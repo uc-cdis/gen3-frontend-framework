@@ -70,7 +70,7 @@ inside the page layout in a wrapper element with the class `gen3-static-page`.
 
 ### Styling
 
-Plain CSS styling only, stylign libraries will not be fiully loaded for this content. 
+Plain CSS styling only, styling libraries will not be fully loaded for this content.
 
 ### What is removed
 
