@@ -1,45 +1,42 @@
-import { flatten, isArray, isNumber, omitBy, some } from 'lodash';
-import {
+import { flatten, isArray, isNumber } from 'lodash';
+import type {
   AggregationsData,
   FacetDefinition,
-  fieldNameToLabel,
   FilterSet,
   HistogramDataArray,
   HistogramDataAsStringKey,
-  isObject,
   NumericFromTo,
   StatsData,
   StatValues,
 } from '@gen3/core';
+import { fieldNameToLabel, isObject } from '@gen3/core';
 import { DAYS_IN_YEAR } from '../../components/facets/constants';
 import { MISSING_KEY } from './constants';
-import {
+import type {
   CategoricalBins,
   ClinicalDataFacet,
   ContinuousCustomBinnedData,
   CustomInterval,
   DataDimension,
   DisplayData,
-  isCategoricalBins,
   NamedFromTo,
   SelectedFacet,
 } from './types';
+import { isCategoricalBins } from './types';
 
-const RANGE_DECIMAL_PRECISION = 1;
+const hasData = (
+  aggregation: Array<HistogramDataAsStringKey> | StatValues,
+): boolean =>
+  isArray(aggregation)
+    ? aggregation.some((bucket) => bucket.key !== MISSING_KEY)
+    : aggregation.count > 0;
 
 export const filterUsefulFacets = (
   facets: Record<string, Array<HistogramDataAsStringKey> | StatValues>,
-): Record<string, HistogramDataArray | StatValues> => {
-  return omitBy(facets, (aggregation) =>
-    some([
-      aggregation &&
-        (aggregation as Array<HistogramDataAsStringKey>).filter(
-          (bucket: HistogramDataAsStringKey) => bucket.key !== '_missing',
-        ).length === 0,
-      (aggregation as StatValues) && (aggregation as StatValues).count === 0,
-    ]),
+): Record<string, HistogramDataArray | StatValues> =>
+  Object.fromEntries(
+    Object.entries(facets).filter(([, aggregation]) => hasData(aggregation)),
   );
-};
 
 export const combineAnalysisResults = (
   aggregations: AggregationsData,

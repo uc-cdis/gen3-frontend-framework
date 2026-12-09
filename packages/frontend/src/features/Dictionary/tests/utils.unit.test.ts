@@ -11,16 +11,10 @@ import { describe, expect, test } from '@jest/globals';
 
 it('get total number of properties in data dictionary', () => {
   const result = getPropertyCount(
-    [
-      'data_file',
-      'biospecimen',
-      'medical_history',
-      'administrative',
-      'data_observations',
-    ],
+    ['aliquot', 'condition', 'exposure', 'lab_test', 'procedure'],
     removeUnusedFieldsFromDictionaryObject(data_dictionary),
   );
-  expect(result).toEqual(1432);
+  expect(result).toEqual(557);
 });
 
 describe('SnakeCaseToLabel function', () => {
