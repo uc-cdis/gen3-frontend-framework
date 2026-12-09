@@ -64,6 +64,7 @@ export const createMantineTheme = (
       ),
     ),
     primaryColor: 'primary',
+    cursorType: 'pointer',
     breakpoints: {
       xs: '31.25em',
       sm: '50em',
