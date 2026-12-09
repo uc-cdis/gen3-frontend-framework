@@ -12,6 +12,70 @@ import { JSONObject } from '../../types';
 import { extractValuesFromObject } from '../../utils/extractvalues';
 import type { FetchBaseQueryError } from '@reduxjs/toolkit/query';
 
+export interface DDLink {
+  backref: string;
+  label: string;
+  multiplicity: string;
+  name: string;
+  required: boolean;
+  target_type: string;
+}
+
+export interface DDLinkWithSubgroup {
+  exclusive: boolean;
+  required: boolean;
+  subgroup: Array<DDLink | DDLinkWithSubgroup>;
+}
+
+const isLinkWithSubgroup = (link : unknown) : link is DDLinkWithSubgroup => {
+  return (link as DDLinkWithSubgroup)?.subgroup !== undefined;
+}
+
+interface AnyOf {
+  additionalProperties?: boolean;
+  minItems?: number;
+  maxItems?: number;
+  items?: Record<string, any>;
+  properties?: Record<string, any>;
+  type: string;
+}
+
+
+export interface DictionaryProperty {
+  description?: string;
+  type?: string | string[];
+  oneOf?: Record<string, any>[];
+  anyOf?: AnyOf[];
+  allOf?: Record<string, string | string[]>[];
+  enum?: string[];
+  term?: {
+    description?: string;
+  };
+}
+
+export interface DictionaryEntry {
+  $schema?: string;
+  additionalProperties?: boolean;
+  category?: string;
+  description?: string;
+  id: string;
+  links?: DDLink[] | DDLinkWithSubgroup[];
+  namespace?: string;
+  nodeTerms?: null | any;
+  program?: string;
+  project?: string;
+  properties: Record<string, DictionaryProperty>;
+  required?: string[];
+  submittable?: boolean;
+  systemProperties?: string[];
+  title?: string;
+  type?: string;
+  uniqueKeys?: Array<string[]>;
+  validators?: null | any;
+}
+
+export type DataDictionary = Record<string, DictionaryEntry>;
+
 interface ProjectFetchQueryResponse {
   data: {
     data: {
@@ -74,6 +138,35 @@ const SubmissionGraphqlQuery = `query transactionList {
       state
     }
 }`;
+
+interface QueryLink {
+  source: string;
+  target: string;
+  name: string;
+}
+
+const addLinksToQuery = (node: DictionaryEntry, dictionary: DataDictionary, project: string) : string => {
+  const links = node?.links ?? [];
+
+  const flatLinks: DDLink[] = links.flatMap((link) =>
+    isLinkWithSubgroup(link) ? link.subgroup as DDLink[] : [link],
+  );
+
+  const processedLinks: QueryLink[] = flatLinks.map((link) => ({
+    source: node.id,
+    target: dictionary[link.target_type].id,
+    name: link.name,
+  }));
+
+  return processedLinks
+    ? processedLinks
+        .map(
+          (link) =>
+            `${link.source}_${link.name}_to_${link.target}_link: ${link.source}(with_links: ["${link.name}"], first:1, project_id:"${project}"){submitter_id}`,
+        )
+        .join(',')
+    : '';
+};
 
 /**
  * Defines submissionApi service using a base URL and expected endpoints. Derived from gen3Api core API.
@@ -243,6 +336,20 @@ export const submissionApi = gen3Api.injectEndpoints({
         }
       },
     }),
+    getNodesCount: builder.query<SubmissionGraphqlResponse, { projectId: string, dictionary: DataDictionary }>({
+      query: ({ projectId, dictionary }) => ({
+        url: `${GEN3_SUBMISSION_API}/graphql`,
+        method: 'POST',
+        credentials: 'include',
+        body: JSON.stringify({
+          query: `{${Object.entries(dictionary || {})
+            .filter(([field, node]) => !field.startsWith("_") && field !== "program" && field !== "metaschema" && node.category !== "internal" )
+            .map(([field, node]) => `_${field}_count (project_id:  "${projectId}") ${addLinksToQuery(node, dictionary, projectId)}`)}
+        }`,
+          //variables: { projectId }
+        })
+      }),
+    }),
   }),
 });
 
@@ -255,4 +362,5 @@ export const {
   useGetSubmissionsQuery,
   useGetDictionaryQuery,
   useGetDictionaryFromUrlQuery,
+  useGetNodesCountQuery,
 } = submissionApi;
