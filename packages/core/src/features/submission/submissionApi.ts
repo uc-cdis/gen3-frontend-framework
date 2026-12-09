@@ -145,7 +145,7 @@ interface QueryLink {
   name: string;
 }
 
-const addLinksToQuery = (node: DictionaryEntry, dictionary: DataDictionary, project: string) : string => {
+const addLinksToQuery = (node: DictionaryEntry, dictionary: DataDictionary) : string => {
   const links = node?.links ?? [];
 
   const flatLinks: DDLink[] = links.flatMap((link) =>
@@ -162,7 +162,7 @@ const addLinksToQuery = (node: DictionaryEntry, dictionary: DataDictionary, proj
     ? processedLinks
         .map(
           (link) =>
-            `${link.source}_${link.name}_to_${link.target}_link: ${link.source}(with_links: ["${link.name}"], first:1, project_id:"${project}"){submitter_id}`,
+            `${link.source}_${link.name}_to_${link.target}_link: ${link.source}(with_links: ["${link.name}"], first:1, project_id: $projectId){submitter_id}`,
         )
         .join(',')
     : '';
@@ -342,11 +342,11 @@ export const submissionApi = gen3Api.injectEndpoints({
         method: 'POST',
         credentials: 'include',
         body: JSON.stringify({
-          query: `{${Object.entries(dictionary || {})
-            .filter(([field, node]) => !field.startsWith("_") && field !== "program" && field !== "metaschema" && node.category !== "internal" )
-            .map(([field, node]) => `_${field}_count (project_id:  "${projectId}") ${addLinksToQuery(node, dictionary, projectId)}`)}
-        }`,
-          //variables: { projectId }
+          query: `query GetNodeCounts($projectId: [String]) {${Object.entries(dictionary || {})
+              .filter(([field, node]) => !field.startsWith("_") && field !== "program" && field !== "metaschema" && node.category !== "internal" )
+              .map(([field, node]) => `_${field}_count (project_id:  $projectId) ${addLinksToQuery(node, dictionary)}`)}
+          }`,
+          variables: { projectId }
         })
       }),
     }),
