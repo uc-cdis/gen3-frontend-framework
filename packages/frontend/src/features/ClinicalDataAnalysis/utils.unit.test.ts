@@ -47,9 +47,7 @@ describe('filterUsefulFacets', () => {
         },
       }),
     ).toEqual({
-      'exposures.years_smoked': {
-        stats: { count: 947, min: 0, max: 68, sum: 32170 },
-      },
+      'exposures.years_smoked': { count: 947, min: 0, max: 68, sum: 32170 },
     });
   });
 });

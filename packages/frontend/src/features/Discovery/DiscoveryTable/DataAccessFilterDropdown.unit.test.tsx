@@ -6,6 +6,8 @@ import type { DiscoveryIndexConfig } from '../types';
 import { AccessLevel } from '../../../utils';
 import DataAccessFilterDropdown from './DataAccessFilterDropdown';
 
+jest.mock('@iconify-icon/react', () => ({ Icon: () => null }));
+
 const TestComponent = ({
   initialSelected = [],
   onApply,
@@ -109,6 +111,10 @@ describe('<DataAccessFilterDropdown />', () => {
 
     const resetButton = getByRole('button', { name: 'Reset' });
     await user.click(resetButton);
+
+    expect(getByRole('checkbox', { name: /^Available$/i })).not.toBeChecked();
+
+    await user.click(getByRole('button', { name: 'OK' }));
 
     expect(onApply).toHaveBeenCalledWith([]);
     expect(

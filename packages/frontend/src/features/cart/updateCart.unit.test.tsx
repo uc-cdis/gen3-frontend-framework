@@ -25,7 +25,7 @@ describe('updateCart, addToCart', () => {
     const dispatchMock = jest.fn();
 
     addToCart(
-      [{ file_name: 'filey', id: '1' } as CartItem],
+      [{ file_name: 'file', id: '1' } as CartItem],
       [{ id: '1' } as CartItem],
       dispatchMock,
     );
@@ -34,7 +34,7 @@ describe('updateCart, addToCart', () => {
       mockedShowNotification.mock.calls[0][0].message,
     );
     expect(
-      getByText('filey was already in the cart and was not added.'),
+      getByText('file was already in the cart and was not added.'),
     ).toBeInTheDocument();
     expect(dispatchMock).not.toHaveBeenCalled();
   });
@@ -43,7 +43,7 @@ describe('updateCart, addToCart', () => {
     const dispatchMock = jest.fn();
     addToCart(
       [
-        { file_name: 'filey', id: '1' },
+        { file_name: 'file', id: '1' },
         { file_name: 'abc', id: '2' },
       ] as CartItem[],
       [],
@@ -53,7 +53,7 @@ describe('updateCart, addToCart', () => {
     const { getByText } = render(
       mockedShowNotification.mock.calls[0][0].message,
     );
-    expect(getByText('Added 2 files to the cart.')).toBeInTheDocument();
+    expect(getByText('Added 2 items to the cart.')).toBeInTheDocument();
     expect(dispatchMock).toHaveBeenCalled();
   });
 
@@ -61,7 +61,7 @@ describe('updateCart, addToCart', () => {
     const dispatchMock = jest.fn();
     addToCart(
       [
-        { file_name: 'filey', id: '1' },
+        { file_name: 'file', id: '1' },
         { file_name: 'abc', id: '2' },
       ] as CartItem[],
       [{ id: '2' } as CartItem],
@@ -82,9 +82,9 @@ describe('updateCart, addToCart', () => {
     const dispatchMock = jest.fn();
     addToCart(
       [
-        { file_name: 'filey', id: '1' },
+        { file_name: 'file', id: '1' },
         { file_name: 'abc', id: '2' },
-        { file_name: 'filey', id: '3' },
+        { file_name: 'file', id: '3' },
         { file_name: 'abc', id: '4' },
       ] as CartItem[],
       [{ id: '2' }, { id: '4' }] as CartItem[],
@@ -94,26 +94,26 @@ describe('updateCart, addToCart', () => {
     const { getByText } = render(
       mockedShowNotification.mock.calls[0][0].message,
     );
-    expect(getByText('Added 2 files to the cart.')).toBeInTheDocument();
+    expect(getByText('Added 2 items to the cart.')).toBeInTheDocument();
     expect(
-      getByText('2 files were already in the cart and were not added.'),
+      getByText('2 items were already in the cart and were not added.'),
     ).toBeInTheDocument();
     expect(dispatchMock).toHaveBeenCalled();
   });
 
   it('add too many files', () => {
     const dispatchMock = jest.fn();
-    const files = Array(9999).fill({ file_name: 'filey', id: '1' });
+    const files = Array(99999).fill({ file_name: 'filey', id: '1' });
     addToCart(files, [{ id: '2' }, { id: '4' }] as CartItem[], dispatchMock);
 
     const { getByText } = render(
       mockedShowNotification.mock.calls[0][0].message,
     );
     expect(
-      getByText('Please add fewer files', { exact: false }),
+      getByText('Please add fewer items', { exact: false }),
     ).toBeInTheDocument();
     expect(
-      getByText('currently contains 2 files', { exact: false }),
+      getByText('currently contains 2 items', { exact: false }),
     ).toBeInTheDocument();
     expect(dispatchMock).not.toHaveBeenCalled();
   });
@@ -179,7 +179,7 @@ describe('updateCart, removeFromCart', () => {
     const { getByText } = render(
       mockedShowNotification.mock.calls[0][0].message,
     );
-    expect(getByText('Removed 2 files from the cart.')).toBeInTheDocument();
+    expect(getByText('Removed 2 items from the cart.')).toBeInTheDocument();
   });
 
   it('undo button shows add notification', () => {
