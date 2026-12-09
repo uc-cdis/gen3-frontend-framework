@@ -1,5 +1,5 @@
 import type { ClinicalTrackConfig, ClinicalTrackSpec, Row } from '../types';
-import { buildClinicalTrack } from SKIP=eslint'../utils';
+import { buildClinicalTrack } from '../utils';
 
 /** Clinical JSON keyed by sample id: { "TCGA-25-2392-01": { AGE: 66, ... } } */
 export type ClinicalJson = Record<string, Record<string, unknown>>;

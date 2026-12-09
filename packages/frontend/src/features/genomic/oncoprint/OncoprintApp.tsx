@@ -6,48 +6,11 @@ import type { ClinicalTrackConfig } from './types';
 import { jsonToClinicalTrack } from './core/jsonToClinicalTrack';
 import { convertToOncoprintJsTracks } from './utils';
 
-const ClinicalTrackDefinitions: ClinicalTrackConfig[] = [
-  {
-    key: 'cancer_type',
-    field: 'CANCER_TYPE',
-    label: 'Cancer type',
-    datatype: 'string',
-    naLabel: 'N/A',
-    colors: { Lung: '#1b9e77', Breast: '#d95f02', Prostate: '#7570b3' },
-  },
-  {
-    key: 'age',
-    field: 'AGE',
-    label: 'Age',
-    datatype: 'number',
-    naLabel: 'N/A',
-  },
-  {
-    key: 'mutation_count',
-    field: 'MUTATION_COUNT',
-    label: 'Mutation count',
-    datatype: 'number',
-    logScale: true,
-    naLabel: 'N/A',
-  },
-  {
-    key: 'mutation_spectrum',
-    field: 'MUTATION_SPECTRUM',
-    label: 'Mutation spectrum',
-    datatype: 'counts',
-    naLabel: 'N/A',
-    categories: [
-      { label: 'C>A', color: '#39b54a' },
-      { label: 'C>G', color: '#f7941d' },
-      { label: 'C>T', color: '#ed1c24' },
-      { label: 'T>A', color: '#2646a0' },
-      { label: 'T>C', color: '#9e1f63' },
-      { label: 'T>G', color: '#8cc63f' },
-    ],
-  },
-];
-
-export default function OncoprintApp(): ReactElement {
+export default function OncoprintApp({
+  clinicalTracks,
+}: {
+  clinicalTracks: ClinicalTrackConfig[];
+}): ReactElement {
   const ref = useRef<OncoprintHandle>(null);
   const [selected, setSelected] = useState<string | null>(null);
   const [removed, setRemoved] = useState<ReadonlySet<string>>(new Set());
@@ -62,11 +25,13 @@ export default function OncoprintApp(): ReactElement {
   // removing a track must not trigger setTrackData on the others.
   const specs = useMemo(
     () =>
-      ClinicalTrackDefinitions.map((cfg) =>
+      clinicalTracks.map((cfg) =>
         jsonToClinicalTrack(cfg, clinicalJson.results),
       ),
-    [],
+    [clinicalTracks],
   );
+
+  console.log('specs', specs);
 
   const tracks = useMemo(
     () =>
