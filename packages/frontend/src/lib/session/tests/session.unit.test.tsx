@@ -405,6 +405,7 @@ describe('SessionProvider – rendering', () => {
     coreMock.useGetCSRFQuery.mockReturnValue({
       isSuccess: false,
       isError: false,
+      isFetching: true,
     });
     hooksMock.useManageSession.mockReturnValue({
       status: 'not present',
@@ -1140,12 +1141,16 @@ describe('SessionProvider – refresh scheduling resilience', () => {
     });
     getUserDetails.mockClear();
 
-    // Foregrounding re-derives the schedule; it must not reset the failure count,
-    // or flipping tabs while the endpoint is down restarts fast retries.
+    // Foregrounding makes one immediate /user attempt (the catch-up), but it must
+    // not reset the failure count, or flipping tabs while the endpoint is down
+    // restarts fast retries.
     await act(async () => {
       document.dispatchEvent(new Event('visibilitychange'));
     });
+    expect(getUserDetails).toHaveBeenCalledTimes(1);
+    getUserDetails.mockClear();
 
+    // A restarted backoff would retry after 5s; the preserved one waits far longer.
     await act(async () => {
       jest.advanceTimersByTime(25000);
     });
