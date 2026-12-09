@@ -7,74 +7,14 @@ import {
   SubmissionGraphqlParams,
   SubmissionGraphqlResponse,
   SubmissionInfo,
+  DataDictionary,
+  isLinkWithSubgroup,
+  DictionaryEntry,
+  DDLink,
 } from './types';
 import { JSONObject } from '../../types';
 import { extractValuesFromObject } from '../../utils/extractvalues';
 import type { FetchBaseQueryError } from '@reduxjs/toolkit/query';
-
-export interface DDLink {
-  backref: string;
-  label: string;
-  multiplicity: string;
-  name: string;
-  required: boolean;
-  target_type: string;
-}
-
-export interface DDLinkWithSubgroup {
-  exclusive: boolean;
-  required: boolean;
-  subgroup: Array<DDLink | DDLinkWithSubgroup>;
-}
-
-const isLinkWithSubgroup = (link : unknown) : link is DDLinkWithSubgroup => {
-  return (link as DDLinkWithSubgroup)?.subgroup !== undefined;
-}
-
-interface AnyOf {
-  additionalProperties?: boolean;
-  minItems?: number;
-  maxItems?: number;
-  items?: Record<string, any>;
-  properties?: Record<string, any>;
-  type: string;
-}
-
-
-export interface DictionaryProperty {
-  description?: string;
-  type?: string | string[];
-  oneOf?: Record<string, any>[];
-  anyOf?: AnyOf[];
-  allOf?: Record<string, string | string[]>[];
-  enum?: string[];
-  term?: {
-    description?: string;
-  };
-}
-
-export interface DictionaryEntry {
-  $schema?: string;
-  additionalProperties?: boolean;
-  category?: string;
-  description?: string;
-  id: string;
-  links?: DDLink[] | DDLinkWithSubgroup[];
-  namespace?: string;
-  nodeTerms?: null | any;
-  program?: string;
-  project?: string;
-  properties: Record<string, DictionaryProperty>;
-  required?: string[];
-  submittable?: boolean;
-  systemProperties?: string[];
-  title?: string;
-  type?: string;
-  uniqueKeys?: Array<string[]>;
-  validators?: null | any;
-}
-
-export type DataDictionary = Record<string, DictionaryEntry>;
 
 interface ProjectFetchQueryResponse {
   data: {
@@ -344,7 +284,7 @@ export const submissionApi = gen3Api.injectEndpoints({
         body: JSON.stringify({
           query: `query GetNodeCounts($projectId: [String]) {${Object.entries(dictionary || {})
               .filter(([field, node]) => !field.startsWith("_") && field !== "program" && field !== "metaschema" && node.category !== "internal" )
-              .map(([field, node]) => `_${field}_count (project_id:  $projectId) ${addLinksToQuery(node, dictionary)}`)}
+              .map(([field, node]) => `_${field}_count (project_id: $projectId) ${addLinksToQuery(node, dictionary)}`)}
           }`,
           variables: { projectId }
         })
