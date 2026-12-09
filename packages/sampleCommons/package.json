@@ -1,6 +1,6 @@
 {
   "name": "@gen3/samplecommons",
-  "version": "0.13.10",
+  "version": "0.13.11",
   "private": true,
   "engines": {
     "npm": ">=11.19.1",
