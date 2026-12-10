@@ -2,7 +2,7 @@ import React, { useMemo } from 'react';
 import { Button } from '@mantine/core';
 import { saveAs } from 'file-saver';
 import type { FilterSet } from '@gen3/core';
-import { EmptyFilterSet } from '@gen3/core';
+import { convertFilterSetToNestedFilterSet, EmptyFilterSet } from '@gen3/core';
 import { DropdownWithIcon } from '../../../components/DropdownWithIcon/DropdownWithIcon';
 import { getFormattedTimestamp } from '../../../utils/time';
 import type {
@@ -72,17 +72,25 @@ const CardControls: React.FC<CardControlsProps> = ({
     );
   };
 
-  const filters: FilterSet = useMemo(
-    () =>
-      createFiltersFromSelectedValues(
-        continuous,
-        facet.field,
-        selectedFacets,
-        customBinnedData,
-        fieldsAreFlat,
-      ),
-    [continuous, facet.field, selectedFacets, customBinnedData, fieldsAreFlat],
-  );
+  const filters: FilterSet = useMemo(() => {
+    const filters = createFiltersFromSelectedValues(
+      continuous,
+      facet.field,
+      selectedFacets,
+      customBinnedData,
+      fieldsAreFlat,
+    );
+    if (fieldsAreFlat) {
+      return filters;
+    }
+    return convertFilterSetToNestedFilterSet(filters);
+  }, [
+    continuous,
+    facet.field,
+    selectedFacets,
+    customBinnedData,
+    fieldsAreFlat,
+  ]);
 
   return (
     <>

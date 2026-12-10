@@ -35,20 +35,33 @@ const CreateCohortFromFiltersButton = ({
     useState<WithOrWithoutCohortType>(undefined);
   const [fetchIds, { isFetching }] = useLazyGetObjectIdsQuery();
 
+  console.log('CreateCohortFromFiltersButton', {
+    filters,
+    numObjects,
+    index,
+    uniqueIdField,
+    dataTypename,
+    fieldsAreFlat,
+  });
+
   const openSaveCohortModal = (caseIds: ReadonlyArray<string>) => {
-    const filter: Operation = {
+    const idsFilter: Operation = {
       operator: 'in',
       field: uniqueIdField,
       operands: Array.from(caseIds ?? []),
     };
-    const cohortFilters = {
+
+    const filter: Operation = fieldsAreFlat
+      ? idsFilter
+      : buildNestedFilterForOperation(uniqueIdField, idsFilter);
+    const cohortFilters: FilterSet = {
       mode: 'and',
       root: {
-        [uniqueIdField]: fieldsAreFlat
-          ? filter
-          : buildNestedFilterForOperation(uniqueIdField, filter),
+        [uniqueIdField]: filter,
       },
     };
+
+    console.log('cohortFilters', cohortFilters);
 
     modals.openContextModal({
       modal: 'saveCohortModal',
