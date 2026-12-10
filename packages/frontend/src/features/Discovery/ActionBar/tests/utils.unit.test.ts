@@ -88,8 +88,10 @@ describe('getDisabledState', () => {
 });
 
 describe('processZipFileMetadata', () => {
-  const run = (resources: Array<Record<string, any>>, category = 'all_files') =>
-    processZipFileMetadata('uid', 'files', category, resources);
+  const run = (
+    resources: Array<Record<string, unknown>>,
+    category = 'all_files',
+  ) => processZipFileMetadata('uid', 'files', category, resources);
 
   it('returns an empty object for an empty selection', () => {
     expect(run([])).toEqual({});
@@ -124,7 +126,7 @@ describe('processZipFileMetadata', () => {
     ['object', { a: 1 }],
     ['array', ['x']],
   ])('skips studies whose uid is %s', (_label, uid) => {
-    const study: Record<string, any> = { files: [{ file_id: 'f1' }] };
+    const study: Record<string, unknown> = { files: [{ file_id: 'f1' }] };
     if (uid !== undefined) study.uid = uid;
     expect(run([study])).toEqual({});
   });

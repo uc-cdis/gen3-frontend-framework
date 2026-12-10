@@ -1,20 +1,20 @@
 import React, { useState } from 'react';
-import type { Meta } from '@storybook/nextjs-vite';
+import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { expect, userEvent, within } from 'storybook/test';
 import StudyDetailsPanel from './StudyDetailsPanel';
-import { JSONObject } from '@gen3/core';
-import { StudyDetailView } from '../types';
+import type { JSONObject } from '@gen3/core';
+import type { StudyDetailView } from '../types';
 import {
   discoveryConfigTestTags,
   testData,
   testStudyConfig,
 } from './StudyDetailsPanelTestData';
-import { DiscoveryIndexConfig } from '../../Discovery/types';
+import type { DiscoveryIndexConfig } from '../../Discovery/types';
 import DiscoveryProvider from '../../Discovery/DiscoveryProvider';
 import { AccessLevel } from '../../../utils';
 
 const meta = {
-  component: StudyDetailsPanel as any,
+  component: StudyDetailsPanel,
   decorators: [
     (Story) => {
       const [selectedAccessLevels, setSelectedAccessLevels] = useState<
@@ -50,23 +50,18 @@ const meta = {
 
 export default meta;
 
-type StoryArgs = { data: JSONObject; studyConfig: StudyDetailView };
+type Story = StoryObj<typeof meta>;
 
-const render = (args: StoryArgs) => (
-  <StudyDetailsPanel data={args.data} studyConfig={args.studyConfig} />
-);
-
-export const Default: any = {
-  render,
+export const Default: Story = {
   args: {
-    data: testData,
-    studyConfig: testStudyConfig,
+    data: testData as unknown as JSONObject,
+    studyConfig: testStudyConfig as unknown as StudyDetailView,
   },
 };
 
-export const DataTab: any = {
+export const DataTab: Story = {
   ...Default,
-  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+  play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(await canvas.findByRole('tab', { name: 'Data' }));
     await expect(

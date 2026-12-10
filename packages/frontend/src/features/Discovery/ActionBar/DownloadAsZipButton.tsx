@@ -15,7 +15,7 @@ const DownloadAllAsZipButton = ({
   size,
   variant,
 }: ExportActionButtonProps<
-  Record<string, any>,
+  Record<string, unknown>,
   Extract<ExportSelectionActionButton, { type: 'zip' }>
 > &
   Pick<ButtonProps, 'size' | 'variant'>) => {

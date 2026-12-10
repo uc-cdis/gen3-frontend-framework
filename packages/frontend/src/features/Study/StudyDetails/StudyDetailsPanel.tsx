@@ -6,7 +6,7 @@ import type { StudyDetailView } from '../types';
 import StudyGroupPanel from './StudyGroupPanel';
 import { JSONPath } from 'jsonpath-plus';
 
-interface StudyDetailsPanelProps {
+export interface StudyDetailsPanelProps {
   readonly data: JSONObject;
   readonly studyConfig: StudyDetailView;
 }

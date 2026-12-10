@@ -74,25 +74,26 @@ export const getDisabledState = (
  * @returns Array of manifest items combined from selected resources.
  */
 export const combineManifests = <
-  T extends Record<string, any> = Record<string, any>,
+  T extends Record<string, unknown> = Record<string, unknown>,
 >(
-  selectedResources: Array<Record<string, any>>,
+  selectedResources: Array<Record<string, unknown>>,
   dataObjectField: string,
 ): Array<T> => {
   const manifest: Array<T> = [];
 
   selectedResources.forEach((study) => {
-    if (study[dataObjectField]) {
-      const studyDataObject = study[dataObjectField];
-      if ('commons_url' in study && !GEN3_DOMAIN?.includes(study.commons_url)) {
+    const studyDataObject = study[dataObjectField];
+    if (Array.isArray(studyDataObject)) {
+      const commonsUrl = study.commons_url;
+      if (typeof commonsUrl === 'string' && !GEN3_DOMAIN.includes(commonsUrl)) {
         // PlanX addition to allow hostname based DRS in manifest download clients
         // like FUSE
-        manifest.push(
-          ...studyDataObject.map((x: Record<string, unknown>) => ({
+        const withCommonsUrl: Array<Record<string, unknown>> =
+          studyDataObject.map((x: Record<string, unknown>) => ({
             ...x,
-            commons_url: 'commons_url' in x ? x.commons_url : study.commons_url,
-          })),
-        );
+            commons_url: 'commons_url' in x ? x.commons_url : commonsUrl,
+          }));
+        manifest.push(...(withCommonsUrl as Array<T>));
       } else {
         manifest.push(...studyDataObject);
       }
@@ -103,9 +104,9 @@ export const combineManifests = <
 };
 
 export const extractFileManifest = <
-  T extends Record<string, any> = Record<string, any>,
+  T extends Record<string, unknown> = Record<string, unknown>,
 >(
-  selectedResources: Array<Record<string, any>>,
+  selectedResources: Array<Record<string, unknown>>,
   dataObjectField: string,
 ): Array<T> => {
   return selectedResources.reduce<Array<T>>((acc, resource) => {
@@ -130,7 +131,7 @@ export const hasKeysToRemove = (
 };
 
 export const prepareMetadata = <
-  T extends Record<string, any> = Record<string, any>,
+  T extends Record<string, unknown> = Record<string, unknown>,
 >(
   selectedResources: Array<T>,
   keysToRemove: Array<string>,
@@ -146,13 +147,18 @@ export const prepareMetadata = <
   });
 };
 
+export interface ZipFileMetadataEntry {
+  file_manifest?: Array<unknown>;
+  external_file_metadata?: Array<unknown>;
+}
+
 export const processZipFileMetadata = (
   uidFieldName: string,
   manifestFieldName: string,
   fileCategory: string,
-  selectedResources: Array<Record<string, any>>,
-) => {
-  const fileMetadata: any = {};
+  selectedResources: Array<Record<string, unknown>>,
+): Record<string, ZipFileMetadataEntry> => {
+  const fileMetadata: Record<string, ZipFileMetadataEntry> = {};
   const hostname = window.location.hostname;
   selectedResources.forEach((study) => {
     const uid = study[uidFieldName];
@@ -163,22 +169,20 @@ export const processZipFileMetadata = (
       fileCategory === 'all_files' || fileCategory === 'file' ? uid : filename;
 
     const manifest = study[manifestFieldName];
-    const hasManifest = Array.isArray(manifest);
-    const hasExternalMetadata =
-      fileCategory === 'all_files' &&
-      Array.isArray(study.external_file_metadata);
-    if (!hasManifest && !hasExternalMetadata) return;
+    const externalMetadata =
+      fileCategory === 'all_files' ? study.external_file_metadata : undefined;
+    if (!Array.isArray(manifest) && !Array.isArray(externalMetadata)) return;
 
     const entry = (fileMetadata[fileMetadataKey] ??= {});
-    if (hasManifest) {
+    if (Array.isArray(manifest)) {
+      const commonsUrl = study.commons_url;
       const useStudyCommonsUrl =
-        typeof study.commons_url === 'string' &&
-        !hostname.includes(study.commons_url);
+        typeof commonsUrl === 'string' && !hostname.includes(commonsUrl);
       // PlanX addition to allow hostname based DRS in manifest download clients
       entry.file_manifest = useStudyCommonsUrl
         ? manifest.map((x: Record<string, unknown>) => ({
             ...x,
-            commons_url: 'commons_url' in x ? x.commons_url : study.commons_url,
+            commons_url: 'commons_url' in x ? x.commons_url : commonsUrl,
           }))
         : [...manifest];
     }
@@ -186,8 +190,8 @@ export const processZipFileMetadata = (
     // the sower batch-export job expects both keys for all_files (as data-portal sends)
     if (fileCategory === 'all_files') {
       entry.file_manifest ??= [];
-      entry.external_file_metadata = hasExternalMetadata
-        ? [...study.external_file_metadata]
+      entry.external_file_metadata = Array.isArray(externalMetadata)
+        ? [...externalMetadata]
         : [];
     }
   });
