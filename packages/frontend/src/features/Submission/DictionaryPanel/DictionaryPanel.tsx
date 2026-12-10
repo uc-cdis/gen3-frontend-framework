@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { useGetDictionaryQuery } from '@gen3/core';
+import { useRouter } from 'next/router';
+import { useGetDictionaryQuery, useGetNodesCountQuery } from '@gen3/core';
 import { Loader, Switch } from '@mantine/core';
 import { removeUnusedFieldsFromDictionaryObject } from '../../Dictionary/utils';
 import DictionaryProvider from '../../Dictionary/DictionaryProvider';
@@ -7,6 +8,7 @@ import { DataDictionary, DictionaryConfig } from '../../Dictionary';
 import MessagePanel from '../../../components/MessagePanel';
 import SubmissionForm from './SubmissionForm';
 import UploadFileResult from './UploadFileResult';
+import { isEmpty, isString } from 'lodash';
 
 interface DictionaryPanelProps {
   readonly config?: DictionaryConfig;
@@ -23,6 +25,11 @@ const DictionaryPanel = ({
   uploadedDataLength,
   parseError,
 }: DictionaryPanelProps) => {
+  const router = useRouter();
+  const projectId = isString(router.query.projectId)
+    ? router.query.projectId
+    : undefined;
+
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [showFormSubmission, setShowFormSubmission] = useState(false);
 
@@ -30,6 +37,11 @@ const DictionaryPanel = ({
 
   const { data, isLoading, isSuccess } = useGetDictionaryQuery();
   const [dictionary, setDictionary] = useState<DataDictionary>({});
+
+  const { data: nodeCounts } = useGetNodesCountQuery(
+    { projectId: projectId as string, dictionary },
+    { skip: projectId === undefined || isEmpty(dictionary) },
+  );
 
   useEffect(() => {
     if (isSuccess) {

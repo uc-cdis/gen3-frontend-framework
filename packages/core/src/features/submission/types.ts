@@ -54,3 +54,66 @@ export interface SubmissionInfo {
   documents: Array<SubmissionDocument>;
   state: string;
 }
+
+export interface DDLink {
+  backref: string;
+  label: string;
+  multiplicity: string;
+  name: string;
+  required: boolean;
+  target_type: string;
+}
+
+interface DDLinkWithSubgroup {
+  exclusive: boolean;
+  required: boolean;
+  subgroup: Array<DDLink | DDLinkWithSubgroup>;
+}
+
+export const isLinkWithSubgroup = (link : unknown) : link is DDLinkWithSubgroup => {
+  return (link as DDLinkWithSubgroup)?.subgroup !== undefined;
+}
+
+interface AnyOf {
+  additionalProperties?: boolean;
+  minItems?: number;
+  maxItems?: number;
+  items?: Record<string, any>;
+  properties?: Record<string, any>;
+  type: string;
+}
+
+interface DictionaryProperty {
+  description?: string;
+  type?: string | string[];
+  oneOf?: Record<string, any>[];
+  anyOf?: AnyOf[];
+  allOf?: Record<string, string | string[]>[];
+  enum?: string[];
+  term?: {
+    description?: string;
+  };
+}
+
+export interface DictionaryEntry {
+  $schema?: string;
+  additionalProperties?: boolean;
+  category?: string;
+  description?: string;
+  id: string;
+  links?: DDLink[] | DDLinkWithSubgroup[];
+  namespace?: string;
+  nodeTerms?: null | any;
+  program?: string;
+  project?: string;
+  properties: Record<string, DictionaryProperty>;
+  required?: string[];
+  submittable?: boolean;
+  systemProperties?: string[];
+  title?: string;
+  type?: string;
+  uniqueKeys?: Array<string[]>;
+  validators?: null | any;
+}
+
+export type DataDictionary = Record<string, DictionaryEntry>;

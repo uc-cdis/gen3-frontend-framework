@@ -7,6 +7,10 @@ import {
   SubmissionGraphqlParams,
   SubmissionGraphqlResponse,
   SubmissionInfo,
+  DataDictionary,
+  isLinkWithSubgroup,
+  DictionaryEntry,
+  DDLink,
 } from './types';
 import { JSONObject } from '../../types';
 import { extractValuesFromObject } from '../../utils/extractvalues';
@@ -74,6 +78,29 @@ const SubmissionGraphqlQuery = `query transactionList {
       state
     }
 }`;
+
+const addLinksToQuery = (node: DictionaryEntry, dictionary: DataDictionary) : string => {
+  const links = node?.links ?? [];
+
+  const flatLinks: DDLink[] = links.flatMap((link) =>
+    isLinkWithSubgroup(link) ? link.subgroup as DDLink[] : [link],
+  );
+
+  const processedLinks = flatLinks.map((link) => ({
+    source: node.id,
+    target: dictionary[link.target_type].id,
+    name: link.name,
+  }));
+
+  return processedLinks
+    ? processedLinks
+        .map(
+          (link) =>
+            `${link.source}_${link.name}_to_${link.target}_link: ${link.source}(with_links: ["${link.name}"], first:1, project_id: $projectId){submitter_id}`,
+        )
+        .join(',')
+    : '';
+};
 
 /**
  * Defines submissionApi service using a base URL and expected endpoints. Derived from gen3Api core API.
@@ -243,6 +270,20 @@ export const submissionApi = gen3Api.injectEndpoints({
         }
       },
     }),
+    getNodesCount: builder.query<SubmissionGraphqlResponse, { projectId: string, dictionary: DataDictionary }>({
+      query: ({ projectId, dictionary }) => ({
+        url: `${GEN3_SUBMISSION_API}/graphql`,
+        method: 'POST',
+        credentials: 'include',
+        body: JSON.stringify({
+          query: `query GetNodeCounts($projectId: [String]) {${Object.entries(dictionary || {})
+              .filter(([field, node]) => !field.startsWith("_") && field !== "program" && field !== "metaschema" && node.category !== "internal" )
+              .map(([field, node]) => `_${field}_count (project_id: $projectId) ${addLinksToQuery(node, dictionary)}`)}
+          }`,
+          variables: { projectId }
+        })
+      }),
+    }),
   }),
 });
 
@@ -255,4 +296,5 @@ export const {
   useGetSubmissionsQuery,
   useGetDictionaryQuery,
   useGetDictionaryFromUrlQuery,
+  useGetNodesCountQuery,
 } = submissionApi;
