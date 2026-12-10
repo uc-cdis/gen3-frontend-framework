@@ -79,12 +79,6 @@ const SubmissionGraphqlQuery = `query transactionList {
     }
 }`;
 
-interface QueryLink {
-  source: string;
-  target: string;
-  name: string;
-}
-
 const addLinksToQuery = (node: DictionaryEntry, dictionary: DataDictionary) : string => {
   const links = node?.links ?? [];
 
@@ -92,7 +86,7 @@ const addLinksToQuery = (node: DictionaryEntry, dictionary: DataDictionary) : st
     isLinkWithSubgroup(link) ? link.subgroup as DDLink[] : [link],
   );
 
-  const processedLinks: QueryLink[] = flatLinks.map((link) => ({
+  const processedLinks = flatLinks.map((link) => ({
     source: node.id,
     target: dictionary[link.target_type].id,
     name: link.name,
