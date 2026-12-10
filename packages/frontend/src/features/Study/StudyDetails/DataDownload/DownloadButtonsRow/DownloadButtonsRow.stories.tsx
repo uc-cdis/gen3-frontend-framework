@@ -83,18 +83,21 @@ export const Default: Story = {
   args: { data: study },
 };
 
+const loggedInHandlers = [
+  http.get(`${GEN3_FENCE_API}/user`, () =>
+    HttpResponse.json({
+      username: 'test.user@example.org',
+      active: true,
+    }),
+  ),
+];
+
 export const LoggedIn: Story = {
   args: { data: study },
-  parameters: {
-    msw: {
-      handlers: [
-        http.get(`${GEN3_FENCE_API}/user`, () =>
-          HttpResponse.json({
-            username: 'test.user@example.org',
-            active: true,
-          }),
-        ),
-      ],
-    },
-  },
+  parameters: { msw: { handlers: loggedInHandlers } },
+};
+
+export const LoggedInWithoutFiles: Story = {
+  args: { data: { ...study, __manifest: [] } },
+  parameters: { msw: { handlers: loggedInHandlers } },
 };

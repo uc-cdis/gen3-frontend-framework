@@ -346,6 +346,12 @@ export const testStudyConfig = {
 };
 
 export const discoveryConfigTestTags = {
+  minimalFieldMapping: { uid: '_hdp_uid' },
+  features: { authorization: { enabled: false } },
+  exportToWorkspace: {
+    enableDownloadManifest: true,
+    manifestFieldName: '__manifest',
+  },
   tags: {
     tagCategories: [
       {

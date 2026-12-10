@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import type { Meta } from '@storybook/nextjs-vite';
+import { expect, userEvent, within } from 'storybook/test';
 import StudyDetailsPanel from './StudyDetailsPanel';
 import { JSONObject } from '@gen3/core';
 import { StudyDetailView } from '../types';
@@ -60,5 +61,16 @@ export const Default: any = {
   args: {
     data: testData,
     studyConfig: testStudyConfig,
+  },
+};
+
+export const DataTab: any = {
+  ...Default,
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(await canvas.findByRole('tab', { name: 'Data' }));
+    await expect(
+      await canvas.findByText(/Download All Files/),
+    ).toBeInTheDocument();
   },
 };

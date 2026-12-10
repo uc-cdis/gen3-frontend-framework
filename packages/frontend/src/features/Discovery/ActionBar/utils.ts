@@ -163,12 +163,19 @@ export const processZipFileMetadata = (
       fileCategory === 'all_files' || fileCategory === 'file' ? uid : filename;
 
     const manifest = study[manifestFieldName];
-    if (Array.isArray(manifest)) {
+    const hasManifest = Array.isArray(manifest);
+    const hasExternalMetadata =
+      fileCategory === 'all_files' &&
+      Array.isArray(study.external_file_metadata);
+    if (!hasManifest && !hasExternalMetadata) return;
+
+    const entry = (fileMetadata[fileMetadataKey] ??= {});
+    if (hasManifest) {
       const useStudyCommonsUrl =
         typeof study.commons_url === 'string' &&
         !hostname.includes(study.commons_url);
       // PlanX addition to allow hostname based DRS in manifest download clients
-      (fileMetadata[fileMetadataKey] ??= {}).file_manifest = useStudyCommonsUrl
+      entry.file_manifest = useStudyCommonsUrl
         ? manifest.map((x: Record<string, unknown>) => ({
             ...x,
             commons_url: 'commons_url' in x ? x.commons_url : study.commons_url,
@@ -176,13 +183,12 @@ export const processZipFileMetadata = (
         : [...manifest];
     }
 
-    if (
-      fileCategory === 'all_files' &&
-      Array.isArray(study.external_file_metadata)
-    ) {
-      (fileMetadata[fileMetadataKey] ??= {}).external_file_metadata = [
-        ...study.external_file_metadata,
-      ];
+    // the sower batch-export job expects both keys for all_files (as data-portal sends)
+    if (fileCategory === 'all_files') {
+      entry.file_manifest ??= [];
+      entry.external_file_metadata = hasExternalMetadata
+        ? [...study.external_file_metadata]
+        : [];
     }
   });
   return fileMetadata;
