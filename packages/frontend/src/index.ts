@@ -77,6 +77,13 @@ import { AdminAuthZPageGetServerSideProps } from './pages/admin/authz/data';
 import { Custom403Page, Custom403PageGetServerSideProps } from './pages/403';
 
 import { Custom404Page, Custom404PageGetServerSideProps } from './pages/404';
+import {
+  StaticConfigPage,
+  StaticConfigPageGetServerSideProps,
+  type StaticConfigPageProps,
+  type StaticPageAccessChecker,
+  type StaticConfigPageOptions,
+} from './pages/StaticPage';
 
 import SubmissionPage from './pages/Submission/SubmissionPage';
 import { SubmissionPageGetServerSideProps } from './pages/Submission/data';
@@ -256,6 +263,11 @@ export {
   Custom403PageGetServerSideProps,
   Custom404Page,
   Custom404PageGetServerSideProps,
+  StaticConfigPage,
+  StaticConfigPageGetServerSideProps,
+  type StaticConfigPageProps,
+  type StaticPageAccessChecker,
+  type StaticConfigPageOptions,
   sessionToken,
   sessionLogout,
   credentialsLogin,

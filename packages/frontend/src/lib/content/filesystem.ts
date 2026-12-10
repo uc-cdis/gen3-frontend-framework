@@ -39,6 +39,10 @@ export class FilesystemContent implements ContentSourceInterface {
     } catch {
       throw new Error(`Cannot read ${fullPath}`);
     }
+    // HTML files (config-defined static pages) are returned as { html }
+    if (path.extname(fullPath).toLowerCase() === '.html') {
+      return { html: raw } as unknown as T;
+    }
     try {
       return JSON.parse(raw);
     } catch (err) {

@@ -1,11 +1,10 @@
 import { ActionIcon, Button } from '@mantine/core';
 import { cleanNotifications, showNotification } from '@mantine/notifications';
 import { focusStyles } from '../../utils';
+import type { CartItem, CoreDispatch } from '@gen3/core';
 import {
   addItemsToCart,
   CART_LIMIT,
-  CartItem,
-  CoreDispatch,
   removeItemsFromCart,
   selectCart,
   selectCartItem,
@@ -65,11 +64,9 @@ const AddNotification: React.FC<AddNotificationProps> = ({
 
   const newCart = [...currentCart, ...itemsToAdd];
 
-  const alreadyInCart = items?.filter((f) => {
-    return currentCart?.map((c) => {
-      return c.id.includes(f.id);
-    });
-  });
+  const alreadyInCart = items?.filter((f) =>
+    currentCart?.map((c) => c.id).includes(f.id),
+  );
 
   useEffect(() => {
     if (itemsToAdd.length > 0) {

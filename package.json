@@ -1,6 +1,6 @@
 {
   "name": "gen3-frontend-framework",
-  "version": "0.13.00",
+  "version": "0.13.11",
   "description": "The Gen3 Frontend Framework mono repo for Gen 3.2 development",
   "private": true,
   "workspaces": [
@@ -39,9 +39,9 @@
     "storybook": "lerna run storybook --scope=@gen3/storybook",
     "build:start": "npm run build && npm run start",
     "setProxy": "(cd ./packages/tools/localDev/nginx/; ./configureNginx.sh -d $npm_config_domain)",
-    "test": "npm run test --workspaces",
-    "test:int": "npm run test:int --workspaces",
-    "test:all": "npm run test:all --workspaces"
+    "test": "npm run test -w @gen3/core -w @gen3/frontend",
+    "test:int": "npm run test:int -w @gen3/core -w @gen3/frontend",
+    "test:all": "npm run test:all -w @gen3/core -w @gen3/frontend"
   },
   "keywords": [],
   "author": "",
@@ -67,7 +67,6 @@
     "@rollup/plugin-terser": "^1.0.0",
     "@rollup/plugin-typescript": "^12.3.0",
     "@storybook/nextjs-vite": "^11.0.2",
-    "@swc/cli": "^0.8.1",
     "@swc/core": "^1.15.46",
     "@testing-library/jest-dom": "^5.16.5",
     "@testing-library/react": "^16.3.2",
@@ -109,6 +108,7 @@
   },
   "overrides": {
     "js-yaml": "^4.3.1",
+    "minimatch": "^11.0.10",
     "tar": "8.1.5",
     "undici@7.29.0": "7.30.5",
     "open@10.1.0": "^11.0.0",
@@ -154,10 +154,10 @@
     "rimraf": "$rimraf"
   },
   "optionalDependencies": {
-    "@nx/nx-darwin-arm64": "^20.7.1",
-    "@nx/nx-linux-arm64-gnu": "^20.7.1",
-    "@nx/nx-linux-x64-gnu": "^20.7.1",
-    "@swc/core-linux-x64-gnu": "^1.11.10"
+    "@nx/nx-darwin-arm64": "^24.1.1",
+    "@nx/nx-linux-arm64-gnu": "^24.1.1",
+    "@nx/nx-linux-x64-gnu": "^24.1.1",
+    "@swc/core-linux-x64-gnu": "^1.16.30"
   },
   "allowScripts": {
     "unrs-resolver": true,

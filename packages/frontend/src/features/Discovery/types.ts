@@ -41,6 +41,7 @@ export interface SelectedTags {
 
 export interface CategoryObject {
   categoryDisplayName: string;
+  category: string;
   tags: string[];
   color: string;
 }
@@ -155,10 +156,22 @@ export type ActionButtonType =
   | 'exportToWorkspace'
   | 'addToDataLibrary';
 
-export interface ExportSelectionActionButton extends ActionButtonConfig {
-  type: ActionButtonType;
-  params?: Record<string, unknown>;
+interface OutputActionParams {
+  output?: Record<string, unknown>; // parameters for the output action
 }
+
+/**
+ * Type of buttons for Discovery Export.
+ * Will use Sower where applicable.
+ */
+export type ExportSelectionActionButton = ActionButtonConfig &
+  (
+    | { type: 'zip'; params?: OutputActionParams }
+    | { type: 'manifest'; params?: OutputActionParams }
+    | { type: 'download'; params?: { filename?: string } }
+    | { type: 'link' | 'externalLink'; params: { url: string } }
+    | { type: 'exportToWorkspace' | 'addToDataLibrary'; params?: undefined }
+  );
 
 export interface SearchBar {
   enabled: boolean;

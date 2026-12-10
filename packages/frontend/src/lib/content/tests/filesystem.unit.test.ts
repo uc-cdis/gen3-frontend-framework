@@ -14,6 +14,7 @@ describe('FilesystemContent', () => {
     fs.mkdirSync(path.join(root, 'apps'), { recursive: true });
     fs.writeFileSync(path.join(root, 'apps', 'good.json'), '{"a":1}');
     fs.writeFileSync(path.join(root, 'apps', 'bad.json'), '{not json');
+    fs.writeFileSync(path.join(root, 'apps', 'page.html'), '<p>{not json}</p>');
     // sibling of root whose name shares root's prefix, and a file outside root
     fs.mkdirSync(path.join(tmp, 'config-evil'));
     fs.writeFileSync(path.join(tmp, 'config-evil', 'x.json'), '{"x":1}');
@@ -28,6 +29,12 @@ describe('FilesystemContent', () => {
   describe('get', () => {
     it('reads and parses a JSON file', async () => {
       await expect(content.get('apps/good.json')).resolves.toEqual({ a: 1 });
+    });
+
+    it('returns the raw text of an .html file as { html }', async () => {
+      await expect(content.get('apps/page.html')).resolves.toEqual({
+        html: '<p>{not json}</p>',
+      });
     });
 
     it('throws when the file does not exist', async () => {
