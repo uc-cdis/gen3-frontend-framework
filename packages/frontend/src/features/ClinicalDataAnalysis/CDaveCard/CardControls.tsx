@@ -1,10 +1,11 @@
 import React, { useMemo } from 'react';
 import { Button } from '@mantine/core';
 import { saveAs } from 'file-saver';
-import { EmptyFilterSet, FilterSet } from '@gen3/core';
+import type { FilterSet } from '@gen3/core';
+import { EmptyFilterSet } from '@gen3/core';
 import { DropdownWithIcon } from '../../../components/DropdownWithIcon/DropdownWithIcon';
 import { getFormattedTimestamp } from '../../../utils/time';
-import {
+import type {
   CategoricalBins,
   ClinicalDataFacetProps,
   CustomBinData,
@@ -36,6 +37,7 @@ interface CardControlsProps {
     | ((bins?: any) => void);
   readonly selectedFacets: SelectedFacet[];
   readonly dataDimension?: string;
+  readonly fieldsAreFlat?: boolean; // set to true if the fields are flattened i.e a.b.c is a single field
 }
 
 const CardControls: React.FC<CardControlsProps> = ({
@@ -48,6 +50,7 @@ const CardControls: React.FC<CardControlsProps> = ({
   setCustomBinnedData,
   selectedFacets,
   dataDimension,
+  fieldsAreFlat,
 }: CardControlsProps) => {
   const displayDataDimension = useDataDimension(facet);
 
@@ -76,8 +79,9 @@ const CardControls: React.FC<CardControlsProps> = ({
         facet.field,
         selectedFacets,
         customBinnedData,
+        fieldsAreFlat,
       ),
-    [continuous, facet.field, selectedFacets, customBinnedData],
+    [continuous, facet.field, selectedFacets, customBinnedData, fieldsAreFlat],
   );
 
   return (
@@ -97,6 +101,7 @@ const CardControls: React.FC<CardControlsProps> = ({
               index={facet.index}
               uniqueIdField={facet.uniqueIdField}
               dataTypename={facet.dataTypename}
+              fieldsAreFlat={fieldsAreFlat}
             />
           </div>
           <Button

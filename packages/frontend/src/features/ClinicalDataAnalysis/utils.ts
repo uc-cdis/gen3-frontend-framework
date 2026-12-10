@@ -238,6 +238,7 @@ export const createFiltersFromSelectedValues = (
   field: string,
   selectedFacets: SelectedFacet[],
   customBinnedData: CategoricalBins | NamedFromTo[] | CustomInterval | null,
+  fieldsAreFlat?: boolean,
 ): FilterSet => {
   if (continuous) {
     return {

@@ -1,7 +1,10 @@
 import React, { useState } from 'react';
 import { LoadingOverlay, Tooltip } from '@mantine/core';
-import type { FilterSet } from '@gen3/core';
-import { useLazyGetObjectIdsQuery } from '@gen3/core';
+import type { FilterSet, Operation } from '@gen3/core';
+import {
+  buildNestedFilterForOperation,
+  useLazyGetObjectIdsQuery,
+} from '@gen3/core';
 import type { WithOrWithoutCohortType } from './types';
 import AddToExistingCohortModal from './AddToExistingCohortModal';
 import { modals } from '@mantine/modals';
@@ -16,6 +19,7 @@ interface CreateCohortFromFiltersButtonProps {
   index: string;
   uniqueIdField: string;
   dataTypename: string;
+  fieldsAreFlat?: boolean;
 }
 
 const CreateCohortFromFiltersButton = ({
@@ -24,6 +28,7 @@ const CreateCohortFromFiltersButton = ({
   index,
   uniqueIdField,
   dataTypename,
+  fieldsAreFlat,
 }: CreateCohortFromFiltersButtonProps) => {
   const [openSelectCohorts, setOpenSelectCohorts] = useState(false);
   const [withOrWithoutCohort, setWithOrWithoutCohort] =
@@ -31,14 +36,17 @@ const CreateCohortFromFiltersButton = ({
   const [fetchIds, { isFetching }] = useLazyGetObjectIdsQuery();
 
   const openSaveCohortModal = (caseIds: ReadonlyArray<string>) => {
+    const filter: Operation = {
+      operator: 'in',
+      field: uniqueIdField,
+      operands: Array.from(caseIds ?? []),
+    };
     const cohortFilters = {
       mode: 'and',
       root: {
-        [uniqueIdField]: {
-          operator: 'in',
-          field: uniqueIdField,
-          operands: Array.from(caseIds ?? []),
-        },
+        [uniqueIdField]: fieldsAreFlat
+          ? filter
+          : buildNestedFilterForOperation(uniqueIdField, filter),
       },
     };
 

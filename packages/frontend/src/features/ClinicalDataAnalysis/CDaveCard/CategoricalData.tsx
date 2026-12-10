@@ -24,6 +24,7 @@ interface CategoricalDataProps {
   chartType: ChartTypes;
   noData: boolean;
   color: string;
+  fieldsAreFlat?: boolean;
 }
 
 const CategoricalData: React.FC<CategoricalDataProps> = ({
@@ -32,6 +33,7 @@ const CategoricalData: React.FC<CategoricalDataProps> = ({
   chartType,
   noData,
   color,
+  fieldsAreFlat,
 }: CategoricalDataProps) => {
   const [customBinnedData, setCustomBinnedData] = useState<
     CategoricalBins | NamedFromTo[] | CustomInterval | null
@@ -121,6 +123,7 @@ const CategoricalData: React.FC<CategoricalDataProps> = ({
         customBinnedData={customBinnedData}
         setCustomBinnedData={setCustomBinnedData}
         selectedFacets={selectedFacets}
+        fieldsAreFlat={fieldsAreFlat}
       />
       <CDaveTable
         facet={facet}
