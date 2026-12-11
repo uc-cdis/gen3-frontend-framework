@@ -1,6 +1,6 @@
-import { JSONObject } from '@gen3/core';
-import { ReactElement } from 'react';
-import { MRT_Cell, MRT_Row, MRT_RowData } from 'mantine-react-table-open';
+import type { JSONObject } from '@gen3/core';
+import type { ReactElement } from 'react';
+import type { MRT_Cell, MRT_Row, MRT_RowData } from 'mantine-react-table-open';
 
 // TODO Tighten up the typing
 export interface CellRenderFunctionProps<

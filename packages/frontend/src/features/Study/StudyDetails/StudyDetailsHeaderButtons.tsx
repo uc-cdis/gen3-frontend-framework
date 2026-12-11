@@ -2,6 +2,7 @@ import React, { useMemo } from 'react';
 import { Button, CopyButton } from '@mantine/core';
 import { MdKeyboardDoubleArrowLeft as BackIcon } from 'react-icons/md';
 import { FiLogIn as LoginIcon } from 'react-icons/fi';
+import type { CoreState, UserProfile } from '@gen3/core';
 import {
   selectAuthzMappingData,
   selectUserDetails,
@@ -13,7 +14,7 @@ import { useDiscoveryContext } from '../../Discovery/DiscoveryProvider';
 import { useRouter } from 'next/router';
 import { useStudyContext } from '../StudyProvider';
 import { toString } from 'lodash';
-import type { CoreState, UserProfile } from '@gen3/core';
+import { Icon } from '@iconify-icon/react';
 
 interface StudyDetailsHeaderButtonsProps {
   onClose: () => void;
@@ -193,7 +194,19 @@ const StudyDetailsHeaderButtons: React.FC<StudyDetailsHeaderButtonsProps> = ({
       )}
       <CopyButton value={permalink}>
         {({ copied, copy }) => (
-          <Button color={copied ? 'primary' : 'secondary'} onClick={copy}>
+          <Button
+            variant="subtle"
+            color={copied ? 'primary.4' : 'secondary.4'}
+            onClick={copy}
+            leftSection={
+              <Icon
+                icon="gen3:link"
+                width={16}
+                height={16}
+                className={copied ? 'text-primary.5' : 'secondary.4'}
+              />
+            }
+          >
             {copied ? 'Copied Permalink' : 'Permalink'}
           </Button>
         )}

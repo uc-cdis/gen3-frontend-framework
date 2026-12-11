@@ -165,8 +165,6 @@ export const ExplorerPageGetServerSidePropsForConfigId: GetServerSideProps<
       };
     }
 
-    console.log('cohortBuilderConfiguration', cohortBuilderConfiguration);
-
     const sharedFiltersMap = await GetSharedFieldMapping(
       cohortBuilderConfiguration,
     );

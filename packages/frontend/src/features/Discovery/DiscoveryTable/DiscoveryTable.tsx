@@ -157,6 +157,9 @@ const DiscoveryTable = ({
         [configuration.minimalFieldMapping.uid]: itemRequest.guid,
         ...item,
       });
+      // one-shot: otherwise remounting the loader (e.g. the table's loading
+      // state after a header sort/filter) would replay it and reopen the drawer
+      setItemRequest(undefined);
     },
     [setStudyDetails, itemRequest, configuration.minimalFieldMapping.uid],
   );
@@ -164,6 +167,7 @@ const DiscoveryTable = ({
     setItemError(
       'Unable to load the details for this study. It may not exist or you may not have access to it.',
     );
+    setItemRequest(undefined);
   }, []);
 
   // the study id from the URL should open the details drawer only once per page

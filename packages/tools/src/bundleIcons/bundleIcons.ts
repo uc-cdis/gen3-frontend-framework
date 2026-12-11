@@ -5,7 +5,8 @@ import { cleanupSVG } from '@iconify/tools/lib/svg/cleanup';
 import { runSVGO } from '@iconify/tools/lib/optimise/svgo';
 import { isEmptyColor, parseColors } from '@iconify/tools/lib/colors/parse';
 import { getSubdirectories } from './utils';
-import { Args, getArgs } from '../utils';
+import type { Args } from '../utils';
+import { getArgs } from '../utils';
 
 const processIconSet = async (inpath: string, prefix: string) => {
   const iconSet = await importDirectory(inpath, {
@@ -13,7 +14,7 @@ const processIconSet = async (inpath: string, prefix: string) => {
     includeSubDirs: false,
   });
 
-  // Validate, clean up, fix palette and optimise
+  // Validate, clean up, fix palette and optimize
   await iconSet.forEach(async (name, type) => {
     if (type !== 'icon') {
       return;
@@ -62,48 +63,6 @@ const build = async (inpath: string, outpath: string, prefix = 'gen3') => {
       fs.writeFile(`${outpath}/${iconSet.prefix}.json`, exported, 'utf8');
     });
   });
-
-  /* ----
-  console.log('subDirs:build', subdirs);
-  const iconSet = await importDirectory(inpath, {
-    prefix: prefix,
-    includeSubDirs: false,
-  });
-
-  // Validate, clean up, fix palette and optimise
-  await iconSet.forEach(async (name, type) => {
-    if (type !== 'icon') {
-      return;
-    }
-
-    const svg = iconSet.toSVG(name);
-    if (!svg) {
-      // Invalid icon
-      iconSet.remove(name);
-      return;
-    }
-
-    // Clean up and optimise icons
-    try {
-      await cleanupSVG(svg);
-      await parseColors(svg, {
-        defaultColor: 'currentColor',
-        callback: (attr, colorStr, color) => {
-          return !color || isEmptyColor(color) ? colorStr : 'currentColor';
-        },
-      });
-      await runSVGO(svg);
-    } catch (err) {
-      // Invalid icon
-      console.error(`Error parsing ${name}:`, err);
-      iconSet.remove(name);
-      return;
-    }
-
-    // Update icon
-    iconSet.fromSVG(name, svg);
-  });
----*/
 };
 
 interface IconArgs extends Args {

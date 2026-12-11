@@ -109,9 +109,9 @@ export const isTagInfoArray = (obj: any): obj is TagInfo[] => {
 };
 
 export interface TagCategory extends TagInfo {
-  displayName: string;
-  color: string;
-  display: boolean;
+  displayName?: string;
+  color?: string;
+  display?: boolean; // shown unless explicitly false
 }
 
 export interface TagsConfig {

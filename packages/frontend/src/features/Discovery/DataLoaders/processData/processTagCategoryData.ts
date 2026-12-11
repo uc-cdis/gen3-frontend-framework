@@ -4,8 +4,8 @@ import type { DiscoveryIndexConfig } from '../../types';
 interface Category {
   name: string;
   displayName?: string;
-  display: boolean;
-  color: string;
+  display?: boolean; // shown unless explicitly false
+  color?: string;
 }
 interface CategoryData {
   categoryDisplayName: string;
@@ -31,11 +31,13 @@ const processTagCategoryData = (
     const tagField = discoveryConfig.minimalFieldMapping.tagsListField;
     data.forEach((study) => {
       if (Array.isArray(study[tagField])) {
-        (study[tagField] as unknown as tag[]).forEach((tag: tag | null | undefined) => {
-          if (tag && tag.category === category.name) {
-            tagMap[tag.name] = 1;
-          }
-        });
+        (study[tagField] as unknown as tag[]).forEach(
+          (tag: tag | null | undefined) => {
+            if (tag && tag.category === category.name) {
+              tagMap[tag.name] = 1;
+            }
+          },
+        );
       }
     });
     const tagArray = Object.keys(tagMap).sort((a, b) => a.localeCompare(b));
@@ -57,10 +59,10 @@ const processTagCategoryData = (
     const categoryData = {
       categoryDisplayName: categoryDisplayName,
       category: category.name,
-      color: category.color,
+      color: category.color ?? 'gray',
       tags: tagsInCategory,
     };
-    if (category.display) {
+    if (category.display ?? true) {
       allCategoryData.push(categoryData);
     }
   });

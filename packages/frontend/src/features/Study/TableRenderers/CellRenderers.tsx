@@ -11,14 +11,13 @@ export const RenderTagsCell: CellRendererFunction = ({
   const { discoveryConfig: config } = useDiscoveryContext();
   const content = value as TagData[];
   return (
-    <div className="flex space-x-1 ">
+    <div className="flex space-x-1 justify-end">
       {content.map((tag: TagData) => {
         const { color, display, label } = getTagInfo(tag, config.tags);
         if (!display) return null;
         return (
           <Badge
             key={tag.name}
-            role="button"
             size="lg"
             radius="sm"
             variant="filled"

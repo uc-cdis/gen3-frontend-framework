@@ -24,7 +24,6 @@ const StudyDetailsPanel = ({
     path: studyConfig?.subHeaderField ?? '',
   });
 
-  console.log('Study details panel', data);
   return (
     <div>
       <Text size="lg" fw={700} className="mb-4">

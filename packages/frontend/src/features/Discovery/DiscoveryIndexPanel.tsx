@@ -282,7 +282,10 @@ const DiscoveryIndexPanel = ({
                         />
                       )}
                       {tagCategoryData && tagCategoryData.length > 0 && (
-                        <Collapse expanded={isDropdownTagViewerOpen}>
+                        <Collapse
+                          expanded={isDropdownTagViewerOpen}
+                          className="mt-2"
+                        >
                           <DiscoveryDropdownTagViewer
                             tagCategoryData={tagCategoryMenus}
                           />

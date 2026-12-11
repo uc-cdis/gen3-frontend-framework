@@ -98,10 +98,7 @@ const processMDSAggregateData = (metadataResponse: JSONObject[]) => {
 };
 
 // keeps the first study for each uid; studies without a uid are kept as is
-const dedupeByUid = (
-  studies: JSONObject[],
-  uidField: string,
-): JSONObject[] => {
+const dedupeByUid = (studies: JSONObject[], uidField: string): JSONObject[] => {
   const seenUids = new Set<unknown>();
   return studies.filter((study) => {
     const uid = study[uidField];
