@@ -87,6 +87,7 @@ export interface StudyDetailView {
   subHeaderField: string;
   tabs: StudyDetailTab[];
   routeToStudyURL?: boolean;
+  shouldLoadStudyDetails?: boolean;
 }
 
 export interface TagData {

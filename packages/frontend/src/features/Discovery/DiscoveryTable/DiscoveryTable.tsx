@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import type {
   MRT_Cell,
   MRT_ColumnDef,
@@ -14,7 +14,7 @@ import {
   type MRT_SortingState,
   useMantineReactTable,
 } from 'mantine-react-table-open';
-import { Loader, LoadingOverlay, Text } from '@mantine/core';
+import { CloseButton, Loader, LoadingOverlay, Text } from '@mantine/core';
 import { useDeepCompareEffect, useDeepCompareMemo } from 'use-deep-compare';
 import { getManualSortingAndPagination, jsonPathAccessor } from '../utils';
 import { DiscoveryTableCellRenderer } from './TableRenderers/CellRendererFactory';
@@ -40,6 +40,9 @@ import RowDetailPanel from './TableRenderers/RowDetailPanel';
 import { IsColumnSearchable } from './SearchHighlighting/IsColumnSearchable';
 import DataAccessFilterDropdown from './DataAccessFilterDropdown';
 import { createNumericSort, defaultStringSort } from './sorting';
+import { getDiscoveryItemDataLoader } from '../DataLoaders/registeredItemDataLoaders';
+import ItemDetailsLoader from './ItemDetailsLoader';
+import { ErrorCard } from '../../../components/MessageCards';
 
 const CompareFn = (fieldValue: string, cmpOp: RowSelectCompareFunctions) => {
   switch (cmpOp) {
@@ -98,12 +101,70 @@ const DiscoveryTable = ({
   selectedFieldsForSearchIndexing,
   discoveryConfig,
 }: DiscoveryTableProps) => {
-  const { discoveryConfig: config } = useDiscoveryContext();
+  const { discoveryConfig: configuration } = useDiscoveryContext();
   const { setStudyDetails } = useStudyContext();
   const { isLoading, isError, isFetching } = dataRequestStatus;
-  const manualSortingAndPagination = getManualSortingAndPagination(config);
+  const manualSortingAndPagination =
+    getManualSortingAndPagination(configuration);
   const [rowSelection, setRowSelection] = useState<MRT_RowSelectionState>({}); //ts type available
   const size = discoveryConfig.tableConfig.size || 'sm';
+  const shouldLoadStudyDetails = configuration.features?.itemLoader ?? false;
+  // resolved from config; stable for the lifetime of the page
+  const itemLoader = shouldLoadStudyDetails
+    ? getDiscoveryItemDataLoader(configuration.features.itemLoader)
+    : undefined;
+  // each request gets a nonce so re-selecting the same study (after closing the
+  // drawer) remounts the loader and reports the item again
+  const [itemRequest, setItemRequest] = useState<
+    { guid: string; nonce: number } | undefined
+  >(undefined);
+  const [isItemLoading, setIsItemLoading] = useState(false);
+  const [itemError, setItemError] = useState<string | undefined>(undefined);
+  const requestItem = useCallback((guid: string) => {
+    setItemError(undefined);
+    setItemRequest((prev) => ({ guid, nonce: (prev?.nonce ?? 0) + 1 }));
+  }, []);
+
+  // with an item loader the drawer opens once the item is loaded;
+  // otherwise it opens right away with the row data
+  const selectStudy = useCallback(
+    (study: JSONObject) => {
+      if (!itemLoader) {
+        setStudyDetails({ ...study });
+        return;
+      }
+      const guid = study[configuration.minimalFieldMapping.uid];
+      if (guid) {
+        requestItem(String(guid));
+      } else {
+        setItemError(
+          'This study has no identifier, so its details cannot be loaded.',
+        );
+      }
+    },
+    [
+      setStudyDetails,
+      itemLoader,
+      requestItem,
+      configuration.minimalFieldMapping.uid,
+    ],
+  );
+  const onItemLoaded = useCallback(
+    (item: JSONObject) => {
+      if (!itemRequest) return;
+      // the drawer keys off the uid field, which the item may not contain
+      setStudyDetails({
+        [configuration.minimalFieldMapping.uid]: itemRequest.guid,
+        ...item,
+      });
+    },
+    [setStudyDetails, itemRequest, configuration.minimalFieldMapping.uid],
+  );
+  const onItemError = useCallback(() => {
+    setItemError(
+      'Unable to load the details for this study. It may not exist or you may not have access to it.',
+    );
+  }, []);
 
   // the study id from the URL should open the details drawer only once per page
   // load; otherwise any later data change (e.g. clearing the search) reopens it
@@ -111,7 +172,14 @@ const DiscoveryTable = ({
 
   useEffect(() => {
     if (openedFromWindowRef.current || !studyIdFromWindow) return;
-    const uidKey = config.minimalFieldMapping.uid;
+    if (itemLoader) {
+      // the item loader supplies the study details; the drawer opens when
+      // they are ready (onItemLoaded), independent of the table data
+      requestItem(studyIdFromWindow);
+      openedFromWindowRef.current = true;
+      return;
+    }
+    const uidKey = configuration.minimalFieldMapping.uid;
     if (Array.isArray(data)) {
       const foundStudy = data.find(
         (item) => item[uidKey] === studyIdFromWindow,
@@ -124,8 +192,10 @@ const DiscoveryTable = ({
   }, [
     studyIdFromWindow,
     data,
+    itemLoader,
+    requestItem,
     setStudyDetails,
-    config.minimalFieldMapping.uid,
+    configuration.minimalFieldMapping.uid,
   ]);
 
   const extractCellValue =
@@ -153,7 +223,7 @@ const DiscoveryTable = ({
 
   // TODO: Note when adding serverside sorting, filtering, and pagination this config will need to be updated
   const cols = useDeepCompareMemo(() => {
-    return config.studyColumns.map((columnDef, idx) => {
+    return configuration.studyColumns.map((columnDef, idx) => {
       const sortingFn = getSortingFunction(columnDef.contentType);
       const isDataAccessFilter = columnDef.contentType === 'dataAccess';
       return {
@@ -195,13 +265,16 @@ const DiscoveryTable = ({
             ),
       } as MRT_ColumnDef<MRT_RowData>;
     });
-  }, [config.studyColumns, searchTerm, selectedFieldsForSearchIndexing]);
+  }, [configuration.studyColumns, searchTerm, selectedFieldsForSearchIndexing]);
 
   const checkIfRowIsSelectable = (row: MRT_RowData) => {
-    if (config.tableConfig.selectableRows) return true; // if we just want to select any row
-    if (config.tableConfig.selectableRowConfiguration) {
+    if (configuration.tableConfig.selectableRows) return true; // if we just want to select any row
+    if (configuration.tableConfig.selectableRowConfiguration) {
       // otherwise we want to select only some rows using a pre-defined function
-      return isSelectable(row, config.tableConfig.selectableRowConfiguration);
+      return isSelectable(
+        row,
+        configuration.tableConfig.selectableRowConfiguration,
+      );
     }
     return false;
   };
@@ -227,9 +300,9 @@ const DiscoveryTable = ({
     enableStickyHeader: true,
     enableStickyFooter: true,
     getRowId: (originalRow) =>
-      config.minimalFieldMapping.uid &&
-      config.minimalFieldMapping.uid in originalRow
-        ? originalRow[config.minimalFieldMapping.uid]
+      configuration.minimalFieldMapping.uid &&
+      configuration.minimalFieldMapping.uid in originalRow
+        ? originalRow[configuration.minimalFieldMapping.uid]
         : (originalRow.id ?? undefined),
     renderDetailPanel: ({ row }) => (
       <RowDetailPanel row={row} searchTerm={searchTerm} />
@@ -245,9 +318,10 @@ const DiscoveryTable = ({
             sorting,
           }
         : {}),
-      showProgressBars: isFetching,
+      showProgressBars: isFetching || isItemLoading,
       showAlertBanner: isError,
-      expanded: config.tableConfig.expandableRows === true ? true : undefined,
+      expanded:
+        configuration.tableConfig.expandableRows === true ? true : undefined,
       columnVisibility: {
         'mrt-row-expand': false,
       },
@@ -284,9 +358,7 @@ const DiscoveryTable = ({
     },
     mantineTableBodyRowProps: ({ row }) => ({
       onClick: () => {
-        setStudyDetails(() => {
-          return { ...row.original };
-        });
+        selectStudy(row.original);
       },
       style: {
         borderWidth: 0,
@@ -330,7 +402,27 @@ const DiscoveryTable = ({
   }
   return (
     <React.Fragment>
+      {itemLoader && itemRequest && (
+        <ItemDetailsLoader
+          key={`${itemRequest.guid}-${itemRequest.nonce}`}
+          guid={itemRequest.guid}
+          useItemData={itemLoader}
+          onLoaded={onItemLoaded}
+          onLoadingChange={setIsItemLoading}
+          onError={onItemError}
+        />
+      )}
       <StudyDetails />
+      {itemError && (
+        <div className="relative mb-2">
+          <ErrorCard message={itemError} />
+          <CloseButton
+            className="absolute top-1 right-1"
+            aria-label="Dismiss error"
+            onClick={() => setItemError(undefined)}
+          />
+        </div>
+      )}
       <div className="grow w-auto inline-block overflow-x-scroll">
         <LoadingOverlay visible={dataRequestStatus.isLoading} />
         <MantineReactTable table={table} />

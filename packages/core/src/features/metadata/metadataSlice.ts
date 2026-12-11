@@ -161,6 +161,11 @@ export const metadataApi = gen3Api.injectEndpoints({
     getMetadataById: builder.query<JSONObject, string>({
       query: (params) => ({ url: `${GEN3_MDS_API}/metadata/${params}` }),
     }),
+    getAggMetadataById: builder.query<JSONObject, string>({
+      query: (params) => ({
+        url: `${GEN3_MDS_API}/aggregate/metadata/guid/${params}`,
+      }),
+    }),
     getMetadataByUrl: builder.query<JSONObject, string>({
       query: (url) => ({ url: url }),
     }),
@@ -230,6 +235,8 @@ export const {
   useGetTagsQuery,
   useGetDataQuery,
   useGetMetadataByIdQuery,
+  useGetAggMetadataByIdQuery,
+  useLazyGetAggMetadataByIdQuery,
   useGetMetadataByUrlQuery,
   useGetCrosswalkDataQuery,
   useLazyGetCrosswalkDataQuery,

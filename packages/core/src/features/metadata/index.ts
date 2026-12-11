@@ -3,6 +3,7 @@ import {
   type MetadataRequestParams,
   type MetadataResponse,
   useGetAggMDSQuery,
+  useGetAggMetadataByIdQuery,
   useGetCrosswalkDataQuery,
   useGetDataQuery,
   useGetIndexAggMDSQuery,
@@ -10,6 +11,7 @@ import {
   useGetMetadataByIdQuery,
   useGetMetadataByUrlQuery,
   useGetTagsQuery,
+  useLazyGetAggMetadataByIdQuery,
   useLazyGetCrosswalkDataQuery,
 } from './metadataSlice';
 
@@ -33,6 +35,8 @@ export {
   useGetTagsQuery,
   useGetDataQuery,
   useGetMetadataByIdQuery,
+  useGetAggMetadataByIdQuery,
+  useLazyGetAggMetadataByIdQuery,
   useGetMetadataByUrlQuery,
   useGetCrosswalkDataQuery,
   useLazyGetCrosswalkDataQuery,

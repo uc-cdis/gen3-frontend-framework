@@ -76,6 +76,25 @@ export interface DiscoverDataHookResponse {
   tagCategoryData?: CategoryObject[] | undefined;
 }
 
+export interface DiscoveryItemDataHookResponse {
+  data?: JSONObject; // undefined until loaded
+  isFetching: boolean;
+  isLoading: boolean;
+  isUninitialized: boolean;
+  isSuccess: boolean;
+  isError: boolean;
+  error?: unknown; // RTK Query error shapes are not Error instances
+}
+
+export interface DiscoveryItemDataLoaderProps {
+  guid?: string; // undefined => the query is skipped
+  discoveryConfig?: DiscoveryIndexConfig;
+}
+
+export type DiscoveryItemDataHook = (
+  props: DiscoveryItemDataLoaderProps,
+) => DiscoveryItemDataHookResponse;
+
 export type DiscoveryTableDataHook = (
   dataHookArgs: DiscoveryDataLoaderProps,
   ...args: unknown[]
@@ -236,6 +255,7 @@ export interface DiscoveryIndexConfig {
     search?: SearchConfig;
     authorization: DataAuthorization;
     dataLoader?: DataLoader;
+    itemLoader?: string; // name of registered item loader if needed
     chartsSection?: CollapsableChartsPanelConfiguration;
   };
   aggregations: SummaryStatisticsConfig[];
