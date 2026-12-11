@@ -451,6 +451,101 @@ export function mergeLoneColumns(
   return columns;
 }
 
+// Share of a node's links that must lead to its own column or the right for it to
+// count as a hub
+const HUB_SHARE = 0.75;
+
+/**
+ * Move the nodes that do not sit where a dictionary reader expects them:
+ *
+ * 1. Hubs: a node with most (at least HUB_SHARE) of its links to its own column or to
+ *    columns on its right (such as an annotation that links to nodes all over the
+ *    graph) goes in the column left of its leftmost link.
+ * 2. Leaves: a node that nothing links to (not counting the hubs) goes in the last
+ *    column, so the last column holds the files and records at the end of the graph.
+ *
+ * Columns left empty are removed and lone columns merged as in mergeLoneColumns.
+ *
+ * @param treeLevel2Names columns of node ids, first column is the root
+ * @param edges edges of the graph (source links to target)
+ * @return new array of columns, or the input itself when the arrangement would
+ *   leave a column holding a single node
+ */
+export function arrangeColumns(
+  treeLevel2Names: string[][],
+  edges: nodeLinkListProps[],
+): string[][] {
+  if (treeLevel2Names.length < 3) return treeLevel2Names;
+  const columns = treeLevel2Names.map((column) => [...column]);
+  const last = columns.length - 1;
+
+  const idOf = (node: nodeLinkListProps['source']) =>
+    typeof node === 'object' ? node.id : node;
+  const columnOf: Record<string, number> = {};
+  columns.forEach((column, c) =>
+    column.forEach((id) => {
+      columnOf[id] = c;
+    }),
+  );
+  const targetsOf: Record<string, string[]> = {};
+  const hasChild = new Set<string>();
+  edges.forEach((edge) => {
+    const source = idOf(edge.source);
+    const target = idOf(edge.target);
+    if (columnOf[source] === undefined || columnOf[target] === undefined)
+      return;
+    (targetsOf[source] ??= []).push(target);
+    hasChild.add(target);
+  });
+
+  // 1. hubs
+  const moves: Record<string, number> = {};
+  const hubs = new Set<string>();
+  Object.entries(targetsOf).forEach(([id, targets]) => {
+    const own = columnOf[id];
+    if (own === 0) return;
+    const right = targets.filter((t) => columnOf[t] >= own).length;
+    if (right < HUB_SHARE * targets.length) return;
+    const destination = Math.max(
+      1,
+      Math.min(...targets.map((t) => columnOf[t])) - 1,
+    );
+    if (destination < own) {
+      moves[id] = destination;
+      hubs.add(id);
+    }
+  });
+
+  // 2. leaves, once the hubs no longer count as children
+  const hasRealChild = new Set<string>();
+  Object.entries(targetsOf).forEach(([id, targets]) => {
+    if (hubs.has(id)) return;
+    targets.forEach((t) => hasRealChild.add(t));
+  });
+  columns.forEach((column, c) =>
+    column.forEach((id) => {
+      if (c > 0 && c < last && !hubs.has(id) && !hasRealChild.has(id)) {
+        moves[id] = last;
+      }
+    }),
+  );
+
+  const arranged = columns.map((column, c) =>
+    column.filter((id) => moves[id] === undefined || moves[id] === c),
+  );
+  Object.entries(moves).forEach(([id, destination]) => {
+    if (destination !== columnOf[id]) arranged[destination].push(id);
+  });
+  const result = mergeLoneColumns(
+    arranged.filter((column, c) => c === 0 || column.length > 0),
+    edges,
+  );
+  // a lone column that cannot be merged (such as one holding only the project)
+  // breaks the layout rule, so keep the columns as they were
+  const lone = result.some((column, c) => c > 0 && column.length === 1);
+  return lone ? treeLevel2Names : result;
+}
+
 // ─── Layout optimisation ───────────────────────────────────────────────────
 // Nodes are handled as numbers (indexes) here so the cost can be recomputed
 // thousands of times quickly.
@@ -586,7 +681,14 @@ const measureLayout = (
   const biggestEarlier = Math.max(0, ...sizes.slice(1, -1));
   const lastColumnShortfall = Math.max(0, biggestEarlier - lastSize);
 
-  return { crossings, length, against, loops, lastColumnShortfall, lone };
+  return {
+    crossings,
+    length,
+    against,
+    loops,
+    lastColumnShortfall,
+    lone,
+  };
 };
 
 /**
@@ -845,8 +947,13 @@ export const formatDataForGraph = (dictionary: DataDictionary) => {
   );
   const nodeTree = nodesBreadthFirst(nodes, edges);
 
+  const merged = mergeLoneColumns(nodeTree.treeLevel2Names, edges);
+  const arranged = arrangeColumns(merged, edges);
   const graphData = placeNodesOnGraph(
-    reduceCrossings(mergeLoneColumns(nodeTree.treeLevel2Names, edges), edges),
+    // nodes are only moved between columns by the search when arranging did nothing
+    reduceCrossings(arranged, edges, {
+      moveBetweenColumns: arranged === merged,
+    }),
     dictionary,
   );
 

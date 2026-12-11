@@ -1,7 +1,21 @@
 /* eslint-disable jsx-a11y/no-noninteractive-element-interactions, jsx-a11y/no-noninteractive-tabindex */
 import React, { useMemo, useRef, useState, useCallback } from 'react';
 import type { IconType } from 'react-icons';
-import { FaBookOpen, FaFile, FaFlask, FaPlus, FaTag } from 'react-icons/fa6';
+import {
+  FaBookOpen,
+  FaChartSimple,
+  FaCommentDots,
+  FaFile,
+  FaFlask,
+  FaImage,
+  FaLaptop,
+  FaPlus,
+  FaTableList,
+  FaUser,
+  FaWrench,
+} from 'react-icons/fa6';
+import { LuClipboardPen } from 'react-icons/lu';
+import { DefaultIcon, IndexFileIcon, NotationIcon } from './CategoryIcons';
 import { formatDataForGraph } from './graphViewDataUtils';
 import type { DataDictionary } from './types';
 
@@ -12,41 +26,57 @@ interface GraphViewType {
 }
 
 const CATEGORY_COLOR_MAP: Record<string, string> = {
-  administrative: '#9b51e0',
+  administrative: '#8c38e0',
   biospecimen: '#27AE60',
   clinical: '#FF7F15',
-  data_file: '#7EC500',
+  data_file: '#437400',
   index_file: '#26D9B1',
-  notation: '#e05252',
-  annotation: '#e05252',
+  notation: '#d12c1a',
+  annotation: '#d12c1a',
   data_observations: '#26D9B1',
-  medical_history: '#3283c8',
-  case: '#9b51e0',
+  medical_history: '#037496',
+  case: '#8c38e0',
   experiment: '#FF7F15',
   analysis: '#26D9B1',
   internal: '#555555',
+  clinical_assessment: '#3283C8',
+  metadata_file: '#F4B940',
+  experimental_methods: '#E74C3C',
+  imaging: '#7EC500',
+  study_administration: '#733EA3',
+  subject_characteristics: '#05B8EE',
 };
 // Glyph drawn in the node circle, by category
 const CATEGORY_ICON_MAP: Record<string, IconType> = {
   administrative: FaBookOpen,
   case: FaBookOpen,
+  study_administration: FaCommentDots,
+  analysis: FaChartSimple,
   biospecimen: FaFlask,
-  data_file: FaFile,
-  index_file: FaFile,
-  data_observations: FaPlus,
+  clinical: FaPlus,
   medical_history: FaPlus,
-  notation: FaTag,
+  clinical_assessment: LuClipboardPen,
+  data_file: FaFile,
   internal: FaFile,
+  data_observations: FaLaptop,
+  experimental_methods: FaWrench,
+  imaging: FaImage,
+  index_file: IndexFileIcon,
+  metadata_file: FaTableList,
+  notation: NotationIcon,
+  annotation: NotationIcon,
+  subject_characteristics: FaUser,
 };
 const ICON_SIZE = 10;
 const DEFAULT_NODE_COLOR = '#9b9b9b';
-const REQUIRED_EDGE_COLOR = '#e98b2d';
-const OPTIONAL_EDGE_COLOR = '#555555';
+const REQUIRED_EDGE_COLOR = '#ca4400';
+const OPTIONAL_EDGE_COLOR = '#070707';
 const NODE_RADIUS = 10;
 const CHAR_WIDTH = 7.5;
 const LABEL_PAD = 10;
-// Vertical gap between stacked terminal points on the same parent
-const TERM_STEP = 7;
+// Vertical gap between stacked terminal points on the same parent; a little less
+// than the 6px markers so neighbouring ones overlap slightly
+const TERM_STEP = 5;
 // Largest corner radius of a line
 const CORNER_RADIUS = 10;
 // Width of the channel space to the right of the last column
@@ -60,9 +90,6 @@ const INITIAL_SCALE = 0.85;
 const INITIAL_TRANSLATE = { x: 80, y: 60 };
 
 //TODO list
-//icones
-//icon images
-//line color
 //hover upstreem only emphasis
 
 type Point = { x: number; y: number };
@@ -155,7 +182,7 @@ const GraphView = ({ dictionary }: GraphViewType) => {
 
   // Each side of a node has ONE vertical column holding every connection on that
   // side: connections leaving the node (dots) and connections arriving at it
-  // (squares) are stacked together, each at its own y, centred on the node's row.
+  // (dots too) are stacked together, each at its own y, centred on the node's row.
   // Arriving connections from sources of the same category share one slot.
   // Slots are ordered by the y of the node at the other end of the connection so
   // lines cross as little as possible.
@@ -184,7 +211,11 @@ const GraphView = ({ dictionary }: GraphViewType) => {
       // same column counts as the right side at both ends
       const srcSide = tgt.x < src.x ? 'left' : 'right';
       const tgtSide = tgt.x > src.x ? 'left' : 'right';
-      addToSlot(e.source, srcSide, `out:${edgeKey}`, tgt.y, edgeKey, 'start');
+      // lines going right to the same column leave as one line, which only
+      // splits where it turns towards each target
+      const startSlot =
+        tgt.x > src.x ? `out:column:${tgt.x}` : `out:${edgeKey}`;
+      addToSlot(e.source, srcSide, startSlot, tgt.y, edgeKey, 'start');
       addToSlot(
         e.target,
         tgtSide,
@@ -225,7 +256,8 @@ const GraphView = ({ dictionary }: GraphViewType) => {
   }, [dataAndLinks.rawEdges, posMap, nodeRightX]);
 
   // Routing of every edge. Vertical segments never run through a column's nodes
-  // or labels: they sit in the gap beside the target's column. Every column starts
+  // or labels: they sit in the gap beside the target's column (lines going left) or
+  // beside the source's column (lines going right). Every column starts
   // below the end of the one to its left, so the horizontal run along the source's
   // row never meets another column's nodes either. Edges to the same target share a
   // trunk; different nodes using the same gap get separate evenly spaced slots,
@@ -252,25 +284,33 @@ const GraphView = ({ dictionary }: GraphViewType) => {
     };
 
     // who needs a vertical channel in each gap, and at what height
-    const targets: Array<{ key: string; gap: number; target: string }> = [];
+    const items: Array<{ key: string; gap: number; item: string }> = [];
     const itemsByGap: Record<number, Map<string, number>> = {};
     dataAndLinks.rawEdges?.forEach((e) => {
       const src = posMap[e.source];
       const tgt = posMap[e.target];
       if (!src || !tgt) return;
-      const targetColumn = columnXs.indexOf(tgt.x);
-      const gap = tgt.x > src.x ? targetColumn - 1 : targetColumn;
+      const goesRight = tgt.x > src.x;
+      // Lines going left turn in the gap beside the target's column, one channel
+      // per target. Lines going right turn in the gap beside their source's
+      // column and run along the target's row; those to the same column share one
+      // channel, so they look like one line until they split towards each target.
+      // Channels of targets further down are nearer the source so lines do not
+      // cross.
+      const gap = columnXs.indexOf(goesRight ? src.x : tgt.x);
       if (gap < 0) return;
-      (itemsByGap[gap] ??= new Map()).set(`T:${e.target}`, tgt.y);
-      targets.push({ key: `${e.source}=>${e.target}`, gap, target: e.target });
+      const item = goesRight ? `S:${e.source}>${tgt.x}` : `T:${e.target}`;
+      const map = (itemsByGap[gap] ??= new Map());
+      map.set(item, goesRight ? Math.min(map.get(item) ?? 0, -tgt.y) : tgt.y);
+      items.push({ key: `${e.source}=>${e.target}`, gap, item });
     });
 
     const result: Record<string, number> = {};
-    targets.forEach(({ key, gap, target }) => {
+    items.forEach(({ key, gap, item }) => {
       const ordered = [...itemsByGap[gap].entries()].sort(
         ([, a], [, b]) => a - b,
       );
-      const index = ordered.findIndex(([k]) => k === `T:${target}`);
+      const index = ordered.findIndex(([k]) => k === item);
       const { start, end } = gapBounds(gap);
       result[key] =
         start + ((index + 1) * (end - start)) / (ordered.length + 1);
@@ -362,7 +402,11 @@ const GraphView = ({ dictionary }: GraphViewType) => {
             const src = posMap[g.id];
             if (!src) return null;
             return (
-              <g key={`${g.id}-${g.side}`} stroke="#555555" strokeWidth={1.5}>
+              <g
+                key={`${g.id}-${g.side}`}
+                stroke={OPTIONAL_EDGE_COLOR}
+                strokeWidth={1.5}
+              >
                 <line
                   x1={g.x}
                   y1={Math.min(...g.ys)}
@@ -422,12 +466,11 @@ const GraphView = ({ dictionary }: GraphViewType) => {
                   fill={color}
                   opacity={0.85}
                 />
-                {/* Square marker at staggered terminal point */}
-                <rect
-                  x={termX - 3}
-                  y={termY - 3}
-                  width={6}
-                  height={6}
+                {/* Dot where the line meets the parent */}
+                <circle
+                  cx={termX}
+                  cy={termY}
+                  r={3}
                   fill={color}
                   opacity={0.85}
                 />
@@ -439,24 +482,26 @@ const GraphView = ({ dictionary }: GraphViewType) => {
           {realNodes.map((node) => {
             const color =
               CATEGORY_COLOR_MAP[node.category ?? ''] ?? DEFAULT_NODE_COLOR;
-            const Icon = CATEGORY_ICON_MAP[node.category ?? ''];
+            const Icon = CATEGORY_ICON_MAP[node.category ?? ''] ?? DefaultIcon;
             return (
               <g key={node.id} transform={`translate(${node.x},${node.y})`}>
+                {/* the border is the background colour (text-base-lighter is the
+                    container's bg-base-lighter), so lines passing behind the node
+                    are cut off around it */}
                 <circle
                   r={NODE_RADIUS}
                   fill={color}
-                  stroke="#ffffff"
+                  className="text-base-lighter"
+                  stroke="currentColor"
                   strokeWidth={2.5}
                 />
-                {Icon && (
-                  <Icon
-                    x={-ICON_SIZE / 2}
-                    y={-ICON_SIZE / 2}
-                    size={ICON_SIZE}
-                    color="#ffffff"
-                    aria-hidden="true"
-                  />
-                )}
+                <Icon
+                  x={-ICON_SIZE / 2}
+                  y={-ICON_SIZE / 2}
+                  size={ICON_SIZE}
+                  color="#ffffff"
+                  aria-hidden="true"
+                />
                 <text
                   x={NODE_RADIUS + 6}
                   y={4}
