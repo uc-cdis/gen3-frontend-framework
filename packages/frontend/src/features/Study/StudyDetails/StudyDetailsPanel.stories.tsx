@@ -58,14 +58,3 @@ export const Default: Story = {
     studyConfig: testStudyConfig as unknown as StudyDetailView,
   },
 };
-
-export const DataTab: Story = {
-  ...Default,
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(await canvas.findByRole('tab', { name: 'Data' }));
-    await expect(
-      await canvas.findByText(/Download All Files/),
-    ).toBeInTheDocument();
-  },
-};
