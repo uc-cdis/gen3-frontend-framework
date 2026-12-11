@@ -41,7 +41,7 @@ const study = {
 
 const meta = {
   component: DownloadButtonsRow,
-  title: 'Features/Study/StudyDetails/DataDownload/DownloadButtonsRow',
+  title: 'Study/StudyDetails/DataDownload/DownloadButtonsRow',
   decorators: [
     (Story) => {
       const [selectedAccessLevels, setSelectedAccessLevels] = useState<

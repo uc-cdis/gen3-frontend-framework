@@ -1,15 +1,42 @@
-import React from 'react';
+import React, { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import DataDownloadListField from './DataDownloadListField';
+import DiscoveryProvider from '../../../../Discovery/DiscoveryProvider';
+import type { DiscoveryIndexConfig } from '../../../../Discovery/types';
+import { discoveryConfigTestTags } from '../../StudyDetailsPanelTestData';
+import { AccessLevel } from '../../../../../utils';
 
 const meta = {
   component: DataDownloadListField,
   decorators: [
-    (Story) => (
-      <div className="bg-base-lighter p-4 h-120">
-        <Story />
-      </div>
-    ),
+    (Story) => {
+      const [selectedAccessLevels, setSelectedAccessLevels] = useState<
+        number[]
+      >([]);
+
+      return (
+        <DiscoveryProvider
+          discoveryConfig={
+            discoveryConfigTestTags as unknown as DiscoveryIndexConfig
+          }
+          selectedTags={{}}
+          setSelectedTags={() => {}}
+          selectedAccessLevels={selectedAccessLevels}
+          setSelectedAccessLevels={setSelectedAccessLevels}
+          enabledAccessLevels={
+            new Set([
+              AccessLevel.ACCESSIBLE,
+              AccessLevel.UNACCESSIBLE,
+              AccessLevel.WAITING,
+            ])
+          }
+        >
+          <div className="bg-base-lighter p-4 h-120">
+            <Story />
+          </div>
+        </DiscoveryProvider>
+      );
+    },
   ],
   parameters: {
     deepControls: { enabled: true },
