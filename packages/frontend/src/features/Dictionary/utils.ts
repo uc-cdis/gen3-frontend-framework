@@ -154,3 +154,19 @@ export const removeUnusedFieldsFromDictionaryObject = (
     return acc;
   }, {} as DataDictionary);
 };
+
+/** How many of a node's properties are required and how many are optional */
+export const getNodePropertyCounts = (
+  node?: Pick<DictionaryEntry, 'properties' | 'required'>,
+): { required: number; optional: number } => {
+  const properties = Object.keys(node?.properties ?? {});
+  const required = (node?.required ?? []).filter((name) =>
+    properties.includes(name),
+  ).length;
+  return { required, optional: properties.length - required };
+};
+
+/** The dictionary version the api reports in its `_settings` entry */
+export const getDictionaryVersion = (
+  dictionary?: Record<string, any>,
+): string | undefined => dictionary?._settings?._dict_version;

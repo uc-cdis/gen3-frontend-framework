@@ -4,7 +4,10 @@ import { Loader, Text } from '@mantine/core';
 import Dictionary from './Dictionary';
 import { DictionaryProps, DataDictionary } from './types';
 import DictionaryProvider from './DictionaryProvider';
-import { removeUnusedFieldsFromDictionaryObject } from './utils';
+import {
+  getDictionaryVersion,
+  removeUnusedFieldsFromDictionaryObject,
+} from './utils';
 
 const DictionaryWithContext = ({ config }: DictionaryProps) => {
   const { data, isFetching, isUninitialized, isLoading, isError, isSuccess } =
@@ -42,7 +45,11 @@ const DictionaryWithContext = ({ config }: DictionaryProps) => {
   }
 
   return (
-    <DictionaryProvider config={config} dictionary={dictionary}>
+    <DictionaryProvider
+      config={config}
+      dictionary={dictionary}
+      dictionaryVersion={getDictionaryVersion(data)}
+    >
       <Dictionary />
     </DictionaryProvider>
   );

@@ -20,6 +20,7 @@ interface DictionaryProviderValue extends DictionaryProps {
   documents: Array<DictionarySearchDocument>;
   visibleCategories: string[];
   dictionary: DataDictionary;
+  dictionaryVersion?: string;
 }
 
 const DictionaryContext = createContext<DictionaryProviderValue>({
@@ -50,12 +51,14 @@ const useDictionaryContext = () => {
 interface DictionaryProviderProps extends DictionaryProps {
   children: ReactNode;
   dictionary: DataDictionary;
+  dictionaryVersion?: string;
 }
 
 const DictionaryProvider = ({
   children,
   config,
   dictionary,
+  dictionaryVersion,
 }: DictionaryProviderProps) => {
   const [propertyDetails, setPropertyDetails] = useState<JSONObject>({});
 
@@ -116,6 +119,7 @@ const DictionaryProvider = ({
       value={{
         dictionary: processedDictionary,
         config,
+        dictionaryVersion,
         setPropertyDetails,
         propertyDetails,
         categories,

@@ -937,6 +937,18 @@ const placeNodesOnGraph = (
   return positions;
 };
 
+// Edges for drawing and selecting (source = child, target = parent)
+const toGraphEdges = (edges: nodeLinkListProps[]) =>
+  edges.map((e) => ({
+    source: e.source.id,
+    target: e.target.id,
+    required: !!e.required,
+  }));
+
+/** The edges of the dictionary graph */
+export const getGraphEdges = (dictionary: DataDictionary) =>
+  toGraphEdges(createNodesAndEdges({ dictionary }, true, []).edges);
+
 export const formatDataForGraph = (dictionary: DataDictionary) => {
   const { nodes, edges } = createNodesAndEdges(
     {
@@ -957,15 +969,8 @@ export const formatDataForGraph = (dictionary: DataDictionary) => {
     dictionary,
   );
 
-  // Raw edges for direct Bézier curve rendering (source=child, target=parent)
-  const rawEdges = edges.map((e) => ({
-    source: e.source.id,
-    target: e.target.id,
-    required: !!e.required,
-  }));
-
   return {
     data: graphData,
-    rawEdges,
+    rawEdges: toGraphEdges(edges),
   };
 };
