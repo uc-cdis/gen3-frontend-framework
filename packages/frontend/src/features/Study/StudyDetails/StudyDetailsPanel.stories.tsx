@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-import { expect, userEvent, within } from 'storybook/test';
 import StudyDetailsPanel from './StudyDetailsPanel';
 import type { JSONObject } from '@gen3/core';
 import type { StudyDetailView } from '../types';
