@@ -392,28 +392,428 @@ export function nodesBreadthFirst(
   return result;
 }
 
+/**
+ * No column except the first may hold a single node. A node that is alone in its column
+ * is moved to the column left of the column(s) it links to (left of its leftmost
+ * link target), joining whatever is already there. Columns left empty are removed.
+ *
+ * A lone node that cannot move left (it would land in the first column, or it has no
+ * links to a placed node) stays where it is.
+ *
+ * @param treeLevel2Names columns of node ids, first column is the root
+ * @param edges edges of the graph (source links to target)
+ * @return new array of columns, the input is not modified
+ */
+export function mergeLoneColumns(
+  treeLevel2Names: string[][],
+  edges: nodeLinkListProps[],
+): string[][] {
+  const columns = treeLevel2Names.map((column) => [...column]);
+
+  const targetsOf = edges.reduce((db: { [key: string]: string[] }, edge) => {
+    const sourceId =
+      typeof edge.source === 'object' ? edge.source.id : edge.source;
+    const targetId =
+      typeof edge.target === 'object' ? edge.target.id : edge.target;
+    (db[sourceId] ??= []).push(targetId);
+    return db;
+  }, {});
+
+  // every successful move empties a column, so this always terminates
+  let moved = true;
+  while (moved) {
+    moved = false;
+    const columnOf: { [key: string]: number } = {};
+    columns.forEach((column, index) =>
+      column.forEach((id) => {
+        columnOf[id] = index;
+      }),
+    );
+
+    for (let index = 1; index < columns.length; index += 1) {
+      if (columns[index].length !== 1) continue;
+      const id = columns[index][0];
+      const targetColumns = (targetsOf[id] ?? [])
+        .map((targetId) => columnOf[targetId])
+        .filter((column) => column !== undefined && column !== index);
+      if (targetColumns.length === 0) continue;
+
+      // left of the leftmost target, but never into the first column
+      const destination = Math.max(1, Math.min(...targetColumns) - 1);
+      if (destination === index) continue;
+
+      columns[destination].push(id);
+      columns.splice(index, 1);
+      moved = true;
+      break; // column indexes changed, start over
+    }
+  }
+  return columns;
+}
+
+// ─── Layout optimisation ───────────────────────────────────────────────────
+// Nodes are handled as numbers (indexes) here so the cost can be recomputed
+// thousands of times quickly.
+
+interface LayoutProblem {
+  ids: string[];
+  /** [source index, target index] pairs, unique, between placed nodes only */
+  edges: Array<[number, number]>;
+}
+
+const buildProblem = (
+  columns: string[][],
+  edges: nodeLinkListProps[],
+): { problem: LayoutProblem; layout: number[][] } => {
+  const ids = columns.flat();
+  const index = new Map(ids.map((id, i) => [id, i]));
+  const seen = new Set<string>();
+  const pairs: Array<[number, number]> = [];
+  edges.forEach((edge) => {
+    const source = index.get(
+      typeof edge.source === 'object' ? edge.source.id : edge.source,
+    );
+    const target = index.get(
+      typeof edge.target === 'object' ? edge.target.id : edge.target,
+    );
+    if (source === undefined || target === undefined) return;
+    const key = `${source}:${target}`;
+    if (!seen.has(key)) {
+      seen.add(key);
+      pairs.push([source, target]);
+    }
+  });
+  return {
+    problem: { ids, edges: pairs },
+    layout: columns.map((column) => column.map((id) => index.get(id) ?? -1)),
+  };
+};
+
+const orientation = (
+  ax: number,
+  ay: number,
+  bx: number,
+  by: number,
+  cx: number,
+  cy: number,
+) => Math.sign((bx - ax) * (cy - ay) - (by - ay) * (cx - ax));
+
+/**
+ * Rows of the nodes, as a waterfall: every column starts on the row below the end
+ * of the column to its left, so no two columns share a row. Lines running to the
+ * right along a node's row then never meet another column's nodes. Matches
+ * placeNodesOnGraph.
+ */
+const rowsOf = (layout: number[][], count: number) => {
+  const row = new Float64Array(count);
+  let start = 0;
+  layout.forEach((column) => {
+    column.forEach((node, rank) => {
+      row[node] = start + rank;
+    });
+    start += column.length;
+  });
+  return row;
+};
+
+interface LayoutMeasure {
+  crossings: number;
+  /** total vertical distance of all edges, in rows */
+  length: number;
+  /** edges whose source is left of their target */
+  against: number;
+  /** edges inside one column, drawn as loops out to the right of the column */
+  loops: number;
+  /**
+   * Nodes by which the last column falls short of the biggest earlier column (the
+   * last column should hold the most nodes)
+   */
+  lastColumnShortfall: number;
+  /** columns after the first that hold a single node */
+  lone: number;
+}
+
+const measureLayout = (
+  problem: LayoutProblem,
+  layout: number[][],
+): LayoutMeasure => {
+  const count = problem.ids.length;
+  const col = new Float64Array(count);
+  layout.forEach((column, c) => column.forEach((node) => (col[node] = c)));
+  const row = rowsOf(layout, count);
+
+  const m = problem.edges.length;
+  const x1 = new Float64Array(m);
+  const y1 = new Float64Array(m);
+  const x2 = new Float64Array(m);
+  const y2 = new Float64Array(m);
+  let length = 0;
+  let against = 0;
+  let loops = 0;
+  problem.edges.forEach(([s, t], e) => {
+    // edges inside one column loop out to the right of it
+    const sameColumn = col[s] === col[t];
+    x1[e] = col[s] + (sameColumn ? 0.3 : 0);
+    x2[e] = col[t] + (sameColumn ? 0.3 : 0);
+    y1[e] = row[s];
+    y2[e] = row[t];
+    length += Math.abs(row[s] - row[t]);
+    if (col[s] < col[t]) against += 1;
+    if (col[s] === col[t]) loops += 1;
+  });
+
+  let crossings = 0;
+  for (let i = 0; i < m; i += 1) {
+    const [s1, t1] = problem.edges[i];
+    for (let j = i + 1; j < m; j += 1) {
+      const [s2, t2] = problem.edges[j];
+      // edges that share a node never cross
+      if (s1 === s2 || s1 === t2 || t1 === s2 || t1 === t2) continue;
+      const o1 = orientation(x1[i], y1[i], x2[i], y2[i], x1[j], y1[j]);
+      const o2 = orientation(x1[i], y1[i], x2[i], y2[i], x2[j], y2[j]);
+      if (o1 === 0 || o2 === 0 || o1 === o2) continue;
+      const o3 = orientation(x1[j], y1[j], x2[j], y2[j], x1[i], y1[i]);
+      const o4 = orientation(x1[j], y1[j], x2[j], y2[j], x2[i], y2[i]);
+      if (o3 !== 0 && o4 !== 0 && o3 !== o4) crossings += 1;
+    }
+  }
+
+  const lone = layout.filter(
+    (column, c) => c > 0 && column.length === 1,
+  ).length;
+  const sizes = layout.map((column) => column.length);
+  const lastSize = sizes[sizes.length - 1] ?? 0;
+  const biggestEarlier = Math.max(0, ...sizes.slice(1, -1));
+  const lastColumnShortfall = Math.max(0, biggestEarlier - lastSize);
+
+  return { crossings, length, against, loops, lastColumnShortfall, lone };
+};
+
+/**
+ * Count crossings between edges, drawing each edge as a straight line from
+ * (column, row) of its source to that of its target. Edges inside a single column are
+ * treated as a vertical line just right of the column, which is where they are
+ * drawn. Edges that share a node never count as crossing.
+ *
+ * @param columns columns of node ids
+ * @param edges edges of the graph
+ */
+export function countCrossings(
+  columns: string[][],
+  edges: nodeLinkListProps[],
+): number {
+  const { problem, layout } = buildProblem(columns, edges);
+  return measureLayout(problem, layout).crossings;
+}
+
+// Crossings dominate; the other terms break ties and steer the layout
+const LENGTH_WEIGHT = 0.01; // shorter lines
+const AGAINST_WEIGHT = 4; // children to the right of their parents is the norm
+const LOOP_WEIGHT = 0.6; // a line between two nodes of one column loops out to the side
+const LAST_COLUMN_WEIGHT = 5; // the last column should hold the most nodes
+const LONE_COLUMN_WEIGHT = 1000; // a column should not hold a single node
+// Upper bound on layouts tried, keeps big dictionaries fast
+const MAX_LAYOUT_EVALUATIONS = 15000;
+
+const layoutCost = (problem: LayoutProblem, layout: number[][]) => {
+  const { crossings, length, against, loops, lastColumnShortfall, lone } =
+    measureLayout(problem, layout);
+  return (
+    crossings +
+    LOOP_WEIGHT * loops +
+    LENGTH_WEIGHT * length +
+    AGAINST_WEIGHT * against +
+    LAST_COLUMN_WEIGHT * lastColumnShortfall +
+    LONE_COLUMN_WEIGHT * lone
+  );
+};
+
+// A node may end up at most this many columns from where it started, so the layout
+// keeps the shape of the dictionary instead of collapsing into a few tall columns
+const MAX_COLUMN_SHIFT = 2;
+
+export interface ReduceCrossingsOptions {
+  /** also try moving nodes to other columns (default true) */
+  moveBetweenColumns?: boolean;
+}
+
+const BARYCENTER_SWEEPS = 12;
+
+const searchLayout = (
+  problem: LayoutProblem,
+  start: number[][],
+  moveBetweenColumns: boolean,
+): { layout: number[][]; cost: number } => {
+  const clone = (layout: number[][]) => layout.map((column) => [...column]);
+
+  const startColumn: number[] = [];
+  start.forEach((column, c) =>
+    column.forEach((node) => {
+      startColumn[node] = c;
+    }),
+  );
+  const mayMoveTo = (node: number, column: number) =>
+    Math.abs(startColumn[node] - column) <= MAX_COLUMN_SHIFT;
+
+  let best = clone(start);
+  let bestCost = layoutCost(problem, best);
+  let evaluations = 0;
+  const tryLayout = (candidate: number[][]) => {
+    evaluations += 1;
+    const cost = layoutCost(problem, candidate);
+    if (cost < bestCost - 1e-9) {
+      bestCost = cost;
+      best = candidate;
+      return true;
+    }
+    return false;
+  };
+
+  const neighboursOf: number[][] = problem.ids.map(() => []);
+  problem.edges.forEach(([s, t]) => {
+    neighboursOf[s].push(t);
+    neighboursOf[t].push(s);
+  });
+
+  // 1. barycenter sweeps, keeping the best layout seen
+  const current = clone(start);
+  for (let sweep = 0; sweep < BARYCENTER_SWEEPS; sweep += 1) {
+    const order = current.map((_, i) => i).slice(1);
+    if (sweep % 2 === 1) order.reverse();
+    order.forEach((c) => {
+      const row = rowsOf(current, problem.ids.length);
+      current[c] = current[c]
+        .map((node, rank) => {
+          const near = neighboursOf[node];
+          const value = near.length
+            ? near.reduce((sum, n) => sum + row[n], 0) / near.length
+            : row[node];
+          return { node, rank, value };
+        })
+        .sort((a, b) => a.value - b.value || a.rank - b.rank)
+        .map(({ node }) => node);
+    });
+    tryLayout(clone(current));
+  }
+
+  // 2. local search
+  let improved = true;
+  while (improved && evaluations < MAX_LAYOUT_EVALUATIONS) {
+    improved = false;
+
+    // move a node within its column
+    for (let c = 1; c < best.length; c += 1) {
+      for (let from = 0; from < best[c].length; from += 1) {
+        for (let to = 0; to < best[c].length; to += 1) {
+          if (to === from || evaluations >= MAX_LAYOUT_EVALUATIONS) continue;
+          const candidate = clone(best);
+          const [moved] = candidate[c].splice(from, 1);
+          candidate[c].splice(to, 0, moved);
+          if (tryLayout(candidate)) improved = true;
+        }
+      }
+    }
+    if (!moveBetweenColumns) continue;
+
+    // move a node to another column
+    for (let c = 1; c < best.length; c += 1) {
+      for (let from = 0; from < best[c].length; from += 1) {
+        for (let target = 1; target < best.length; target += 1) {
+          if (target === c) continue;
+          // a column is never emptied (checked below), and the cost makes leaving a
+          // lone column behind a very bad move
+          if (from >= best[c].length) continue;
+          if (!mayMoveTo(best[c][from], target)) continue;
+          for (let to = 0; to <= best[target].length; to += 1) {
+            if (evaluations >= MAX_LAYOUT_EVALUATIONS) break;
+            const candidate = clone(best);
+            const [moved] = candidate[c].splice(from, 1);
+            if (candidate[c].length === 0) break;
+            candidate[target].splice(to, 0, moved);
+            if (tryLayout(candidate)) {
+              improved = true;
+              break;
+            }
+          }
+        }
+      }
+    }
+
+    // swap two nodes in different columns
+    for (let a = 1; a < best.length; a += 1) {
+      for (let b = a + 1; b < best.length; b += 1) {
+        for (let i = 0; i < best[a].length; i += 1) {
+          for (let j = 0; j < best[b].length; j += 1) {
+            if (evaluations >= MAX_LAYOUT_EVALUATIONS) continue;
+            if (!mayMoveTo(best[a][i], b) || !mayMoveTo(best[b][j], a))
+              continue;
+            const candidate = clone(best);
+            [candidate[a][i], candidate[b][j]] = [
+              candidate[b][j],
+              candidate[a][i],
+            ];
+            if (tryLayout(candidate)) improved = true;
+          }
+        }
+      }
+    }
+  }
+  return { layout: best, cost: bestCost };
+};
+
+/**
+ * Rearrange nodes to reduce line crossings and overlaps. The first column (the
+ * root) is never touched.
+ *
+ * 1. Barycenter sweeps order the nodes inside each column (each node goes
+ *    towards the average row of the nodes it links to).
+ * 2. Local search then keeps any single change that lowers the cost: moving a
+ *    node within its column, and, unless disabled, moving a node to another
+ *    column or swapping two nodes in different columns. A column is never
+ *    emptied and never left holding a single node, so the lone-column rule of
+ *    mergeLoneColumns still holds.
+ *
+ * Moving nodes between columns lets the last column grow, so long lines can run
+ * past the shorter columns before turning towards their node.
+ *
+ * @param treeLevel2Names columns of node ids
+ * @param edges edges of the graph
+ * @param options see ReduceCrossingsOptions
+ * @return new array of columns, the input is not modified
+ */
+export function reduceCrossings(
+  treeLevel2Names: string[][],
+  edges: nodeLinkListProps[],
+  { moveBetweenColumns = true }: ReduceCrossingsOptions = {},
+): string[][] {
+  const { problem, layout: start } = buildProblem(treeLevel2Names, edges);
+  const { layout } = searchLayout(problem, start, moveBetweenColumns);
+  return layout.map((column) => column.map((node) => problem.ids[node]));
+}
+
+/**
+ * Positions of the nodes. Every column starts on the row below the end of the one
+ * to its left (a waterfall), matching rowsOf.
+ */
 const placeNodesOnGraph = (
   treeLevel2Names: string[][],
   dictionary: DataDictionary,
 ) => {
-  let currentX = 0;
-  let currentY = 0;
-  const xSpacing = 80;
+  // wide enough for the vertical line channels between columns
+  const xSpacing = 150;
   const ySpacing = 40;
+  let currentX = 0;
+  let rowsUsed = 0;
 
   const positions: {
-    //TODO set this to proper type
     id: string;
     name?: string;
-    symbol?: string;
-    symbolSize?: number;
-    itemStyle?: object;
     category?: string;
     x: number;
     y: number;
   }[] = [];
 
-  treeLevel2Names.forEach((level, leftToRightIndex) => {
+  treeLevel2Names.forEach((level) => {
     // find longest name in level
     const longestName = level.reduce((longest, id) => {
       const nameLength = dictionary[id]?.title?.length;
@@ -421,70 +821,18 @@ const placeNodesOnGraph = (
     }, 0);
     level.forEach((id) => {
       positions.push({
-        id: id,
+        id,
         name: dictionary[id].title,
         category: dictionary[id].category,
         x: currentX,
-        y: currentY,
+        y: ySpacing * rowsUsed,
       });
-      //TODO start here get lines to cerve and spacing done properly
-      //add point for routing lines, left and right of all items
-      // left point only if has parents to left
-      if (dictionary[id].links?.length && dictionary[id].links.length > 0) {
-        positions.push({
-          id: `${id}-point-l`,
-          //name: `${id}-point-l`,
-          symbolSize: 0,
-          symbol: 'none',
-          x: currentX - xSpacing / 2,
-          y: currentY,
-        });
-      }
-      // right point only if has children to right ? TODO
-      positions.push({
-        id: `${id}-point-r`,
-        //name: `${id}-point-r`,
-        symbolSize: 0,
-        symbol: 'none',
-        x: currentX + longestName * 8 + xSpacing / 2,
-        y: currentY,
-      });
-      currentY += ySpacing;
+      rowsUsed += 1;
     });
-    // stepped pattern
-    currentY = ySpacing * (leftToRightIndex + 1);
     currentX += longestName * 8 + xSpacing;
   });
 
   return positions;
-};
-interface linksForGraphProps {
-  source: string;
-  target: string;
-  required?: boolean;
-}
-
-const linksForGraph = (edges: nodeLinkListProps[]) => {
-  const tempLinks: linksForGraphProps[] = [];
-  edges.forEach((edge) => {
-    const required = edge.required === true;
-    tempLinks.push({
-      source: edge.source.id,
-      target: `${edge.source.id}-point-l`,
-      required,
-    });
-    tempLinks.push({
-      source: `${edge.source.id}-point-l`,
-      target: `${edge.target.id}-point-r`,
-      required,
-    });
-    tempLinks.push({
-      source: `${edge.target.id}-point-r`,
-      target: edge.target.id,
-      required,
-    });
-  });
-  return tempLinks;
 };
 
 export const formatDataForGraph = (dictionary: DataDictionary) => {
@@ -497,9 +845,10 @@ export const formatDataForGraph = (dictionary: DataDictionary) => {
   );
   const nodeTree = nodesBreadthFirst(nodes, edges);
 
-  const graphData = placeNodesOnGraph(nodeTree.treeLevel2Names, dictionary);
-
-  const graphLinks = linksForGraph(edges);
+  const graphData = placeNodesOnGraph(
+    reduceCrossings(mergeLoneColumns(nodeTree.treeLevel2Names, edges), edges),
+    dictionary,
+  );
 
   // Raw edges for direct Bézier curve rendering (source=child, target=parent)
   const rawEdges = edges.map((e) => ({
@@ -510,7 +859,6 @@ export const formatDataForGraph = (dictionary: DataDictionary) => {
 
   return {
     data: graphData,
-    links: graphLinks,
     rawEdges,
   };
 };

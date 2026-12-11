@@ -1,5 +1,7 @@
 /* eslint-disable jsx-a11y/no-noninteractive-element-interactions, jsx-a11y/no-noninteractive-tabindex */
 import React, { useMemo, useRef, useState, useCallback } from 'react';
+import type { IconType } from 'react-icons';
+import { FaBookOpen, FaFile, FaFlask, FaPlus, FaTag } from 'react-icons/fa6';
 import { formatDataForGraph } from './graphViewDataUtils';
 import type { DataDictionary } from './types';
 
@@ -16,33 +18,87 @@ const CATEGORY_COLOR_MAP: Record<string, string> = {
   data_file: '#7EC500',
   index_file: '#26D9B1',
   notation: '#e05252',
+  annotation: '#e05252',
   data_observations: '#26D9B1',
   medical_history: '#3283c8',
   case: '#9b51e0',
   experiment: '#FF7F15',
   analysis: '#26D9B1',
+  internal: '#555555',
 };
-const DEFAULT_NODE_COLOR = '#9b51e0';
+// Glyph drawn in the node circle, by category
+const CATEGORY_ICON_MAP: Record<string, IconType> = {
+  administrative: FaBookOpen,
+  case: FaBookOpen,
+  biospecimen: FaFlask,
+  data_file: FaFile,
+  index_file: FaFile,
+  data_observations: FaPlus,
+  medical_history: FaPlus,
+  notation: FaTag,
+  internal: FaFile,
+};
+const ICON_SIZE = 10;
+const DEFAULT_NODE_COLOR = '#9b9b9b';
 const REQUIRED_EDGE_COLOR = '#e98b2d';
 const OPTIONAL_EDGE_COLOR = '#555555';
-const NODE_RADIUS = 8;
+const NODE_RADIUS = 10;
 const CHAR_WIDTH = 7.5;
 const LABEL_PAD = 10;
 // Vertical gap between stacked terminal points on the same parent
 const TERM_STEP = 7;
+// Largest corner radius of a line
+const CORNER_RADIUS = 10;
+// Width of the channel space to the right of the last column
+const LAST_COLUMN_GAP = 60;
+// Clearance between a channel and the nodes/labels of the neighbouring columns
+const CHANNEL_MARGIN = 6;
+// Where connections on a node's left side stack in one vertical column,
+// measured left of the node centre
+const LEFT_STACK_OFFSET = NODE_RADIUS + 6;
 const INITIAL_SCALE = 0.85;
 const INITIAL_TRANSLATE = { x: 80, y: 60 };
 
-  //TODO list
-  //position labels
-  //line strait up and down
-  //positioning of nodes
-  //positioning of lines
-  //icones
-  //icon images
-  //line color
-  //lines that curve back in last row
-  //hover upstreem only emphasis
+//TODO list
+//icones
+//icon images
+//line color
+//hover upstreem only emphasis
+
+type Point = { x: number; y: number };
+
+/**
+ * SVG path through the corners of an orthogonal polyline, with each corner
+ * rounded as far as the neighbouring segments allow (at most CORNER_RADIUS).
+ */
+const roundedPath = (corners: Point[]): string => {
+  // drop repeated points so every segment has a direction
+  const points = corners.filter(
+    (point, i) =>
+      i === 0 || point.x !== corners[i - 1].x || point.y !== corners[i - 1].y,
+  );
+  if (points.length < 2) return '';
+  const parts = [`M ${points[0].x},${points[0].y}`];
+  for (let i = 1; i < points.length - 1; i += 1) {
+    const prev = points[i - 1];
+    const cur = points[i];
+    const next = points[i + 1];
+    const lenIn = Math.abs(cur.x - prev.x) + Math.abs(cur.y - prev.y);
+    const lenOut = Math.abs(next.x - cur.x) + Math.abs(next.y - cur.y);
+    const r = Math.min(CORNER_RADIUS, lenIn / 2, lenOut / 2);
+    const inX = Math.sign(cur.x - prev.x);
+    const inY = Math.sign(cur.y - prev.y);
+    const outX = Math.sign(next.x - cur.x);
+    const outY = Math.sign(next.y - cur.y);
+    parts.push(
+      `L ${cur.x - inX * r},${cur.y - inY * r}`,
+      `Q ${cur.x},${cur.y} ${cur.x + outX * r},${cur.y + outY * r}`,
+    );
+  }
+  const last = points[points.length - 1];
+  parts.push(`L ${last.x},${last.y}`);
+  return parts.join(' ');
+};
 
 const GraphView = ({ dictionary }: GraphViewType) => {
   const dataAndLinks = useMemo(
@@ -71,48 +127,156 @@ const GraphView = ({ dictionary }: GraphViewType) => {
     [dataAndLinks.data],
   );
 
-  const parentTerminalX = useCallback(
-    (tgtId: string) => {
-      const tgt = posMap[tgtId];
-      if (!tgt) return 0;
+  // x just past the right end of a node's label
+  const nodeRightX = useCallback(
+    (id: string) => {
+      const node = posMap[id];
+      if (!node) return 0;
       return (
-        tgt.x +
+        node.x +
         NODE_RADIUS +
         6 +
-        (tgt.name?.length ?? 0) * CHAR_WIDTH +
+        (node.name?.length ?? 0) * CHAR_WIDTH +
         LABEL_PAD
       );
     },
     [posMap],
   );
 
-  // For each edge, compute a terminal y near the parent.
-  // All siblings of the SAME category share one termY (their markers overlap
-  // into a single point). Different categories get distinct termY offsets,
-  // centred around parentY with TERM_STEP spacing.
-  const terminalYMap = useMemo(() => {
-    const byTarget: Record<string, string[]> = {};
+  // x of the column holding connections on a node's left side
+  const nodeLeftX = useCallback(
+    (id: string) => {
+      const node = posMap[id];
+      if (!node) return 0;
+      return node.x - LEFT_STACK_OFFSET;
+    },
+    [posMap],
+  );
+
+  // Each side of a node has ONE vertical column holding every connection on that
+  // side: connections leaving the node (dots) and connections arriving at it
+  // (squares) are stacked together, each at its own y, centred on the node's row.
+  // Arriving connections from sources of the same category share one slot.
+  // Slots are ordered by the y of the node at the other end of the connection so
+  // lines cross as little as possible.
+  const ports = useMemo(() => {
+    type Slot = { sortY: number; edgeKeys: Array<[string, 'start' | 'term']> };
+    const slotsByNodeSide: Record<string, Record<string, Slot>> = {};
+    const addToSlot = (
+      node: string,
+      side: 'left' | 'right',
+      slotId: string,
+      sortY: number,
+      edgeKey: string,
+      kind: 'start' | 'term',
+    ) => {
+      const slots = (slotsByNodeSide[`${node}:${side}`] ??= {});
+      const slot = (slots[slotId] ??= { sortY, edgeKeys: [] });
+      slot.sortY = Math.min(slot.sortY, sortY);
+      slot.edgeKeys.push([edgeKey, kind]);
+    };
+
     dataAndLinks.rawEdges?.forEach((e) => {
-      (byTarget[e.target] ??= []).push(e.source);
+      const src = posMap[e.source];
+      const tgt = posMap[e.target];
+      if (!src || !tgt) return;
+      const edgeKey = `${e.source}=>${e.target}`;
+      // same column counts as the right side at both ends
+      const srcSide = tgt.x < src.x ? 'left' : 'right';
+      const tgtSide = tgt.x > src.x ? 'left' : 'right';
+      addToSlot(e.source, srcSide, `out:${edgeKey}`, tgt.y, edgeKey, 'start');
+      addToSlot(
+        e.target,
+        tgtSide,
+        `in:${src.category ?? ''}`,
+        src.y,
+        edgeKey,
+        'term',
+      );
     });
-    const result: Record<string, number> = {};
-    Object.entries(byTarget).forEach(([tgtId, srcIds]) => {
-      const tgt = posMap[tgtId];
-      if (!tgt) return;
-      // Collect unique categories, sorted alphabetically for a stable order
-      const cats = [
-        ...new Set(srcIds.map((id) => posMap[id]?.category ?? '')),
-      ].sort();
-      const n = cats.length;
-      srcIds.forEach((srcId) => {
-        const cat = posMap[srcId]?.category ?? '';
-        const catIdx = cats.indexOf(cat);
-        result[`${srcId}=>${tgtId}`] =
-          tgt.y + (catIdx - (n - 1) / 2) * TERM_STEP;
+
+    const startMap: Record<string, { x: number; y: number }> = {};
+    const termYMap: Record<string, number> = {};
+    const groups: Array<{
+      id: string;
+      side: 'left' | 'right';
+      x: number;
+      ys: number[];
+    }> = [];
+    Object.entries(slotsByNodeSide).forEach(([key, slots]) => {
+      const [id, side] = key.split(':') as [string, 'left' | 'right'];
+      const node = posMap[id];
+      if (!node) return;
+      const x = side === 'left' ? node.x - LEFT_STACK_OFFSET : nodeRightX(id);
+      const ordered = Object.entries(slots).sort(
+        ([idA, a], [idB, b]) => a.sortY - b.sortY || idA.localeCompare(idB),
+      );
+      const ys = ordered.map(([, slot], i) => {
+        const y = node.y + (i - (ordered.length - 1) / 2) * TERM_STEP;
+        slot.edgeKeys.forEach(([edgeKey, kind]) => {
+          if (kind === 'start') startMap[edgeKey] = { x, y };
+          else termYMap[edgeKey] = y;
+        });
+        return y;
       });
+      groups.push({ id, side, x, ys });
+    });
+    return { startMap, termYMap, groups };
+  }, [dataAndLinks.rawEdges, posMap, nodeRightX]);
+
+  // Routing of every edge. Vertical segments never run through a column's nodes
+  // or labels: they sit in the gap beside the target's column. Every column starts
+  // below the end of the one to its left, so the horizontal run along the source's
+  // row never meets another column's nodes either. Edges to the same target share a
+  // trunk; different nodes using the same gap get separate evenly spaced slots,
+  // always inside the gap.
+  const routes = useMemo(() => {
+    const columnXs = [...new Set(realNodes.map((n) => n.x))].sort(
+      (a, b) => a - b,
+    );
+    const columnRight = columnXs.map((x) =>
+      Math.max(
+        ...realNodes.filter((n) => n.x === x).map((n) => nodeRightX(n.id)),
+      ),
+    );
+    const columnLeft = columnXs.map((x) => x - LEFT_STACK_OFFSET);
+
+    // gap g lies between column g and column g + 1
+    const gapBounds = (g: number) => {
+      const start = columnRight[g] + CHANNEL_MARGIN;
+      const end =
+        g + 1 < columnXs.length
+          ? columnLeft[g + 1] - CHANNEL_MARGIN
+          : start + LAST_COLUMN_GAP;
+      return { start, end: Math.max(end, start) };
+    };
+
+    // who needs a vertical channel in each gap, and at what height
+    const targets: Array<{ key: string; gap: number; target: string }> = [];
+    const itemsByGap: Record<number, Map<string, number>> = {};
+    dataAndLinks.rawEdges?.forEach((e) => {
+      const src = posMap[e.source];
+      const tgt = posMap[e.target];
+      if (!src || !tgt) return;
+      const targetColumn = columnXs.indexOf(tgt.x);
+      const gap = tgt.x > src.x ? targetColumn - 1 : targetColumn;
+      if (gap < 0) return;
+      (itemsByGap[gap] ??= new Map()).set(`T:${e.target}`, tgt.y);
+      targets.push({ key: `${e.source}=>${e.target}`, gap, target: e.target });
+    });
+
+    const result: Record<string, number> = {};
+    targets.forEach(({ key, gap, target }) => {
+      const ordered = [...itemsByGap[gap].entries()].sort(
+        ([, a], [, b]) => a - b,
+      );
+      const index = ordered.findIndex(([k]) => k === `T:${target}`);
+      const { start, end } = gapBounds(gap);
+      result[key] =
+        start + ((index + 1) * (end - start)) / (ordered.length + 1);
     });
     return result;
-  }, [dataAndLinks.rawEdges, posMap]);
+  }, [dataAndLinks.rawEdges, posMap, realNodes, nodeRightX]);
 
   const handleMouseDown = useCallback(
     (e: React.MouseEvent) => {
@@ -180,50 +344,66 @@ const GraphView = ({ dictionary }: GraphViewType) => {
         </button>
       </div>
 
-      <svg
-        aria-hidden="true"
-        className="w-full h-full"
-      >
-        <g transform={`translate(${translate.x},${translate.y}) scale(${scale})`}>
+      <svg aria-hidden="true" className="w-full h-full">
+        <g
+          transform={`translate(${translate.x},${translate.y}) scale(${scale})`}
+        >
           {/* ── Edges ─────────────────────────────────────────────────────────
-              Each edge is a 5-segment orthogonal elbow:
-                child.x,child.y → H midX → V termY → H termX
+              Each edge is an orthogonal line: out of the child, along a vertical
+              channel in the gap beside the target's column, into the target. Edges
+              that skip columns run along a lane below the columns in between.
               termY is unique per sibling (centred around parentY with TERM_STEP
               spacing), so terminal markers stack visibly instead of overlapping.
-              The vertical segments naturally share the same midX channel, forming
-              the visual trunk seen in the reference.
+              Vertical segments sit in the gaps between columns (see routes), so they
+              never cross a node or label.
           ────────────────────────────────────────────────────────────────── */}
+          {/* One vertical bar per node side joining every connection on that side */}
+          {ports.groups.map((g) => {
+            const src = posMap[g.id];
+            if (!src) return null;
+            return (
+              <g key={`${g.id}-${g.side}`} stroke="#555555" strokeWidth={1.5}>
+                <line
+                  x1={g.x}
+                  y1={Math.min(...g.ys)}
+                  x2={g.x}
+                  y2={Math.max(...g.ys)}
+                />
+              </g>
+            );
+          })}
+
           {dataAndLinks.rawEdges?.map((edge, i) => {
             const src = posMap[edge.source];
             const tgt = posMap[edge.target];
             if (!src || !tgt) return null;
 
-            const termX = parentTerminalX(edge.target);
             const termY =
-              terminalYMap[`${edge.source}=>${edge.target}`] ?? tgt.y;
-            const color = edge.required ? REQUIRED_EDGE_COLOR : OPTIONAL_EDGE_COLOR;
+              ports.termYMap[`${edge.source}=>${edge.target}`] ?? tgt.y;
+            const color = edge.required
+              ? REQUIRED_EDGE_COLOR
+              : OPTIONAL_EDGE_COLOR;
 
-            const midX = (src.x + termX) / 2;
-            const dy = termY - src.y;
-            const signY = dy >= 0 ? 1 : -1;
-            const r = Math.min(
-              10,
-              Math.abs(dy) / 2,
-              Math.abs(src.x - midX),
-              Math.abs(midX - termX),
-            );
+            // Lines going left leave the left of the child and meet the right of
+            // the parent; lines going right leave the child's right and meet the
+            // parent's left. Same column: both ends on the right, looping out.
+            const goesRight = tgt.x > src.x;
+            const start = ports.startMap[`${edge.source}=>${edge.target}`];
+            const startX = start?.x ?? src.x;
+            const startY = start?.y ?? src.y;
+            const termX = goesRight
+              ? nodeLeftX(edge.target)
+              : nodeRightX(edge.target);
+            const channelX =
+              routes[`${edge.source}=>${edge.target}`] ?? (startX + termX) / 2;
 
-            const d =
-              dy === 0
-                ? `M ${src.x},${src.y} H ${termX}`
-                : [
-                    `M ${src.x},${src.y}`,
-                    `H ${midX + r}`,
-                    `Q ${midX},${src.y} ${midX},${src.y + signY * r}`,
-                    `V ${termY - signY * r}`,
-                    `Q ${midX},${termY} ${midX - r},${termY}`,
-                    `H ${termX}`,
-                  ].join(' ');
+            const corners: Point[] = [
+              { x: startX, y: startY },
+              { x: channelX, y: startY },
+              { x: channelX, y: termY },
+              { x: termX, y: termY },
+            ];
+            const d = roundedPath(corners);
 
             return (
               <g key={i}>
@@ -234,10 +414,10 @@ const GraphView = ({ dictionary }: GraphViewType) => {
                   strokeWidth={1.5}
                   strokeOpacity={0.85}
                 />
-                {/* Dot at child circle */}
+                {/* Dot where the line leaves the child */}
                 <circle
-                  cx={src.x}
-                  cy={src.y}
+                  cx={startX}
+                  cy={startY}
                   r={3}
                   fill={color}
                   opacity={0.85}
@@ -259,6 +439,7 @@ const GraphView = ({ dictionary }: GraphViewType) => {
           {realNodes.map((node) => {
             const color =
               CATEGORY_COLOR_MAP[node.category ?? ''] ?? DEFAULT_NODE_COLOR;
+            const Icon = CATEGORY_ICON_MAP[node.category ?? ''];
             return (
               <g key={node.id} transform={`translate(${node.x},${node.y})`}>
                 <circle
@@ -267,6 +448,15 @@ const GraphView = ({ dictionary }: GraphViewType) => {
                   stroke="#ffffff"
                   strokeWidth={2.5}
                 />
+                {Icon && (
+                  <Icon
+                    x={-ICON_SIZE / 2}
+                    y={-ICON_SIZE / 2}
+                    size={ICON_SIZE}
+                    color="#ffffff"
+                    aria-hidden="true"
+                  />
+                )}
                 <text
                   x={NODE_RADIUS + 6}
                   y={4}
