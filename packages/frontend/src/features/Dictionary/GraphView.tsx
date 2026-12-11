@@ -72,8 +72,14 @@ const DEFAULT_NODE_COLOR = '#9b9b9b';
 const REQUIRED_EDGE_COLOR = '#ca4400';
 const OPTIONAL_EDGE_COLOR = '#070707';
 const NODE_RADIUS = 10;
+// Space between a node's circle and its label, estimated label width per character,
+// and the space kept free after the label
+const LABEL_GAP = 6;
 const CHAR_WIDTH = 7.5;
 const LABEL_PAD = 10;
+const MARKER_RADIUS = 3;
+const MIN_SCALE = 0.2;
+const MAX_SCALE = 3;
 // Vertical gap between stacked terminal points on the same parent; a little less
 // than the 6px markers so neighbouring ones overlap slightly
 const TERM_STEP = 5;
@@ -85,14 +91,14 @@ const LAST_COLUMN_GAP = 60;
 const CHANNEL_MARGIN = 6;
 // Where connections on a node's left side stack in one vertical column,
 // measured left of the node centre
-const LEFT_STACK_OFFSET = NODE_RADIUS + 6;
+const LEFT_STACK_OFFSET = NODE_RADIUS + LABEL_GAP;
 const INITIAL_SCALE = 0.85;
 const INITIAL_TRANSLATE = { x: 80, y: 60 };
 
-//TODO list
-//hover upstreem only emphasis
-
 type Point = { x: number; y: number };
+
+const edgeKeyOf = (edge: { source: string; target: string }) =>
+  `${edge.source}=>${edge.target}`;
 
 /**
  * SVG path through the corners of an orthogonal polyline, with each corner
@@ -138,20 +144,17 @@ const GraphView = ({ dictionary }: GraphViewType) => {
   const [isPanning, setIsPanning] = useState(false);
   const panStart = useRef({ x: 0, y: 0 });
 
-  const realNodes = useMemo(
-    () => dataAndLinks.data.filter((n) => n.category && n.name),
-    [dataAndLinks.data],
-  );
+  const nodes = dataAndLinks.data;
 
   const posMap = useMemo(
     () =>
       Object.fromEntries(
-        dataAndLinks.data.map((n) => [
+        nodes.map((n) => [
           n.id,
           { x: n.x, y: n.y, name: n.name, category: n.category },
         ]),
       ),
-    [dataAndLinks.data],
+    [nodes],
   );
 
   // x just past the right end of a node's label
@@ -162,7 +165,7 @@ const GraphView = ({ dictionary }: GraphViewType) => {
       return (
         node.x +
         NODE_RADIUS +
-        6 +
+        LABEL_GAP +
         (node.name?.length ?? 0) * CHAR_WIDTH +
         LABEL_PAD
       );
@@ -207,7 +210,7 @@ const GraphView = ({ dictionary }: GraphViewType) => {
       const src = posMap[e.source];
       const tgt = posMap[e.target];
       if (!src || !tgt) return;
-      const edgeKey = `${e.source}=>${e.target}`;
+      const edgeKey = edgeKeyOf(e);
       // same column counts as the right side at both ends
       const srcSide = tgt.x < src.x ? 'left' : 'right';
       const tgtSide = tgt.x > src.x ? 'left' : 'right';
@@ -263,13 +266,9 @@ const GraphView = ({ dictionary }: GraphViewType) => {
   // trunk; different nodes using the same gap get separate evenly spaced slots,
   // always inside the gap.
   const routes = useMemo(() => {
-    const columnXs = [...new Set(realNodes.map((n) => n.x))].sort(
-      (a, b) => a - b,
-    );
+    const columnXs = [...new Set(nodes.map((n) => n.x))].sort((a, b) => a - b);
     const columnRight = columnXs.map((x) =>
-      Math.max(
-        ...realNodes.filter((n) => n.x === x).map((n) => nodeRightX(n.id)),
-      ),
+      Math.max(...nodes.filter((n) => n.x === x).map((n) => nodeRightX(n.id))),
     );
     const columnLeft = columnXs.map((x) => x - LEFT_STACK_OFFSET);
 
@@ -302,7 +301,7 @@ const GraphView = ({ dictionary }: GraphViewType) => {
       const item = goesRight ? `S:${e.source}>${tgt.x}` : `T:${e.target}`;
       const map = (itemsByGap[gap] ??= new Map());
       map.set(item, goesRight ? Math.min(map.get(item) ?? 0, -tgt.y) : tgt.y);
-      items.push({ key: `${e.source}=>${e.target}`, gap, item });
+      items.push({ key: edgeKeyOf(e), gap, item });
     });
 
     const result: Record<string, number> = {};
@@ -316,7 +315,7 @@ const GraphView = ({ dictionary }: GraphViewType) => {
         start + ((index + 1) * (end - start)) / (ordered.length + 1);
     });
     return result;
-  }, [dataAndLinks.rawEdges, posMap, realNodes, nodeRightX]);
+  }, [dataAndLinks.rawEdges, posMap, nodes, nodeRightX]);
 
   const handleMouseDown = useCallback(
     (e: React.MouseEvent) => {
@@ -346,11 +345,15 @@ const GraphView = ({ dictionary }: GraphViewType) => {
 
   const handleWheel = useCallback((e: React.WheelEvent) => {
     e.preventDefault();
-    setScale((s) => Math.max(0.2, Math.min(3, s * (1 - e.deltaY * 0.001))));
+    setScale((s) =>
+      Math.max(MIN_SCALE, Math.min(MAX_SCALE, s * (1 - e.deltaY * 0.001))),
+    );
   }, []);
 
-  const zoomIn = () => setScale((s) => Math.min(3, +(s + 0.1).toFixed(2)));
-  const zoomOut = () => setScale((s) => Math.max(0.2, +(s - 0.1).toFixed(2)));
+  const zoomIn = () =>
+    setScale((s) => Math.min(MAX_SCALE, +(s + 0.1).toFixed(2)));
+  const zoomOut = () =>
+    setScale((s) => Math.max(MIN_SCALE, +(s - 0.1).toFixed(2)));
   const reset = () => {
     setScale(INITIAL_SCALE);
     setTranslate(INITIAL_TRANSLATE);
@@ -390,40 +393,30 @@ const GraphView = ({ dictionary }: GraphViewType) => {
         >
           {/* ── Edges ─────────────────────────────────────────────────────────
               Each edge is an orthogonal line: out of the child, along a vertical
-              channel in the gap beside the target's column, into the target. Edges
-              that skip columns run along a lane below the columns in between.
-              termY is unique per sibling (centred around parentY with TERM_STEP
-              spacing), so terminal markers stack visibly instead of overlapping.
-              Vertical segments sit in the gaps between columns (see routes), so they
-              never cross a node or label.
+              channel in the gap beside a column (see routes), along the parent's
+              row, into the parent. The channels never cross a node or label.
+              Connections on one side of a node are joined by one vertical bar, and
+              each ends in a dot at its own y (see ports).
           ────────────────────────────────────────────────────────────────── */}
-          {/* One vertical bar per node side joining every connection on that side */}
-          {ports.groups.map((g) => {
-            const src = posMap[g.id];
-            if (!src) return null;
-            return (
-              <g
-                key={`${g.id}-${g.side}`}
-                stroke={OPTIONAL_EDGE_COLOR}
-                strokeWidth={1.5}
-              >
-                <line
-                  x1={g.x}
-                  y1={Math.min(...g.ys)}
-                  x2={g.x}
-                  y2={Math.max(...g.ys)}
-                />
-              </g>
-            );
-          })}
+          {ports.groups.map((g) => (
+            <line
+              key={`${g.id}-${g.side}`}
+              x1={g.x}
+              y1={Math.min(...g.ys)}
+              x2={g.x}
+              y2={Math.max(...g.ys)}
+              stroke={OPTIONAL_EDGE_COLOR}
+              strokeWidth={1.5}
+            />
+          ))}
 
           {dataAndLinks.rawEdges?.map((edge, i) => {
             const src = posMap[edge.source];
             const tgt = posMap[edge.target];
             if (!src || !tgt) return null;
 
-            const termY =
-              ports.termYMap[`${edge.source}=>${edge.target}`] ?? tgt.y;
+            const edgeKey = edgeKeyOf(edge);
+            const termY = ports.termYMap[edgeKey] ?? tgt.y;
             const color = edge.required
               ? REQUIRED_EDGE_COLOR
               : OPTIONAL_EDGE_COLOR;
@@ -432,14 +425,13 @@ const GraphView = ({ dictionary }: GraphViewType) => {
             // the parent; lines going right leave the child's right and meet the
             // parent's left. Same column: both ends on the right, looping out.
             const goesRight = tgt.x > src.x;
-            const start = ports.startMap[`${edge.source}=>${edge.target}`];
+            const start = ports.startMap[edgeKey];
             const startX = start?.x ?? src.x;
             const startY = start?.y ?? src.y;
             const termX = goesRight
               ? nodeLeftX(edge.target)
               : nodeRightX(edge.target);
-            const channelX =
-              routes[`${edge.source}=>${edge.target}`] ?? (startX + termX) / 2;
+            const channelX = routes[edgeKey] ?? (startX + termX) / 2;
 
             const corners: Point[] = [
               { x: startX, y: startY },
@@ -458,28 +450,26 @@ const GraphView = ({ dictionary }: GraphViewType) => {
                   strokeWidth={1.5}
                   strokeOpacity={0.85}
                 />
-                {/* Dot where the line leaves the child */}
-                <circle
-                  cx={startX}
-                  cy={startY}
-                  r={3}
-                  fill={color}
-                  opacity={0.85}
-                />
-                {/* Dot where the line meets the parent */}
-                <circle
-                  cx={termX}
-                  cy={termY}
-                  r={3}
-                  fill={color}
-                  opacity={0.85}
-                />
+                {/* dots where the line leaves the child and meets the parent */}
+                {[
+                  { x: startX, y: startY },
+                  { x: termX, y: termY },
+                ].map((dot, end) => (
+                  <circle
+                    key={end}
+                    cx={dot.x}
+                    cy={dot.y}
+                    r={MARKER_RADIUS}
+                    fill={color}
+                    opacity={0.85}
+                  />
+                ))}
               </g>
             );
           })}
 
           {/* Nodes rendered on top */}
-          {realNodes.map((node) => {
+          {nodes.map((node) => {
             const color =
               CATEGORY_COLOR_MAP[node.category ?? ''] ?? DEFAULT_NODE_COLOR;
             const Icon = CATEGORY_ICON_MAP[node.category ?? ''] ?? DefaultIcon;
@@ -503,7 +493,7 @@ const GraphView = ({ dictionary }: GraphViewType) => {
                   aria-hidden="true"
                 />
                 <text
-                  x={NODE_RADIUS + 6}
+                  x={NODE_RADIUS + LABEL_GAP}
                   y={4}
                   fontSize={13}
                   fill="#333333"
