@@ -1,11 +1,11 @@
 import React, { useMemo, useState } from 'react';
 import { useDeepCompareEffect, useDeepCompareMemo } from 'use-deep-compare';
-import { Bucket } from '@gen3/core';
+import type { Bucket } from '@gen3/core';
 import CDaveHistogram from './CDaveHistogram';
 import CDaveTable from './CDaveTable';
 import CardControls from './CardControls';
 import CategoricalBinningModal from '../CategoricalBinningModal';
-import {
+import type {
   CategoricalBins,
   ChartTypes,
   ClinicalDataFacetProps,
