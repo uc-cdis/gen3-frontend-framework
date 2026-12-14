@@ -348,9 +348,13 @@ export const testStudyConfig = {
 export const discoveryConfigTestTags = {
   minimalFieldMapping: { uid: '_hdp_uid' },
   features: { authorization: { enabled: false } },
+  variableMetadataFieldName: 'variable_level_metadata',
   exportToWorkspace: {
     enableDownloadManifest: true,
     manifestFieldName: '__manifest',
+    enableDownloadStudyMetadata: true,
+    studyMetadataFieldName: 'study_metadata',
+    enableDownloadVariableMetadata: true,
   },
   tags: {
     tagCategories: [

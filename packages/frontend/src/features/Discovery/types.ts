@@ -52,6 +52,10 @@ export interface DiscoveryDataLoaderProps extends Record<string, unknown> {
   discoveryConfig: DiscoveryIndexConfig;
   selectedFieldsForSearchIndexing?: string[];
   searchMode?: SearchMode;
+  guidType?: string;
+  maxStudies?: number;
+  studyField?: string;
+  selectedAccessLevels?: number[];
 }
 
 export interface DataRequestStatus {
@@ -96,7 +100,7 @@ export interface AdvancedSearchFilters {
 
 export interface SearchKV {
   key: string;
-  value: unknown;
+  value: string;
 }
 
 export const isSearchKV = (obj: unknown): obj is SearchKV => {
