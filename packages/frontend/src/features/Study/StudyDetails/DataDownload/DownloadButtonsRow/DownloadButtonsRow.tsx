@@ -23,9 +23,7 @@ import isManifestDataMissing from '../Utils/isManifestDataMissing';
 import handleRedirectFromDiscoveryDetailsToLoginClick from '../Utils/handleRedirectFromDiscoveryDetailsToLoginClick';
 import { AccessLevel } from '../../../../../utils';
 import DownloadAllAsZipButton from '../../../../Discovery/ActionBar/DownloadAsZipButton';
-import type { ExportSelectionActionButton } from '../../../../Discovery/types';
-
-type ZipActionButton = Extract<ExportSelectionActionButton, { type: 'zip' }>;
+import type { ZipExportActionButton } from '../../../../Discovery/types';
 
 export interface DownloadButtonsRowProps {
   readonly data: JSONObject;
@@ -121,7 +119,7 @@ const DownloadButtonsRow = ({ data }: DownloadButtonsRowProps) => {
   /* Download All Files Logic: submits the study's manifest as a sower zip job */
   const exportFromDiscovery = discoveryConfig.features.exportFromDiscovery;
   const zipExportButton = exportFromDiscovery?.buttons.find(
-    (button): button is ZipActionButton => button.type === 'zip',
+    (button): button is ZipExportActionButton => button.type === 'zip',
   );
   const zipExportDataFields: ExportDatasetFields | undefined =
     exportFromDiscovery?.exportDataFields ??
@@ -135,7 +133,7 @@ const DownloadButtonsRow = ({ data }: DownloadButtonsRowProps) => {
   const downloadAllFilesManifestMissing = zipExportDataFields
     ? isManifestDataMissing(data, zipExportDataFields.dataObjectField)
     : true;
-  const downloadAllFilesButtonConfig: ZipActionButton = {
+  const downloadAllFilesButtonConfig: ZipExportActionButton = {
     ...zipExportButton,
     type: 'zip',
     label: 'Download All Files',

@@ -1,7 +1,7 @@
 import React from 'react';
 import type { ButtonProps } from '@mantine/core';
 import type { ExportActionButtonProps } from './types';
-import type { ExportSelectionActionButton } from '../types';
+import type { ZipExportActionButton } from '../types';
 import SubmitSowerJobButton from '../../Sower/actions/SubmitSowerJobButton';
 import generateFilenameWithoutPrefix from '../../../utils/generateFilenameWithoutPrefix';
 import { getDisabledState, processZipFileMetadata } from './utils';
@@ -14,10 +14,7 @@ const DownloadAllAsZipButton = ({
   exportDataFields,
   size,
   variant,
-}: ExportActionButtonProps<
-  Record<string, unknown>,
-  Extract<ExportSelectionActionButton, { type: 'zip' }>
-> &
+}: ExportActionButtonProps<Record<string, unknown>, ZipExportActionButton> &
   Pick<ButtonProps, 'size' | 'variant'>) => {
   const { dataObjectField, datasetIdField } = exportDataFields;
   const { isAuthenticated } = useIsAuthenticated();

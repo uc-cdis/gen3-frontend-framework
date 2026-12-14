@@ -173,6 +173,11 @@ export type ExportSelectionActionButton = ActionButtonConfig &
     | { type: 'exportToWorkspace' | 'addToDataLibrary'; params?: undefined }
   );
 
+export type ZipExportActionButton = Extract<
+  ExportSelectionActionButton,
+  { type: 'zip' }
+>;
+
 export interface SearchBar {
   enabled: boolean;
   inputSubtitle: string;
