@@ -51,6 +51,7 @@ packages/sampleCommons/config/brh
 packages/sampleCommons/config/vectis
 /packages/frontend/.rollup.cache/
 /packages/sampleCommons/.swc/
+/packages/sampleCommons/AGENTS.md
 
 # emacs save files: not sure who uses emacs anymore
 *~
