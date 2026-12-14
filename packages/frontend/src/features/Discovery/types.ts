@@ -22,7 +22,7 @@ import type { DataAuthorization } from '../../utils';
 import type { Gen3AppConfigData } from '../../lib/content/types';
 import type { SearchMode } from './constants';
 import type { ActionButtonConfig } from '../../components/Buttons/types';
-import { AuthzEntry } from '../../lib/authz/type';
+import type { AuthzEntry } from '../../lib/authz/type';
 
 interface KeywordSearch {
   keywords?: string[];
@@ -46,7 +46,7 @@ export interface CategoryObject {
   color: string;
 }
 
-export interface DiscoveryDataLoaderProps extends Record<string, any> {
+export interface DiscoveryDataLoaderProps extends Record<string, unknown> {
   pagination: MetadataPaginationParams;
   searchTerms: SearchTerms;
   discoveryConfig: DiscoveryIndexConfig;
@@ -96,7 +96,7 @@ export interface AdvancedSearchFilters {
 
 export interface SearchKV {
   key: string;
-  value: any;
+  value: unknown;
 }
 
 export const isSearchKV = (obj: unknown): obj is SearchKV => {
