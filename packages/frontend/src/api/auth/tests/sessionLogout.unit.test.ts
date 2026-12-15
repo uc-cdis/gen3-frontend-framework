@@ -3,6 +3,7 @@ import sessionLogout from '../sessionLogout';
 
 jest.mock('@gen3/core/server', () => ({
   GEN3_FENCE_SERVICE: 'https://fence.example.com',
+  GEN3_FENCE_API: 'https://commons.example.com/user',
 }));
 
 type ResponseBody = { success?: string; error?: string; redirect?: string };
@@ -132,6 +133,23 @@ describe('sessionLogout API', () => {
       success: 'success',
       redirect: idpLogout,
     });
+  });
+
+  it("ignores Fence's plain redirect to next on its own origin", async () => {
+    global.fetch = jest
+      .fn()
+      .mockResolvedValue(fenceRedirect('https://commons.example.com/'));
+    const request = {
+      method: 'POST',
+      headers: {},
+      cookies: {},
+      body: { next: '/' },
+    } as unknown as NextApiRequest;
+    const response = makeResponse();
+
+    await sessionLogout(request, response);
+
+    expect(response.json).toHaveBeenCalledWith({ success: 'success' });
   });
 
   it.each([

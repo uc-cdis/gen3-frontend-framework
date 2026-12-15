@@ -19,6 +19,14 @@ const postLogoutPath = (body: unknown): string | undefined => {
   return next;
 };
 
+const originOf = (url: string): string | undefined => {
+  try {
+    return new URL(url).origin;
+  } catch {
+    return undefined;
+  }
+};
+
 export default async function (req: NextApiRequest, res: NextApiResponse) {
   if (req.method !== 'POST') {
     res.setHeader('Allow', 'POST');
@@ -64,7 +72,17 @@ export default async function (req: NextApiRequest, res: NextApiResponse) {
       fenceResponse.status === 302
         ? fenceResponse.headers?.get('location')
         : null;
-    if (location && /^https?:\/\//i.test(location)) {
+    // Fence also answers with a redirect to `next` itself, resolved against its
+    // own root URL (e.g. the remote commons when developing against one). That
+    // is not an IdP logout, so a Location on Fence's own public origin is left
+    // for the client to handle. GEN3_FENCE_API is the public URL; FENCE_API may
+    // be the internal service URL, which Fence never redirects to.
+    const fenceOrigin = originOf(GEN3_FENCE_API);
+    if (
+      location &&
+      /^https?:\/\//i.test(location) &&
+      !(fenceOrigin && originOf(location) === fenceOrigin)
+    ) {
       redirect = location;
     }
   } catch (error: unknown) {
