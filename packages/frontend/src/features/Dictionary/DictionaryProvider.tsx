@@ -2,6 +2,8 @@ import type { ReactNode } from 'react';
 import React, { createContext, useMemo, useState } from 'react';
 import type {
   DictionaryProps,
+  DictionaryCategory,
+  DictionaryEntry,
   DictionarySearchDocument,
   DataDictionary,
 } from './types';
@@ -16,7 +18,7 @@ import { KEY_FOR_SEARCH_HISTORY, MAX_SEARCH_HISTORY } from './constants';
 interface DictionaryProviderValue extends DictionaryProps {
   setPropertyDetails: React.Dispatch<React.SetStateAction<JSONObject>>;
   propertyDetails: JSONObject;
-  categories: any;
+  categories: DictionaryCategory<DictionaryEntry[]>;
   documents: Array<DictionarySearchDocument>;
   visibleCategories: string[];
   dictionary: DataDictionary;
@@ -33,19 +35,13 @@ const DictionaryContext = createContext<DictionaryProviderValue>({
   dictionary: {},
   setPropertyDetails: () => null,
   propertyDetails: {} as JSONObject,
-  categories: [],
+  categories: {},
   documents: [],
   visibleCategories: [],
 });
 
 const useDictionaryContext = () => {
-  const context = React.useContext(DictionaryContext);
-  if (context === undefined) {
-    throw Error(
-      'Discovery must be used  must be used inside of a DiscoveryContext',
-    );
-  }
-  return context;
+  return React.useContext(DictionaryContext);
 };
 
 interface DictionaryProviderProps extends DictionaryProps {
@@ -83,10 +79,10 @@ const DictionaryProvider = ({
 
   const documents = useMemo<Array<DictionarySearchDocument>>(
     () =>
-      Object.values(categories).flatMap((nodes: any) =>
-        nodes.flatMap((d: any) =>
-          Object.keys(d?.properties ?? {}).map((key) => {
-            const { description, type, term, anyOf } = d.properties[key];
+      Object.values(categories).flatMap((nodes) =>
+        nodes.flatMap((d) =>
+          Object.entries(d.properties ?? {}).map(([key, property]) => {
+            const { description, type, term, anyOf } = property;
             return {
               rootCategory: d.category,
               category: d.id,
@@ -95,7 +91,7 @@ const DictionaryProvider = ({
               description:
                 description ??
                 term?.description ??
-                anyOf?.[1]?.properties?.id?.term?.description ??
+                anyOf?.at(1)?.properties?.id?.term?.description ??
                 '',
               type: type ?? anyOf?.[0]?.type ?? '', // TODO add additional types
             };
@@ -109,7 +105,7 @@ const DictionaryProvider = ({
     () => ({
       dictionary: processedDictionary,
       config,
-      dictionaryVersion: dictionaryVersion ?? config?.version,
+      dictionaryVersion: dictionaryVersion ?? config.version,
       setPropertyDetails,
       propertyDetails,
       categories,

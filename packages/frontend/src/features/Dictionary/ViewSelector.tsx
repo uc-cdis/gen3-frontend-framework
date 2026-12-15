@@ -15,11 +15,8 @@ interface ViewSelectorProps {
 }
 const ViewSelector = ({ view, setView }: ViewSelectorProps) => {
   return (
-    <div
-      role="group"
-      aria-label="Dictionary view"
-      className="flex justify-center border-b-2 border-0 border-base-light py-10"
-    >
+    <fieldset className="m-0 flex min-w-0 justify-center border-0 border-b-2 border-base-light px-0 py-10">
+      <legend className="sr-only">Dictionary view</legend>
       <button
         aria-pressed={view === 'table'}
         className={SelectedStyle(view === 'table')}
@@ -34,7 +31,7 @@ const ViewSelector = ({ view, setView }: ViewSelectorProps) => {
       >
         Graph View
       </button>
-    </div>
+    </fieldset>
   );
 };
 

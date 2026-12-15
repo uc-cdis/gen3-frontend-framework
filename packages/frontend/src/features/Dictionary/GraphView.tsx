@@ -67,6 +67,12 @@ const INITIAL_SCALE = 0.85;
 const INITIAL_TRANSLATE = { x: 80, y: 60 };
 
 type Point = { x: number; y: number };
+type NodePosition = {
+  x: number;
+  y: number;
+  name?: string;
+  category?: string;
+};
 
 const edgeKeyOf = (edge: { source: string; target: string }) =>
   `${edge.source}=>${edge.target}`;
@@ -129,7 +135,7 @@ const GraphView = ({
 
   const nodes = dataAndLinks.data;
 
-  const posMap = useMemo(
+  const posMap = useMemo<Record<string, NodePosition | undefined>>(
     () =>
       Object.fromEntries(
         nodes.map((n) => [
@@ -166,9 +172,11 @@ const GraphView = ({
     }`;
   }, [selection, selectedNodeId, posMap]);
 
+  // the position of the selected node (the selection only exists for a known node)
+  const selectedPosition = selectedNodeId ? posMap[selectedNodeId] : undefined;
   const selectedNode =
-    selection && selectedNodeId
-      ? { ...posMap[selectedNodeId], id: selectedNodeId }
+    selectedNodeId && selectedPosition
+      ? { ...selectedPosition, id: selectedNodeId }
       : null;
 
   // x just past the right end of a node's label
@@ -214,7 +222,7 @@ const GraphView = ({
       slot.edgeKeys.push([edgeKey, kind]);
     };
 
-    dataAndLinks.rawEdges?.forEach((e) => {
+    dataAndLinks.rawEdges.forEach((e) => {
       const src = posMap[e.source];
       const tgt = posMap[e.target];
       if (!src || !tgt) return;
@@ -237,8 +245,8 @@ const GraphView = ({
       );
     });
 
-    const startMap: Record<string, { x: number; y: number }> = {};
-    const termYMap: Record<string, number> = {};
+    const startMap: Record<string, Point | undefined> = {};
+    const termYMap: Record<string, number | undefined> = {};
     const groups: Array<{
       id: string;
       side: 'left' | 'right';
@@ -304,7 +312,7 @@ const GraphView = ({
     // who needs a vertical channel in each gap, and at what height
     const items: Array<{ key: string; gap: number; item: string }> = [];
     const itemsByGap: Record<number, Map<string, number>> = {};
-    dataAndLinks.rawEdges?.forEach((e) => {
+    dataAndLinks.rawEdges.forEach((e) => {
       const src = posMap[e.source];
       const tgt = posMap[e.target];
       if (!src || !tgt) return;
@@ -455,15 +463,16 @@ const GraphView = ({
       return;
     }
     if (e.target !== e.currentTarget) return;
-    const pan: Record<string, Point> = {
+    const pan: Partial<Record<string, Point>> = {
       ArrowLeft: { x: KEY_PAN_STEP, y: 0 },
       ArrowRight: { x: -KEY_PAN_STEP, y: 0 },
       ArrowUp: { x: 0, y: KEY_PAN_STEP },
       ArrowDown: { x: 0, y: -KEY_PAN_STEP },
     };
-    if (pan[e.key]) {
+    const step = pan[e.key];
+    if (step) {
       e.preventDefault();
-      setTranslate((t) => ({ x: t.x + pan[e.key].x, y: t.y + pan[e.key].y }));
+      setTranslate((t) => ({ x: t.x + step.x, y: t.y + step.y }));
     } else if (e.key === '+' || e.key === '=') {
       zoomIn();
     } else if (e.key === '-' || e.key === '_') {
@@ -586,9 +595,8 @@ const GraphView = ({
   }, [ports, edgeShapes, selection]);
 
   return (
-    <div
+    <section
       ref={containerRef}
-      role="region"
       aria-label="Data dictionary graph view"
       aria-describedby={instructionsId}
       tabIndex={0}
@@ -607,33 +615,38 @@ const GraphView = ({
         keys to move the graph, plus and minus to zoom, 0 to reset the view and
         Escape to clear the selection.
       </p>
-      <div role="status" className="sr-only">
-        {announcement}
-      </div>
+      <output className="sr-only">{announcement}</output>
 
-      <div
-        role="group"
-        aria-label="Graph view controls"
-        className="absolute top-4 left-4 z-10 flex flex-col gap-1"
+      <fieldset
+        className="absolute top-4 left-4 z-10 m-0 flex min-w-0 flex-col gap-1 border-0 p-0"
         onMouseDown={(e) => e.stopPropagation()}
         onClick={(e) => e.stopPropagation()}
       >
-        <button onClick={reset} className={btnClass} title="Reset view">
+        <legend className="sr-only">Graph view controls</legend>
+        <button
+          onClick={reset}
+          className={btnClass}
+          title="Reset view"
+        >
           <span aria-hidden="true">⤢</span>
         </button>
-        <button onClick={zoomIn} className={btnClass} title="Zoom in">
+        <button
+          onClick={zoomIn}
+          className={btnClass}
+          title="Zoom in"
+        >
           <span aria-hidden="true">+</span>
         </button>
-        <button onClick={zoomOut} className={btnClass} title="Zoom out">
+        <button
+          onClick={zoomOut}
+          className={btnClass}
+          title="Zoom out"
+        >
           <span aria-hidden="true">−</span>
         </button>
-      </div>
+      </fieldset>
 
-      <svg
-        role="group"
-        aria-label="Data dictionary graph"
-        className="w-full h-full"
-      >
+      <svg aria-label="Data dictionary graph" className="w-full h-full">
         <g
           transform={`translate(${translate.x},${translate.y}) scale(${scale})`}
         >
@@ -695,7 +708,7 @@ const GraphView = ({
           }}
         />
       ) : null}
-    </div>
+    </section>
   );
 };
 

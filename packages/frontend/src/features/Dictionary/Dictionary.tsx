@@ -132,7 +132,7 @@ const Dictionary = () => {
         className="w-1/4 overflow-auto p-4"
       >
         <div className="h-full">
-          {config?.showGraph ? (
+          {config.showGraph ? (
             <ViewSelector view={view} setView={setView} />
           ) : null}
           <span>
@@ -152,7 +152,7 @@ const Dictionary = () => {
               propertiesOpen={propertiesOpen}
               onToggleProperties={() => setPropertiesOpen((open) => !open)}
               onDownloadTemplates={
-                config?.showDownloads && templateNodeIds.length > 0
+                config.showDownloads && templateNodeIds.length > 0
                   ? handleDownloadTemplates
                   : undefined
               }
@@ -167,7 +167,7 @@ const Dictionary = () => {
         ref={scrollableRef as React.Ref<HTMLDivElement>}
       >
         <div className="h-full">
-          {config?.showGraph ? (
+          {config.showGraph ? (
             <Tabs value={view} keepMounted={false} className="h-full">
               <Tabs.Panel value="table" className="p-4">
                 {categoryPanelTable}

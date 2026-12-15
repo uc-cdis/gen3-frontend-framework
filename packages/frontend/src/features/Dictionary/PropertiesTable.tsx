@@ -119,41 +119,30 @@ const PropertiesTable = ({
         header: 'Description',
       },
     ];
-  }, []);
+  }, [category, subCategory, appendRef]);
 
   const tableData = useMemo(() => {
-    const keys = properties ? Object.keys(properties ?? {}) : [];
-    return keys.length
-      ? keys.map((k) => {
-          if (!properties || !Object.keys(properties).includes(k))
-            return {
-              property: '',
-              type: [],
-              required: 'No',
-              description: '',
-              property_id: k,
-            } as PropertyTableRowData;
-          const row = properties[k];
-          return {
-            property_id: k,
-            property: k
-              .split('_')
-              .map((name) => capitalize(name))
-              .join(' '),
-            type: Object.keys(row).includes('anyOf')
-              ? row.anyOf?.map(({ type }) => type)
-              : Object.keys(row).includes('oneOf')
-                ? row.oneOf?.map(({ type }) => type)
-                : Object.keys(row).includes('enum')
-                  ? row.enum
-                  : [row.type],
-            required: required?.includes(k) ? 'Required' : 'No',
-            description:
-              row?.description ?? row?.term?.description ?? 'No Description',
-          } as PropertyTableRowData;
-        })
-      : ([] as PropertyTableRowData[]);
-  }, []);
+    return Object.keys(properties).map((k) => {
+      const row = properties[k];
+      return {
+        property_id: k,
+        property: k
+          .split('_')
+          .map((name) => capitalize(name))
+          .join(' '),
+        type: Object.keys(row).includes('anyOf')
+          ? row.anyOf?.map(({ type }) => type)
+          : Object.keys(row).includes('oneOf')
+            ? row.oneOf?.map(({ type }) => type)
+            : Object.keys(row).includes('enum')
+              ? row.enum
+              : [row.type],
+        required: required?.includes(k) ? 'Required' : 'No',
+        description:
+          row.description ?? row.term?.description ?? 'No Description',
+      } as PropertyTableRowData;
+    });
+  }, [properties, required]);
   const table = useMantineReactTable<PropertyTableRowData>({
     columns,
     data: tableData,

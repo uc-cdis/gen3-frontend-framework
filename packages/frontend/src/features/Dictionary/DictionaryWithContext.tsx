@@ -16,9 +16,7 @@ const DictionaryWithContext = ({ config }: DictionaryProps) => {
 
   useEffect(() => {
     if (isSuccess) {
-      const dictionary = removeUnusedFieldsFromDictionaryObject(
-        data as unknown as Record<string, any>,
-      );
+      const dictionary = removeUnusedFieldsFromDictionaryObject(data);
       setDictionary(dictionary);
     }
   }, [data, isSuccess]);

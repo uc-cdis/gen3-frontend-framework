@@ -5,12 +5,13 @@ import type {
   DictionaryEntry,
 } from './types';
 
-interface linkProps extends DDLink, DDLinkWithSubgroup {}
+interface linkProps
+  extends DDLink, Partial<Omit<DDLinkWithSubgroup, 'required'>> {}
 
 interface nodeLinkListProps extends linkProps {
   source: nodesDictionaryEntry;
   target: nodesDictionaryEntry;
-  exists: number;
+  exists?: number;
 }
 
 interface nodeExtendedPropsLinksRequiered extends nodesDictionaryEntry {
@@ -30,8 +31,11 @@ interface createNodesAndEdgesProps {
 }
 
 interface nameEdgesInProps {
-  [key: string]: nodeLinkListProps[];
+  [key: string]: nodeLinkListProps[] | undefined;
 }
+
+/** the ids of a node and all of its descendants, for every node */
+type Hierarchy = Map<string, Set<string>>;
 
 /**
  * Get subgroup links from link
@@ -144,7 +148,7 @@ export function createNodesAndEdges(
       // add link subgroups to the edge list
       (list: nodeLinkListProps[], link) => {
         let result = list;
-        if (link.target) {
+        if (link.target_type in nameToNode) {
           // "subgroup" link entries in dictionary are not links themselves ...
           result.push(link);
         }
@@ -158,10 +162,7 @@ export function createNodesAndEdges(
     )
     .filter(
       // target type exist and is not in hide list
-      (link) =>
-        link.target &&
-        link.target.id in nameToNode &&
-        !(link.target.id in hideDb),
+      (link) => link.target_type in nameToNode && !(link.target_type in hideDb),
     )
     .map((link) => {
       // decorate each link with its "exists" count if available
@@ -230,19 +231,19 @@ export function findRoot(
 function getTreeHierarchyHelper(
   node: string,
   name2EdgesIn: nameEdgesInProps,
-  hierarchy: Map<any, any>,
+  hierarchy: Hierarchy,
 ) {
-  const descendants = new Set();
+  const descendants = new Set<string>();
   descendants.add(node);
   hierarchy.set(node, descendants);
-  name2EdgesIn[node].forEach((edge) => {
+  (name2EdgesIn[node] ?? []).forEach((edge) => {
     const sourceName =
       typeof edge.source === 'object' ? edge.source.id : edge.source;
     if (!hierarchy.get(sourceName)) {
       // don't want to visit node again
       hierarchy = getTreeHierarchyHelper(sourceName, name2EdgesIn, hierarchy);
       descendants.add(sourceName);
-      hierarchy.get(sourceName).forEach((n: any) => {
+      hierarchy.get(sourceName)?.forEach((n) => {
         descendants.add(n);
       });
     }
@@ -329,7 +330,7 @@ export function nodesBreadthFirst(
     name2EdgesIn[root] = [];
   }
 
-  const name2ActualLvl: { [key: string]: number } = {};
+  const name2ActualLvl: { [key: string]: number | undefined } = {};
   const hierarchy = getTreeHierarchy(root, name2EdgesIn);
   // Run through this once to determine the actual level of each node
   for (let head = 0; head < queue.length; head += 1) {
@@ -338,13 +339,13 @@ export function nodesBreadthFirst(
     if (name2ActualLvl[query] === undefined) {
       name2ActualLvl[query] = level;
     }
-    name2EdgesIn[query].forEach((edge) => {
+    (name2EdgesIn[query] ?? []).forEach((edge) => {
       // At some point the d3 force layout converts edge.source
       //   and edge.target into node references ...
       const sourceName =
         typeof edge.source === 'object' ? edge.source.id : edge.source;
       if (name2EdgesIn[sourceName]) {
-        const isAncestor = hierarchy.get(sourceName).has(query);
+        const isAncestor = hierarchy.get(sourceName)?.has(query);
         // only push node if it is not an ancestor of the current node, or else --> cycle
         if (!isAncestor) {
           queue.push({ query: sourceName, level: level + 1 });
@@ -368,7 +369,7 @@ export function nodesBreadthFirst(
     }
     result.treeLevel2Names[level].push(query);
     result.name2Level[query] = level;
-    name2EdgesIn[query].forEach((edge) => {
+    (name2EdgesIn[query] ?? []).forEach((edge) => {
       // At some point the d3 force layout converts edge.source
       //   and edge.target into node references ...
       const sourceName =
@@ -423,7 +424,7 @@ export function mergeLoneColumns(
   let moved = true;
   while (moved) {
     moved = false;
-    const columnOf: { [key: string]: number } = {};
+    const columnOf: { [key: string]: number | undefined } = {};
     columns.forEach((column, index) =>
       column.forEach((id) => {
         columnOf[id] = index;
@@ -435,7 +436,10 @@ export function mergeLoneColumns(
       const id = columns[index][0];
       const targetColumns = (targetsOf[id] ?? [])
         .map((targetId) => columnOf[targetId])
-        .filter((column) => column !== undefined && column !== index);
+        .filter(
+          (column): column is number =>
+            column !== undefined && column !== index,
+        );
       if (targetColumns.length === 0) continue;
 
       // left of the leftmost target, but never into the first column
@@ -481,7 +485,7 @@ export function arrangeColumns(
 
   const idOf = (node: nodeLinkListProps['source']) =>
     typeof node === 'object' ? node.id : node;
-  const columnOf: Record<string, number> = {};
+  const columnOf: Record<string, number | undefined> = {};
   columns.forEach((column, c) =>
     column.forEach((id) => {
       columnOf[id] = c;
@@ -499,16 +503,16 @@ export function arrangeColumns(
   });
 
   // 1. hubs
-  const moves: Record<string, number> = {};
+  const moves: Record<string, number | undefined> = {};
   const hubs = new Set<string>();
   Object.entries(targetsOf).forEach(([id, targets]) => {
     const own = columnOf[id];
-    if (own === 0) return;
-    const right = targets.filter((t) => columnOf[t] >= own).length;
+    if (own === undefined || own === 0) return;
+    const right = targets.filter((t) => (columnOf[t] ?? -1) >= own).length;
     if (right < HUB_SHARE * targets.length) return;
     const destination = Math.max(
       1,
-      Math.min(...targets.map((t) => columnOf[t])) - 1,
+      Math.min(...targets.map((t) => columnOf[t] ?? Infinity)) - 1,
     );
     if (destination < own) {
       moves[id] = destination;
@@ -534,7 +538,9 @@ export function arrangeColumns(
     column.filter((id) => moves[id] === undefined || moves[id] === c),
   );
   Object.entries(moves).forEach(([id, destination]) => {
-    if (destination !== columnOf[id]) arranged[destination].push(id);
+    if (destination !== undefined && destination !== columnOf[id]) {
+      arranged[destination].push(id);
+    }
   });
   const result = mergeLoneColumns(
     arranged.filter((column, c) => c === 0 || column.length > 0),

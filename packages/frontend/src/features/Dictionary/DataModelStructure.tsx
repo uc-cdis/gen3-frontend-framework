@@ -42,7 +42,7 @@ const DataModelStructure = ({
       aria-label="Data model structure"
       className="mt-4 rounded border border-solid border-base-light bg-base-max"
     >
-      <h3 className="m-0 border-0 border-b border-solid border-base-light bg-base-lightest px-3 py-2 text-base">
+      <h3 className="m-0 border-0 border-b border-solid border-base-light bg-base-lightest px-3 py-2 text-base text-primary">
         Data Model Structure
       </h3>
       <div className="p-3">

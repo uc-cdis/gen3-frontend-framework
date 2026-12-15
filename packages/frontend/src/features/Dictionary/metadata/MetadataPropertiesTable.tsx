@@ -39,7 +39,7 @@ const buildValueElements = (element: MetadataElement) => {
           icon={<DiscIcon size="0.5rem" />}
           id={`${element.id}-enum-value-list`}
         >
-          {element?.enum?.map((value) => (
+          {element.enum?.map((value) => (
             <List.Item key={`value-enum-${element.id}-${value}`}>
               {value}
             </List.Item>
@@ -47,15 +47,15 @@ const buildValueElements = (element: MetadataElement) => {
         </List>
       );
     case 'number':
-      if (element?.minimum !== undefined && element?.maximum !== undefined) {
+      if (element.minimum !== undefined && element.maximum !== undefined) {
         return (
           <span>
             {element.minimum} - {element.maximum}
           </span>
         );
-      } else if (element?.minimum !== undefined) {
+      } else if (element.minimum !== undefined) {
         return <span>{element.minimum}</span>;
-      } else if (element?.maximum !== undefined) {
+      } else if (element.maximum !== undefined) {
         return <span>{element.minimum}</span>;
       } else {
         return null;

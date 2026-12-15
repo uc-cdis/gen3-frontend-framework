@@ -7,22 +7,34 @@ import type {
 } from './types';
 import { capitalize } from 'lodash';
 
-export const categoryFilter = (id: string, dictionary: Record<string, any>) =>
-  id.charAt(0) !== '_' &&
-  id === dictionary[id].id &&
-  dictionary[id].category &&
-  dictionary[id].id &&
-  dictionary[id].category?.toLowerCase() !== 'internal';
+type Categorized = Record<string, { id?: string; category?: string }>;
 
-export const categoryReduce = (categories: any, dictionary: DataDictionary) => {
-  return categories
-    .map((id: string) => dictionary[id])
-    .reduce((d: DictionaryCategory<any>, property: Record<string, string>) => {
-      d[property.category] ??= [];
-      d[property.category].push(property);
-      return d;
-    }, {}) as DictionaryCategory<any>;
+/** A node of the dictionary that is shown: it has a category and is not internal */
+export const categoryFilter = (
+  id: string,
+  dictionary: Categorized,
+): boolean => {
+  const { id: nodeId, category } = dictionary[id];
+  return (
+    id.charAt(0) !== '_' &&
+    id === nodeId &&
+    !!category &&
+    category.toLowerCase() !== 'internal'
+  );
 };
+
+/** The nodes of the given ids, grouped by category */
+export const categoryReduce = (
+  ids: string[],
+  dictionary: DataDictionary,
+): DictionaryCategory<DictionaryEntry[]> =>
+  ids
+    .map((id) => dictionary[id])
+    .reduce<DictionaryCategory<DictionaryEntry[]>>((categories, node) => {
+      const category = node.category as string;
+      (categories[category] ??= []).push(node);
+      return categories;
+    }, {});
 
 export const parseDictionaryNodes = (dictionary: DataDictionary) =>
   Object.keys(dictionary)
@@ -38,8 +50,8 @@ export const getPropertyCount = (
   dictionary: DataDictionary,
 ) => {
   return categories
-    .map((n) => Object.keys(dictionary[n].properties)?.length ?? {})
-    .reduce((acc: any, curr: any) => acc + curr);
+    .map((n) => Object.keys(dictionary[n].properties ?? {}).length)
+    .reduce((acc, curr) => acc + curr, 0);
 };
 
 /**
@@ -104,18 +116,16 @@ export const toNodeCategory = (item: MatchingSearchResult): string =>
 export const excludeSystemProperties = (
   node: DictionaryEntry,
 ): Record<string, DictionaryProperty> => {
-  const properties =
-    node.properties &&
-    Object.keys(node.properties)
-      .filter((key) =>
-        node.systemProperties ? !node.systemProperties.includes(key) : true,
-      )
-      .reduce((acc, key) => {
-        if (!node.properties) return acc;
-        acc[key] = node.properties[key];
+  const properties = node.properties ?? {};
+  return Object.keys(properties)
+    .filter((key) => !node.systemProperties?.includes(key))
+    .reduce(
+      (acc, key) => {
+        acc[key] = properties[key];
         return acc;
-      }, {} as Record<string, DictionaryProperty>);
-  return properties ?? {};
+      },
+      {} as Record<string, DictionaryProperty>,
+    );
 };
 
 /**
@@ -136,20 +146,24 @@ export const getDictionaryWithExcludeSystemProperties = (
         properties: excludeSystemProperties(node),
       };
     })
-    .reduce((acc, node) => {
-      if (!node?.id) return acc;
-      acc[node.id] = node;
-      return acc;
-    }, {} as Record<string, DictionaryEntry>);
+    .reduce(
+      (acc, node) => {
+        if (!node.id) return acc;
+        acc[node.id] = node;
+        return acc;
+      },
+      {} as Record<string, DictionaryEntry>,
+    );
   return ret;
 };
 
-export const removeUnusedFieldsFromDictionaryObject = (
-  obj: Record<string, any>,
-) => {
+/** The nodes of a dictionary as the api returns it, without its `_` entries */
+export const removeUnusedFieldsFromDictionaryObject = (response: object) => {
+  const obj = response as Record<string, unknown>;
+  const entries = response as Categorized;
   return Object.keys(obj).reduce((acc, key) => {
-    if (categoryFilter(key, obj)) {
-      acc[key] = obj[key];
+    if (categoryFilter(key, entries)) {
+      acc[key] = obj[key] as DictionaryEntry;
     }
     return acc;
   }, {} as DataDictionary);
@@ -167,6 +181,6 @@ export const getNodePropertyCounts = (
 };
 
 /** The dictionary version the api reports in its `_settings` entry */
-export const getDictionaryVersion = (
-  dictionary?: Record<string, any>,
-): string | undefined => dictionary?._settings?._dict_version;
+export const getDictionaryVersion = (dictionary?: object): string | undefined =>
+  (dictionary as { _settings?: { _dict_version?: string } } | undefined)
+    ?._settings?._dict_version;

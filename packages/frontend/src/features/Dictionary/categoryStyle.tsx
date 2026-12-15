@@ -40,7 +40,7 @@ const getConfiguredIcon = (name: string): IconType | undefined => {
   // the icon set draws in the current colour on a transparent background
   const data = getIcon(`${CONFIGURED_ICON_PREFIX}:${name}`);
   if (!data) return undefined;
-  const { body, left = 0, top = 0, width = 20, height = 20 } = data;
+  const { body, left, top, width, height } = data;
   const ConfiguredIcon: IconType = ({
     size = 10,
     color = 'currentColor',

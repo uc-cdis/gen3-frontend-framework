@@ -6,8 +6,8 @@ export interface DictionaryConfig extends Record<
 > {
   showGraph: boolean;
   showDownloads: boolean;
-  historyStorageId: string;
-  maxHistoryItems: number;
+  historyStorageId?: string;
+  maxHistoryItems?: number;
   version?: string;
   description?: string;
   headerMetadata?: HeaderMetadata;
@@ -28,34 +28,31 @@ export interface DDLinkWithSubgroup {
   subgroup: Array<DDLink | DDLinkWithSubgroup>;
 }
 
-interface Term {
-  pattern?: string;
+/** Part of a property's JSON schema */
+interface SchemaFragment {
+  type?: string | string[];
+  description?: string;
   term?: {
-    description: string;
-    termDef: {
-      cde_id: string;
-      cde_version: null | number;
-      source: string;
-      term: string;
-      term_url: string;
-    };
+    description?: string;
   };
-  type: string;
+  items?: SchemaFragment;
+  properties?: Record<string, SchemaFragment | undefined>;
+  [key: string]: unknown;
 }
 
 interface AnyOf {
   additionalProperties?: boolean;
   minItems?: number;
   maxItems?: number;
-  items?: Record<string, any>;
-  properties?: Record<string, any>;
+  items?: SchemaFragment;
+  properties?: Record<string, SchemaFragment | undefined>;
   type: string;
 }
 
 export interface DictionaryProperty {
   description?: string;
   type?: string | string[];
-  oneOf?: Record<string, any>[];
+  oneOf?: SchemaFragment[];
   anyOf?: AnyOf[];
   allOf?: Record<string, string | string[]>[];
   enum?: string[];
@@ -72,17 +69,17 @@ export interface DictionaryEntry {
   id: string;
   links?: DDLink[] | DDLinkWithSubgroup[];
   namespace?: string;
-  nodeTerms?: null | any;
+  nodeTerms?: unknown;
   program?: string;
   project?: string;
-  properties: Record<string, DictionaryProperty>;
+  properties?: Record<string, DictionaryProperty>;
   required?: string[];
   submittable?: boolean;
   systemProperties?: string[];
   title?: string;
   type?: string;
   uniqueKeys?: Array<string[]>;
-  validators?: null | any;
+  validators?: unknown;
 }
 
 export type DataDictionary = Record<string, DictionaryEntry>;

@@ -44,6 +44,8 @@ const NodePopup = ({
   }, [focusOnOpen]);
   return (
     <div
+      // a non-modal popup: the native dialog element positions itself
+      // eslint-disable-next-line jsx-a11y/prefer-tag-over-role
       role="dialog"
       aria-label={`${title} properties summary`}
       className="absolute z-20 -translate-x-1/2"
@@ -56,7 +58,6 @@ const NodePopup = ({
       <span className="absolute left-1/2 top-0 -ml-2 -mt-1.5 h-3 w-3 rotate-45 border-l border-t border-base-light bg-base-max" />
       <div className="relative mt-1 rounded-md border border-base-light bg-base-max p-3 pr-8 shadow-lg">
         <button
-          type="button"
           aria-label={`Close ${title} summary`}
           className="absolute right-1.5 top-1.5 border-0 bg-transparent p-0"
           style={{ color: '#ca4400' }}
@@ -70,7 +71,6 @@ const NodePopup = ({
         </ul>
         <button
           ref={openRef}
-          type="button"
           className="mt-2 flex w-full cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded border-0 bg-primary px-3 py-1.5 text-sm text-primary-contrast"
           aria-expanded={propertiesOpen}
           onClick={onToggleProperties}

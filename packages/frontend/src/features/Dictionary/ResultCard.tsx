@@ -36,7 +36,7 @@ const ResultCard = ({ term, matches, selectItem }: ResultCardProps) => {
           selectItem={selectItem}
         />
       )}
-      {matches && matches?.length > MAX_UNEXPANDED_ITEMS ? (
+      {matches && matches.length > MAX_UNEXPANDED_ITEMS ? (
         <div className="flex w-full items-center border-2 border-solid border-base-light border-t-0 rounded-b-md">
           {expanded ? (
             <button

@@ -1,10 +1,9 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import CategoryHeader from './CategoryHeader';
 import { Accordion, Button, Group } from '@mantine/core';
 import CategoryAccordionLabel from './CategoryAccordionLabel';
 import PropertiesTable from './PropertiesTable';
 import { useDictionaryContext } from './DictionaryProvider';
-import type { DictionaryCategory } from './types';
 import { useDeepCompareEffect } from 'use-deep-compare';
 import { MdDownload as DownloadIcon } from 'react-icons/md';
 import { ACCORDION_TRANSITION_DURATION } from './constants';
@@ -22,7 +21,7 @@ const CategoryPanel = ({
   scrollToSelection,
 }: CategoryPanel) => {
   const { dictionary, categories, config } = useDictionaryContext();
-  const categoryInfo: Array<DictionaryCategory<string>> = categories[category];
+  const categoryInfo = categories[category];
   const [value, setValue] = useState<string | null>(selectedId);
   // const { scrollIntoView, targetRef, } =
   //   useScrollIntoView<HTMLSpanElement>({
@@ -31,19 +30,16 @@ const CategoryPanel = ({
   const selectedItems = PropertyIdStringToSearchPath(selectedId);
   const itemRefs = useRef<Record<string, HTMLSpanElement | null>>({});
 
-  const appendRef = (id: string, el: HTMLSpanElement | null) => {
+  const appendRef = useCallback((id: string, el: HTMLSpanElement | null) => {
     itemRefs.current[id] = el;
-  };
+  }, []);
 
   // set up a timeout to give the ref time to be rendered in it's final position withing the
   // page.
   useEffect(() => {
     const scrollToItem = (id: string) => {
-      if (itemRefs.current?.[id] == null) return;
       const elm = itemRefs.current[id];
-      if (elm !== null) {
-        scrollToSelection(elm);
-      }
+      if (elm) scrollToSelection(elm);
     };
 
     if (
@@ -100,11 +96,11 @@ const CategoryPanel = ({
               >
                 <Accordion.Control>
                   <CategoryAccordionLabel
-                    label={title}
-                    description={description}
+                    label={title ?? id}
+                    description={description ?? ''}
                   />
                 </Accordion.Control>
-                {config?.showDownloads ? (
+                {config.showDownloads ? (
                   <Group wrap="nowrap" className="ml-auto mr-2">
                     <Button
                       size="xs"

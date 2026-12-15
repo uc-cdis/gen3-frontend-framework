@@ -48,6 +48,8 @@ const GraphNode = ({
     <g
       data-node-id={node.id}
       transform={`translate(${node.x},${node.y})`}
+      // an svg group cannot be a button element
+      // eslint-disable-next-line jsx-a11y/prefer-tag-over-role
       role="button"
       tabIndex={0}
       aria-pressed={isSelected}

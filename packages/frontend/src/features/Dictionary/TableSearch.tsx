@@ -1,5 +1,5 @@
 import type { ReactElement } from 'react';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import type { AutocompleteProps } from '@mantine/core';
 import {
   Autocomplete,
@@ -13,7 +13,7 @@ import ResultCard from './ResultCard';
 import { useMiniSearch } from 'react-minisearch';
 import MiniSearch from 'minisearch';
 import type { DictionarySearchDocument, MatchingSearchResult } from './types';
-import { useDeepCompareEffect, useDeepCompareMemo } from 'use-deep-compare';
+import { useDeepCompareMemo } from 'use-deep-compare';
 import { useDictionaryContext } from './DictionaryProvider';
 import { useLocalStorage } from '@mantine/hooks';
 import { KEY_FOR_SEARCH_HISTORY, MAX_SEARCH_HISTORY } from './constants';
@@ -54,29 +54,30 @@ interface DictionarySearchHistoryObj {
   };
 }
 
+interface DictionarySearchResults {
+  term?: string;
+  matches?: MatchingSearchResult[];
+}
+
 interface TableSearchProps {
   selectItem: (_: MatchingSearchResult) => void;
 }
 
 const TableSearch = ({ selectItem }: TableSearchProps): ReactElement => {
   const { documents, config } = useDictionaryContext();
-  const [dictionarySearchResults, setDictionarySearchResults] = useState(
-    {} as any,
-  );
+  const [dictionarySearchResults, setDictionarySearchResults] =
+    useState<DictionarySearchResults>({});
   const [searchTerm, setSearchTerm] = useState('');
   // the term whose results were showing when the history was cleared: it is not
   // added back to the history until it is searched for again
   const clearedTerm = useRef<string | null>(null);
-  const [dictionaryTableRows, setDictionaryTableRows] = useState<
-    [] | ReactElement[]
-  >([]);
 
   const [
     dictionarySearchHistory,
     setDictionarySearchHistory,
     removeDictionarySearchHistory,
   ] = useLocalStorage<DictionarySearchHistoryObj>({
-    key: config?.historyStorageId ?? KEY_FOR_SEARCH_HISTORY,
+    key: config.historyStorageId ?? KEY_FOR_SEARCH_HISTORY,
     defaultValue: {},
   });
 
@@ -112,20 +113,19 @@ const TableSearch = ({ selectItem }: TableSearchProps): ReactElement => {
   }, [clearSearch, clearSuggestions, searchTerm]);
 
   useEffect(() => {
+    const { term, matches } = dictionarySearchResults;
     if (
-      dictionarySearchResults?.term?.length &&
-      dictionarySearchResults.term !== clearedTerm.current &&
-      !Object.keys(dictionarySearchHistory).includes(
-        dictionarySearchResults?.term,
-      ) &&
-      dictionarySearchResults?.matches?.length
+      term &&
+      term !== clearedTerm.current &&
+      !Object.keys(dictionarySearchHistory).includes(term) &&
+      matches?.length
     ) {
       let searchHistoryArray = Object.entries(dictionarySearchHistory);
       searchHistoryArray.push([
-        dictionarySearchResults?.term,
+        term,
         {
-          term: dictionarySearchResults.term,
-          matches: dictionarySearchResults.matches,
+          term,
+          matches,
           datetime: new Date().toLocaleString(),
         },
       ]);
@@ -135,40 +135,37 @@ const TableSearch = ({ selectItem }: TableSearchProps): ReactElement => {
       // Trim the array to the last 10 items
       searchHistoryArray = searchHistoryArray.slice(
         0,
-        config?.maxHistoryItems ?? MAX_SEARCH_HISTORY,
+        config.maxHistoryItems ?? MAX_SEARCH_HISTORY,
       );
       // Convert the array back to an object
       const newSearchHistory = Object.fromEntries(searchHistoryArray);
       setDictionarySearchHistory(newSearchHistory);
     }
   }, [
-    config?.maxHistoryItems,
+    config.maxHistoryItems,
     dictionarySearchHistory,
     dictionarySearchResults,
     setDictionarySearchHistory,
   ]);
 
-  useDeepCompareEffect(() => {
-    if (dictionarySearchHistory) {
-      setDictionaryTableRows(
-        Object.keys(dictionarySearchHistory).map((d) => {
-          return (
-            <div key={`dictionary-table-row-${d}`} className="my-2">
-              <ResultCard
-                term={d}
-                matches={dictionarySearchHistory[d]?.matches}
-                selectItem={selectItem}
-              />
-            </div>
-          );
-        }),
-      );
-    }
-  }, [dictionarySearchHistory]);
+  // the history, one card per searched term
+  const dictionaryTableRows = useMemo(
+    () =>
+      Object.keys(dictionarySearchHistory).map((d) => (
+        <div key={`dictionary-table-row-${d}`} className="my-2">
+          <ResultCard
+            term={d}
+            matches={dictionarySearchHistory[d].matches}
+            selectItem={selectItem}
+          />
+        </div>
+      )),
+    [dictionarySearchHistory, selectItem],
+  );
 
   const suggestedData = useDeepCompareMemo(
     () =>
-      (suggestions || [])?.map(({ suggestion }) => {
+      (suggestions || []).map(({ suggestion }) => {
         return { value: suggestion };
       }),
     [suggestions],
@@ -238,15 +235,16 @@ const TableSearch = ({ selectItem }: TableSearchProps): ReactElement => {
 
       <Stack justify="flex-start" className="mt-2">
         <h3 className="m-0 font-semibold text-sm">Search Results</h3>
-        <VisuallyHidden role="status">
+        <VisuallyHidden component="output">
           {searchTerm.length > 1
             ? `${searchResults?.length ?? 0} matching properties`
             : ''}
         </VisuallyHidden>
-        {dictionarySearchResults?.matches?.length > 0 ? (
+        {dictionarySearchResults.term &&
+        dictionarySearchResults.matches?.length ? (
           <ResultCard
-            term={dictionarySearchResults?.term}
-            matches={dictionarySearchResults?.matches}
+            term={dictionarySearchResults.term}
+            matches={dictionarySearchResults.matches}
             selectItem={selectItem}
           />
         ) : (
@@ -265,7 +263,7 @@ const TableSearch = ({ selectItem }: TableSearchProps): ReactElement => {
             color="accent.4"
             radius="md"
             onClick={() => {
-              clearedTerm.current = dictionarySearchResults?.term ?? null;
+              clearedTerm.current = dictionarySearchResults.term ?? null;
               removeDictionarySearchHistory();
             }}
           >
@@ -273,11 +271,7 @@ const TableSearch = ({ selectItem }: TableSearchProps): ReactElement => {
           </Button>
         </Group>
 
-        {dictionaryTableRows?.length ? (
-          <React.Fragment>{dictionaryTableRows}</React.Fragment>
-        ) : (
-          <React.Fragment />
-        )}
+        {dictionaryTableRows}
       </Stack>
     </>
   );
