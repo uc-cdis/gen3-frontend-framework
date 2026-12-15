@@ -1,5 +1,5 @@
 import type { ReactElement} from 'react';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import type {
   AutocompleteProps} from '@mantine/core';
 import {
@@ -65,6 +65,9 @@ const TableSearch = ({ selectItem }: TableSearchProps): ReactElement => {
     {} as any,
   );
   const [searchTerm, setSearchTerm] = useState('');
+  // the term whose results were showing when the history was cleared: it is not
+  // added back to the history until it is searched for again
+  const clearedTerm = useRef<string | null>(null);
   const [dictionaryTableRows, setDictionaryTableRows] = useState<
     [] | ReactElement[]
   >([]);
@@ -112,6 +115,7 @@ const TableSearch = ({ selectItem }: TableSearchProps): ReactElement => {
   useEffect(() => {
     if (
       dictionarySearchResults?.term?.length &&
+      dictionarySearchResults.term !== clearedTerm.current &&
       !Object.keys(dictionarySearchHistory).includes(
         dictionarySearchResults?.term,
       ) &&
@@ -205,6 +209,7 @@ const TableSearch = ({ selectItem }: TableSearchProps): ReactElement => {
             setSearchTerm(value as string);
           }}
           onOptionSubmit={(item) => {
+            clearedTerm.current = null;
             setDictionarySearchResults({
               term: item,
               matches: getSearchResults(searchResults ?? []),
@@ -260,7 +265,10 @@ const TableSearch = ({ selectItem }: TableSearchProps): ReactElement => {
             variant="outline"
             color="accent.4"
             radius="md"
-            onClick={() => removeDictionarySearchHistory()}
+            onClick={() => {
+              clearedTerm.current = dictionarySearchResults?.term ?? null;
+              removeDictionarySearchHistory();
+            }}
           >
             Clear All
           </Button>
