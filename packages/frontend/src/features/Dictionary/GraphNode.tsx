@@ -9,7 +9,7 @@ import {
   NODE_RADIUS,
 } from './graphMetrics';
 
-const ICON_SIZE = 10;
+const ICON_SIZE = 15;
 // Padding of the box around the selected node, left and right together
 const SELECTED_BOX_PAD = 10;
 // Text of an unrelated node: dimmed, but still readable (4.5:1 on the background)
