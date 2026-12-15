@@ -1,7 +1,10 @@
 import React, { useState } from 'react';
 import { LoadingOverlay, Tooltip } from '@mantine/core';
-import type { FilterSet } from '@gen3/core';
-import { useLazyGetObjectIdsQuery } from '@gen3/core';
+import type { FilterSet, Operation } from '@gen3/core';
+import {
+  buildNestedFilterForOperation,
+  useLazyGetObjectIdsQuery,
+} from '@gen3/core';
 import type { WithOrWithoutCohortType } from './types';
 import AddToExistingCohortModal from './AddToExistingCohortModal';
 import { modals } from '@mantine/modals';
@@ -16,6 +19,7 @@ interface CreateCohortFromFiltersButtonProps {
   index: string;
   uniqueIdField: string;
   dataTypename: string;
+  fieldsAreFlat?: boolean;
 }
 
 const CreateCohortFromFiltersButton = ({
@@ -24,23 +28,40 @@ const CreateCohortFromFiltersButton = ({
   index,
   uniqueIdField,
   dataTypename,
+  fieldsAreFlat,
 }: CreateCohortFromFiltersButtonProps) => {
   const [openSelectCohorts, setOpenSelectCohorts] = useState(false);
   const [withOrWithoutCohort, setWithOrWithoutCohort] =
     useState<WithOrWithoutCohortType>(undefined);
   const [fetchIds, { isFetching }] = useLazyGetObjectIdsQuery();
 
+  console.log('CreateCohortFromFiltersButton', {
+    filters,
+    numObjects,
+    index,
+    uniqueIdField,
+    dataTypename,
+    fieldsAreFlat,
+  });
+
   const openSaveCohortModal = (caseIds: ReadonlyArray<string>) => {
-    const cohortFilters = {
+    const idsFilter: Operation = {
+      operator: 'in',
+      field: uniqueIdField,
+      operands: Array.from(caseIds ?? []),
+    };
+
+    const filter: Operation = fieldsAreFlat
+      ? idsFilter
+      : buildNestedFilterForOperation(uniqueIdField, idsFilter);
+    const cohortFilters: FilterSet = {
       mode: 'and',
       root: {
-        [uniqueIdField]: {
-          operator: 'in',
-          field: uniqueIdField,
-          operands: Array.from(caseIds ?? []),
-        },
+        [uniqueIdField]: filter,
       },
     };
+
+    console.log('cohortFilters', cohortFilters);
 
     modals.openContextModal({
       modal: 'saveCohortModal',

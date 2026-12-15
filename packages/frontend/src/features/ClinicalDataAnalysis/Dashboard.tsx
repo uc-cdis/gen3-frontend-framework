@@ -19,6 +19,7 @@ interface DashboardProps {
     Array<HistogramDataAsStringKey> | StatValues
   >;
   readonly updateFields: (field: string) => void;
+  fieldsAreFlat?: boolean;
 }
 
 const Dashboard: React.FC<DashboardProps> = ({
@@ -26,6 +27,7 @@ const Dashboard: React.FC<DashboardProps> = ({
   activeFields,
   results,
   updateFields,
+  fieldsAreFlat,
 }: DashboardProps) => {
   const initialDashboardRender = useRef(true);
   const lastDashboardRender = usePrevious(initialDashboardRender);
@@ -58,7 +60,7 @@ const Dashboard: React.FC<DashboardProps> = ({
       overflow="visible"
       classNames={{ root: 'w-full' }}
     >
-      {/* --- TODO: reenable when Survival Plot is ready
+      {/* --- TODO: re-enable when Survival Plot is ready
       <Grid.Col span={{ base: 12, lg: 6 }}>
         <div
           data-testid="overall-survival-plot"
@@ -89,6 +91,7 @@ const Dashboard: React.FC<DashboardProps> = ({
               initialDashboardRender={initialDashboardRender.current}
               cohortFilters={cohortFilters}
               color={facet.color}
+              fieldsAreFlat={fieldsAreFlat}
             />
           </Grid.Col>
         );

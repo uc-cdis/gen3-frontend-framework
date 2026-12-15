@@ -1,11 +1,20 @@
 import React, { useEffect, useState } from 'react';
-import { ActionIcon, Card, SegmentedControlItem, Tooltip } from '@mantine/core';
+import type { SegmentedControlItem } from '@mantine/core';
+import { ActionIcon, Card, Tooltip } from '@mantine/core';
 import { useScrollIntoView } from '@mantine/hooks';
-import { FilterSet, HistogramDataAsStringKey, StatValues } from '@gen3/core';
+import type {
+  FilterSet,
+  HistogramDataAsStringKey,
+  StatValues,
+} from '@gen3/core';
 import SegmentedControl from '../../../components/SegmentedControl';
 // restore later when API and FacetDictionary are implemented
 import { DownloadProgressContext } from '../../Analysis/context';
-import { ChartTypes, ClinicalDataFacetProps, DataDimension } from '../types';
+import type {
+  ChartTypes,
+  ClinicalDataFacetProps,
+  DataDimension,
+} from '../types';
 import ContinuousData from './ContinuousData';
 import CategoricalData from './CategoricalData';
 import { CONTINUOUS_FACET_TYPES, MISSING_KEY } from '../constants';
@@ -19,6 +28,7 @@ interface CDaveCardProps {
   initialDashboardRender: boolean;
   cohortFilters: FilterSet;
   color: string;
+  fieldsAreFlat?: boolean;
 }
 
 const CDaveCard: React.FC<Readonly<CDaveCardProps>> = ({
@@ -28,6 +38,7 @@ const CDaveCard: React.FC<Readonly<CDaveCardProps>> = ({
   initialDashboardRender,
   cohortFilters,
   color,
+  fieldsAreFlat,
 }: CDaveCardProps) => {
   const [chartType, setChartType] = useState<ChartTypes>('histogram');
   const [downloadInProgress, setDownloadInProgress] = useState(false);
@@ -187,6 +198,7 @@ const CDaveCard: React.FC<Readonly<CDaveCardProps>> = ({
             dataDimension={dataDimension}
             index={facet.index}
             color={color}
+            fieldsAreFlat={fieldsAreFlat}
           />
         ) : (
           <CategoricalData
@@ -195,6 +207,7 @@ const CDaveCard: React.FC<Readonly<CDaveCardProps>> = ({
             chartType={chartType}
             noData={noData}
             color={color}
+            fieldsAreFlat={fieldsAreFlat}
           />
         )}
       </DownloadProgressContext.Provider>
