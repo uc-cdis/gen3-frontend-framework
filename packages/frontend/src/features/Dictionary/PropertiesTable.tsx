@@ -4,7 +4,8 @@ import type {
   MRT_Cell,
   MRT_ColumnDef,
   MRT_Row,
-  MRT_RowSelectionState} from 'mantine-react-table-open';
+  MRT_RowSelectionState,
+} from 'mantine-react-table-open';
 import {
   MantineReactTable,
   useMantineReactTable,

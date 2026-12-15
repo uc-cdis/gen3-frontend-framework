@@ -1,7 +1,6 @@
-import type { ReactElement} from 'react';
+import type { ReactElement } from 'react';
 import React, { useEffect, useRef, useState } from 'react';
-import type {
-  AutocompleteProps} from '@mantine/core';
+import type { AutocompleteProps } from '@mantine/core';
 import {
   Autocomplete,
   Button,

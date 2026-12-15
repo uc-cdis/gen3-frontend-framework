@@ -21,7 +21,11 @@ const CategoryHeader = ({ category }: CategoryHeaderProps) => {
           radius="xl"
           style={{ '--avatar-bg': 'var(--mantine-color-accent-0' }}
         >
-          <Icon size={28} className="text-primary-contrast.4" aria-hidden="true" />
+          <Icon
+            size={28}
+            className="text-primary-contrast.4"
+            aria-hidden="true"
+          />
         </Avatar>
         <span className="ml-4">{snakeCaseToLabel(category)}</span>
       </span>

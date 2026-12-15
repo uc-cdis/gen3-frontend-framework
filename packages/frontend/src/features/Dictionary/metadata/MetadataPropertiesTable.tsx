@@ -2,7 +2,8 @@ import React, { useMemo } from 'react';
 import type {
   MRT_Cell,
   MRT_ColumnDef,
-  MRT_Row} from 'mantine-react-table-open';
+  MRT_Row,
+} from 'mantine-react-table-open';
 import {
   MantineReactTable,
   useMantineReactTable,

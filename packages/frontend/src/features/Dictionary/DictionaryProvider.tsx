@@ -3,9 +3,7 @@ import React, { createContext, useMemo, useState } from 'react';
 import type {
   DictionaryProps,
   DictionarySearchDocument,
-  DataDictionary} from './types';
-import {
-  DictionaryEntry
+  DataDictionary,
 } from './types';
 import type { JSONObject } from '@gen3/core';
 import {
