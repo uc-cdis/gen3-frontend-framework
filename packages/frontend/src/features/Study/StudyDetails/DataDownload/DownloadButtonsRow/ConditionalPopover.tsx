@@ -47,7 +47,13 @@ const ConditionalPopover = ({
   }
 
   return (
-    <Popover position="top" withArrow shadow="md" opened={opened}>
+    <Popover
+      position="top"
+      withArrow
+      shadow="md"
+      opened={opened}
+      withRoles={false}
+    >
       <Popover.Target>
         <div onMouseEnter={open} onMouseLeave={close}>
           {children}
