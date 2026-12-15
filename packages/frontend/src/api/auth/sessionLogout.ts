@@ -73,15 +73,23 @@ export default async function (req: NextApiRequest, res: NextApiResponse) {
         ? fenceResponse.headers?.get('location')
         : null;
     // Fence also answers with a redirect to `next` itself, resolved against its
-    // own root URL (e.g. the remote commons when developing against one). That
-    // is not an IdP logout, so a Location on Fence's own public origin is left
-    // for the client to handle. GEN3_FENCE_API is the public URL; FENCE_API may
-    // be the internal service URL, which Fence never redirects to.
-    const fenceOrigin = originOf(GEN3_FENCE_API);
+    // own root URL. That is not an IdP logout, so a Location on Fence's own
+    // origin is left for the client to handle. Fence's origin is GEN3_FENCE_API;
+    // in development GEN3_FENCE_API is localhost (the Next.js rewrites proxy it),
+    // so the remote commons they proxy to, NEXT_PUBLIC_GEN3_API_TARGET, counts
+    // as well. (FENCE_API itself may be the internal service URL, which Fence
+    // never redirects to.)
+    const fenceOrigins = [originOf(GEN3_FENCE_API)];
+    if (process.env.NODE_ENV === 'development') {
+      fenceOrigins.push(
+        originOf(process.env.NEXT_PUBLIC_GEN3_API_TARGET ?? ''),
+      );
+    }
+    const locationOrigin = location ? originOf(location) : undefined;
     if (
       location &&
       /^https?:\/\//i.test(location) &&
-      !(fenceOrigin && originOf(location) === fenceOrigin)
+      !(locationOrigin && fenceOrigins.includes(locationOrigin))
     ) {
       redirect = location;
     }
