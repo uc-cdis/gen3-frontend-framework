@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Overview
 
-Gen3 Frontend Framework (GFF) is an npm workspace monorepo managed by Lerna v10 and Nx v23. It publishes shared React
+Gen3 Frontend Framework (GFF) is an npm workspace monorepo managed by Lerna v10 and Nx v24. It publishes shared React
 component libraries and a Next.js reference application for the Gen3 data commons platform.
 
 ## Commands
@@ -19,9 +19,11 @@ npm run build:tools
 
 ### Development
 
+For git the primary work and release branch is `develop`. Create new branches from `develop`.
+
 ```bash
 npm run dev           # Start all dev servers
-npm run dev:app       # sampleCommons only (Next.js at port 3000)
+npm run dev:app::turbopack       # sampleCommons only (Next.js at port 3000)
 npm run dev:full      # build:tools + build core/frontend + dev:app
 ```
 
@@ -114,8 +116,8 @@ JupyterLite workspace UI — components, hooks, API layer, and auth integration 
 
 | Concern        | Choice                                    |
 |----------------|-------------------------------------------|
-| Monorepo       | npm workspaces + Lerna v10 + Nx v23       |
-| Language       | TypeScript 5 (strict mode)                |
+| Monorepo       | npm workspaces + Lerna v10 + Nx v24       |
+| Language       | TypeScript 7 (strict mode)                |
 | App framework  | Next.js 16                                |
 | UI             | Mantine v9 + Tailwind CSS 3               |
 | State          | Redux Toolkit + RTK Query + redux-persist |

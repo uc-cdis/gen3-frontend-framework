@@ -23,6 +23,7 @@ const StudyDetailsPanel = ({
     json: data,
     path: studyConfig.subHeaderField ?? '',
   });
+
   return (
     <div>
       <Text size="lg" fw={700} className="mb-4">

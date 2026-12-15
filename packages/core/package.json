@@ -70,7 +70,6 @@
     "cookies-next": "^6.1.0",
     "node-fetch": "^3.3.2",
     "papaparse": "^5.7.1",
-    "queue": "6.0.2",
     "react-redux": "^9.2.0",
     "redux": "^5.0.1",
     "redux-persist": "^6.0.0",
