@@ -14,7 +14,9 @@ interface NodePopupProps {
   top: number;
   /** move the keyboard focus into the popup when it opens */
   focusOnOpen?: boolean;
-  onOpenProperties: () => void;
+  /** the node's properties are shown, so the button closes them */
+  propertiesOpen?: boolean;
+  onToggleProperties: () => void;
   onClose: () => void;
 }
 
@@ -31,7 +33,8 @@ const NodePopup = ({
   focusOnOpen = false,
   left,
   top,
-  onOpenProperties,
+  propertiesOpen = false,
+  onToggleProperties,
   onClose,
 }: NodePopupProps) => {
   const { required, optional } = getNodePropertyCounts(node);
@@ -69,10 +72,11 @@ const NodePopup = ({
           ref={openRef}
           type="button"
           className="mt-2 flex w-full cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded border-0 bg-primary px-3 py-1.5 text-sm text-primary-contrast"
-          onClick={onOpenProperties}
+          aria-expanded={propertiesOpen}
+          onClick={onToggleProperties}
         >
           <FaListUl size={12} aria-hidden="true" />
-          Open Properties
+          {propertiesOpen ? 'Close Properties' : 'Open Properties'}
         </button>
       </div>
     </div>

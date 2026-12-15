@@ -746,7 +746,8 @@ const GraphView = ({
                   2)
           }
           top={translate.y + scale * (selectedNode.y + NODE_RADIUS + 8)}
-          onOpenProperties={() => onPropertiesOpenChange(true)}
+          propertiesOpen={propertiesOpen}
+          onToggleProperties={() => onPropertiesOpenChange(!propertiesOpen)}
           onClose={closeSelection}
         />
       ) : null}
