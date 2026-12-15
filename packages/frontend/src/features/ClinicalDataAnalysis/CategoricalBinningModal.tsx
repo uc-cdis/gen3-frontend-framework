@@ -4,7 +4,7 @@ import { Button, Group, Modal, Text, TextInput } from '@mantine/core';
 import { useClickOutside } from '@mantine/hooks';
 import { useForm } from '@mantine/form';
 import { createKeyboardAccessibleFunction } from '../../utils/keyboardAccessible';
-import { CategoricalBins, CustomBinData } from './types';
+import type { CategoricalBins, CustomBinData } from './types';
 import FunctionButton from '../../components/FunctionButton';
 import {
   AlertIcon,

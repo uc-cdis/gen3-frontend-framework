@@ -50,12 +50,16 @@ export interface CategoryObject {
   color: string;
 }
 
-export interface DiscoveryDataLoaderProps extends Record<string, any> {
+export interface DiscoveryDataLoaderProps extends Record<string, unknown> {
   pagination: MetadataPaginationParams;
   searchTerms: SearchTerms;
   discoveryConfig: DiscoveryIndexConfig;
   selectedFieldsForSearchIndexing?: string[];
   searchMode?: SearchMode;
+  guidType?: string;
+  maxStudies?: number;
+  studyField?: string;
+  selectedAccessLevels?: number[];
 }
 
 export interface DataRequestStatus {
@@ -147,7 +151,7 @@ export interface AdvancedSearchFilters {
 
 export interface SearchKV {
   key: string;
-  value: any;
+  value: string;
 }
 
 export const isSearchKV = (obj: unknown): obj is SearchKV => {
@@ -224,6 +228,11 @@ export type ExportSelectionActionButton = ActionButtonConfig &
     | { type: 'link' | 'externalLink'; params: { url: string } }
     | { type: 'exportToWorkspace' | 'addToDataLibrary'; params?: undefined }
   );
+
+export type ZipExportActionButton = Extract<
+  ExportSelectionActionButton,
+  { type: 'zip' }
+>;
 
 export interface SearchBar {
   enabled: boolean;

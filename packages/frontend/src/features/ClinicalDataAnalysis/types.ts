@@ -1,5 +1,5 @@
-import { FacetDefinition, NumericFromTo } from '@gen3/core';
-import { Gen3AppConfigData } from '../../lib/content/types';
+import type { FacetDefinition, NumericFromTo } from '@gen3/core';
+import type { Gen3AppConfigData } from '../../lib/content/types';
 
 export interface CustomInterval {
   readonly interval: number;
@@ -20,11 +20,7 @@ export type ChartTypes = 'histogram' | 'survival' | 'boxqq';
 export type SelectedFacet = { value: string; count: number };
 
 export type DataDimension =
-  | 'Years'
-  | 'Days'
-  | 'Kilograms'
-  | 'Centimeters'
-  | 'Unset';
+  'Years' | 'Days' | 'Kilograms' | 'Centimeters' | 'Unset';
 
 export type DisplayData = {
   displayName: string;
@@ -95,6 +91,7 @@ export interface ClinicalDataConfiguration extends Gen3AppConfigData {
   dataTypename: string; // the data type of the index (e.g. case)
   indexPrefix?: string;
   initialFields: Array<string>;
+  fieldsAreFlat?: boolean; // set to true if the fields are flattened i.e a.b.c is a single field
 }
 
 export type DownloadType = 'svg' | 'png' | null;

@@ -1,6 +1,7 @@
 import React from 'react';
+import type { ButtonProps } from '@mantine/core';
 import type { ExportActionButtonProps } from './types';
-import type { ExportSelectionActionButton } from '../types';
+import type { ZipExportActionButton } from '../types';
 import SubmitSowerJobButton from '../../Sower/actions/SubmitSowerJobButton';
 import generateFilenameWithoutPrefix from '../../../utils/generateFilenameWithoutPrefix';
 import { getDisabledState, processZipFileMetadata } from './utils';
@@ -11,10 +12,10 @@ const DownloadAllAsZipButton = ({
   buttonConfig,
   selectedResources,
   exportDataFields,
-}: ExportActionButtonProps<
-  Record<string, any>,
-  Extract<ExportSelectionActionButton, { type: 'zip' }>
->) => {
+  size,
+  variant,
+}: ExportActionButtonProps<Record<string, unknown>, ZipExportActionButton> &
+  Pick<ButtonProps, 'size' | 'variant'>) => {
   const { dataObjectField, datasetIdField } = exportDataFields;
   const { isAuthenticated } = useIsAuthenticated();
   const { disabled, disabledReason } = getDisabledState(
@@ -52,7 +53,9 @@ const DownloadAllAsZipButton = ({
         buttonConfig.tooltip ??
         'Directly download data (up to 250Mb) from selected studies'
       }
-      disabled={disabled}
+      disabled={disabled || buttonConfig.disabled}
+      size={size}
+      variant={variant}
       actions={{
         jobAction: {
           name: 'export-files-to-zip', // sower job name

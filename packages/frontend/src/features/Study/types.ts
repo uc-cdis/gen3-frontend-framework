@@ -45,15 +45,16 @@ export interface StudyColumn {
   sortable?: boolean; // default is true if not set
 }
 
+// the literals are autocomplete hints; any other string is also accepted
 export type StudyColumnContentTypes =
-  | string
   | 'string'
   | 'number'
   | 'date'
   | 'array'
   | 'link'
   | 'boolean'
-  | 'paragraphs';
+  | 'paragraphs'
+  | (string & Record<never, never>);
 
 export interface DataDownloadLinks {
   field: string;
@@ -83,8 +84,8 @@ export interface StudyDetailTab {
 
 export interface StudyDetailView {
   showSubmitButton?: boolean;
-  headerField: string;
-  subHeaderField: string;
+  headerField?: string;
+  subHeaderField?: string;
   tabs: StudyDetailTab[];
   routeToStudyURL?: boolean;
 }
@@ -99,12 +100,19 @@ export interface TagInfo {
   category: string;
 }
 
-export const isTagInfo = (obj: any): obj is TagInfo => {
-  return obj?.name && obj.category;
+export const isTagInfo = (obj: unknown): obj is TagInfo => {
+  return (
+    typeof obj === 'object' &&
+    obj !== null &&
+    'name' in obj &&
+    'category' in obj &&
+    Boolean(obj.name) &&
+    Boolean(obj.category)
+  );
 };
 
-export const isTagInfoArray = (obj: any): obj is TagInfo[] => {
-  return obj && Array.isArray(obj) && obj.every(isTagInfo);
+export const isTagInfoArray = (obj: unknown): obj is TagInfo[] => {
+  return Array.isArray(obj) && obj.every(isTagInfo);
 };
 
 export interface TagCategory extends TagInfo {
