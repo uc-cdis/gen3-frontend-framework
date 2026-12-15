@@ -72,7 +72,7 @@ const isSelectable = (
   if (!config) return false;
   if (!Object.hasOwn(row.original, config.field)) return false;
   const fieldValue = row.original[config.field];
-  return CompareFn(fieldValue, config.comparer);
+  return CompareFn(fieldValue, config.compareFunction);
 };
 
 interface DiscoveryTableProps {
@@ -126,8 +126,6 @@ const DiscoveryTable = ({
     setItemError(undefined);
     setItemRequest((prev) => ({ guid, nonce: (prev?.nonce ?? 0) + 1 }));
   }, []);
-
-  console.log('requestItem', requestItem);
 
   // with an item loader the drawer opens once the item is loaded;
   // otherwise it opens right away with the row data

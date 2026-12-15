@@ -1,4 +1,8 @@
-import type { DataLibraryStoreMode, JSONObject } from '@gen3/core';
+import type {
+  DataLibraryStoreMode,
+  JSONObject,
+  MetadataFailure,
+} from '@gen3/core';
 import {
   type AggregationsData,
   type ExportDatasetFields,
@@ -95,6 +99,34 @@ export type DiscoveryItemDataHook = (
   props: DiscoveryItemDataLoaderProps,
 ) => DiscoveryItemDataHookResponse;
 
+export interface DiscoveryItemRecord {
+  id: string;
+  data: JSONObject;
+}
+
+export interface DiscoveryItemsDataHookResponse {
+  /** the loaded items with their ids; ids that failed to load are not included */
+  data: DiscoveryItemRecord[];
+  /** ids that could not be loaded, with the reason each one failed */
+  failures: MetadataFailure[];
+  isFetching: boolean;
+  isLoading: boolean;
+  isUninitialized: boolean;
+  isSuccess: boolean;
+  isError: boolean;
+  error?: unknown;
+}
+
+export interface DiscoveryItemsDataLoaderProps {
+  guids: string[]; // empty => the query is skipped
+  discoveryConfig?: DiscoveryIndexConfig;
+}
+
+/** Loads a set of items in one go; the plural version of DiscoveryItemDataHook */
+export type DiscoveryItemsDataHook = (
+  props: DiscoveryItemsDataLoaderProps,
+) => DiscoveryItemsDataHookResponse;
+
 export type DiscoveryTableDataHook = (
   dataHookArgs: DiscoveryDataLoaderProps,
   ...args: unknown[]
@@ -150,13 +182,13 @@ export type RowSelectCompareFunctions =
 
 export interface SelectableRowConfiguration {
   field: string;
-  comparer: RowSelectCompareFunctions;
+  compareFunction: RowSelectCompareFunctions;
   value?: string | number;
 }
 
 interface DiscoveryTableConfig {
-  selectableRows?: boolean;
-  selectableRowConfiguration?: SelectableRowConfiguration;
+  selectableRows?: boolean; // set to true to enable all selectable rows
+  selectableRowConfiguration?: SelectableRowConfiguration; // set to a specific condition to enable specific rows
   expandableRows?: boolean;
   expandingRowRenderFunction?: string;
   size?: string;

@@ -36,4 +36,29 @@ const combineItem = (
   return combined;
 };
 
+export interface ItemRecord {
+  id: string;
+  data: JSONObject;
+}
+
+/**
+ * Combines the records loaded from MDS with the records loaded from the
+ * aggregate MDS, by id: records of the same id are combined with combineItem,
+ * and ids found in only one source are kept as is. MDS ids come first, then
+ * the ids that are only in the aggregate MDS.
+ */
+export const combineItemRecords = (
+  mdsRecords: ItemRecord[],
+  aggRecords: ItemRecord[],
+  options: CombineItemOptions = {},
+): ItemRecord[] => {
+  const aggById = new Map(aggRecords.map(({ id, data }) => [id, data]));
+  const mdsIds = new Set(mdsRecords.map(({ id }) => id));
+  const combined = mdsRecords.flatMap(({ id, data }) => {
+    const item = combineItem(data, aggById.get(id), options);
+    return item ? [{ id, data: item }] : [];
+  });
+  return [...combined, ...aggRecords.filter(({ id }) => !mdsIds.has(id))];
+};
+
 export default combineItem;

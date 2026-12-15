@@ -1,4 +1,4 @@
-import combineItem from './combineItem';
+import combineItem, { combineItemRecords } from './combineItem';
 
 describe('combineItem', () => {
   test('returns undefined when neither source is available', () => {
@@ -63,5 +63,56 @@ describe('combineItem', () => {
     });
     const agg = Object.freeze({ name: 'agg' });
     expect(() => combineItem(mds as never, agg)).not.toThrow();
+  });
+});
+
+describe('combineItemRecords', () => {
+  test('combines records with the same id', () => {
+    const result = combineItemRecords(
+      [{ id: 'a', data: { name: 'mds', only: 'mds' } }],
+      [{ id: 'a', data: { name: 'agg' } }],
+    );
+    expect(result).toEqual([{ id: 'a', data: { name: 'agg', only: 'mds' } }]);
+  });
+
+  test('keeps records that are in only one source', () => {
+    const result = combineItemRecords(
+      [{ id: 'a', data: { n: 1 } }],
+      [{ id: 'b', data: { n: 2 } }],
+    );
+    expect(result).toEqual([
+      { id: 'a', data: { n: 1 } },
+      { id: 'b', data: { n: 2 } },
+    ]);
+  });
+
+  test('puts mds ids first, then the ids only in the aggregate mds', () => {
+    const result = combineItemRecords(
+      [
+        { id: 'a', data: {} },
+        { id: 'c', data: {} },
+      ],
+      [
+        { id: 'b', data: {} },
+        { id: 'c', data: {} },
+      ],
+    );
+    expect(result.map((r) => r.id)).toEqual(['a', 'c', 'b']);
+  });
+
+  test('merges tags and adds tags from configured tag categories', () => {
+    const result = combineItemRecords(
+      [{ id: 'a', data: { tags: [{ category: 'T', name: 'x' }] } }],
+      [{ id: 'a', data: { disease: 'Cancer' } }],
+      { tagCategories: ['disease'] },
+    );
+    expect(result[0].data.tags).toEqual([
+      { category: 'T', name: 'x' },
+      { category: 'disease', name: 'Cancer' },
+    ]);
+  });
+
+  test('returns nothing for no records', () => {
+    expect(combineItemRecords([], [])).toEqual([]);
   });
 });

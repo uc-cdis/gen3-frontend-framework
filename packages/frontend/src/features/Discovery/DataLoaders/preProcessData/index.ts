@@ -1,10 +1,10 @@
 import combineData, { getCombineDataOptions } from './combineData';
-import combineItem from './combineItem';
+import combineItem, { combineItemRecords } from './combineItem';
 
 export type {
   CombineDataOptions,
   MDSAggregateResponse,
   MDSMetadataResponse,
 } from './combineData';
-export type { CombineItemOptions } from './combineItem';
-export { combineData, combineItem, getCombineDataOptions };
+export type { CombineItemOptions, ItemRecord } from './combineItem';
+export { combineData, combineItem, combineItemRecords, getCombineDataOptions };

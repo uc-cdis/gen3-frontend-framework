@@ -1,3 +1,4 @@
+import type { BaseQueryApi } from '@reduxjs/toolkit/query';
 import { JSONObject } from '../../types';
 import { gen3Api } from '../gen3';
 import { GEN3_CROSSWALK_API, GEN3_MDS_API } from '../../constants';
@@ -7,6 +8,7 @@ import type {
   FetchOneResult,
   IndexedMetadataFilters,
   MetadataFailure,
+  MetadataIdRecord,
 } from './types';
 import { fetchByIds, fetchMDSRecordsByIds } from './utils';
 
@@ -27,8 +29,8 @@ interface CrossWalkParams {
 }
 
 export interface MetadataByIdsResponse {
-  /** metadata for the ids that were fetched, in the order the ids were requested */
-  data: Array<JSONObject>;
+  /** the records that were fetched, in the order the ids were requested */
+  records: MetadataIdRecord[];
   /** ids that could not be fetched, with the reason each one failed */
   failures: MetadataFailure[];
 }
@@ -83,21 +85,69 @@ const HasEnoughData = (
  *  @param getCrosswalkData - Maps ids from one source to another
  * @returns: A guppy download API for fetching bulk metadata
  */
+type ItemEndpoint = 'getMetadataById' | 'getAggMetadataById';
+
+// the record of a single item endpoint, when that endpoint has it cached
+const getCachedItem = (
+  state: unknown,
+  endpoint: ItemEndpoint,
+  id: string,
+): JSONObject | undefined =>
+  metadataApi.endpoints[endpoint].select(id)(state as never).data;
+
+// stores records as the cached result of the single item endpoint, so a later
+// by id query (e.g. the details of one of the records) does not fetch again
+const seedItemCache = (
+  dispatch: BaseQueryApi['dispatch'],
+  endpoint: ItemEndpoint,
+  records: MetadataIdRecord[],
+): void => {
+  records.forEach(({ id, data }) => {
+    dispatch(
+      endpoint === 'getAggMetadataById'
+        ? metadataApi.util.upsertQueryData('getAggMetadataById', id, data)
+        : metadataApi.util.upsertQueryData('getMetadataById', id, data),
+    );
+  });
+};
+
+/**
+ * Gets a set of records by id from the MDS or the aggregate MDS. Ids that the
+ * single item endpoint already has cached are not fetched again, and fetched
+ * records are added to that cache. The result is the same as fetching every id.
+ */
 const getMetadataByIdsResult = async (
   ids: string[],
-  useAggMDS: boolean,
-  signal: AbortSignal,
+  endpoint: ItemEndpoint,
+  queryApi: Pick<BaseQueryApi, 'signal' | 'getState' | 'dispatch'>,
   fetchWithBQ: (arg: {
     url: string;
   }) => FetchOneResult | PromiseLike<FetchOneResult>,
 ): Promise<{ data: MetadataByIdsResponse }> => {
-  const { records, failures } = await fetchMDSRecordsByIds(
-    ids,
-    useAggMDS,
+  const uniqueIds = [...new Set(ids)];
+  const state = queryApi.getState();
+  const cached = new Map<string, JSONObject>();
+  const toFetch: string[] = [];
+  uniqueIds.forEach((id) => {
+    const item = getCachedItem(state, endpoint, id);
+    if (item) cached.set(id, item);
+    else toFetch.push(id);
+  });
+
+  const { records: fetched, failures } = await fetchMDSRecordsByIds(
+    toFetch,
+    endpoint === 'getAggMetadataById',
     (url) => fetchWithBQ({ url }),
-    signal,
+    queryApi.signal,
   );
-  return { data: { data: records.map((r) => r.data), failures } };
+  seedItemCache(queryApi.dispatch, endpoint, fetched);
+
+  const fetchedById = new Map(fetched.map(({ id, data }) => [id, data]));
+  const records = uniqueIds.flatMap((id) => {
+    const data = cached.get(id) ?? fetchedById.get(id);
+    return data ? [{ id, data }] : [];
+  });
+  return { data: { records, failures } };
 };
 
 // maps the values found at each path of a metadata record to the path's id
@@ -222,12 +272,17 @@ export const metadataApi = gen3Api.injectEndpoints({
     // get metadata from a set of ids, from MDS
     getMetadataByIds: builder.query<MetadataByIdsResponse, string[]>({
       queryFn: (ids, queryApi, _extraOptions, fetchWithBQ) =>
-        getMetadataByIdsResult(ids, false, queryApi.signal, fetchWithBQ),
+        getMetadataByIdsResult(ids, 'getMetadataById', queryApi, fetchWithBQ),
     }),
     // get metadata from a set of ids, from the aggregate MDS
     getAggMetadataByIds: builder.query<MetadataByIdsResponse, string[]>({
       queryFn: (ids, queryApi, _extraOptions, fetchWithBQ) =>
-        getMetadataByIdsResult(ids, true, queryApi.signal, fetchWithBQ),
+        getMetadataByIdsResult(
+          ids,
+          'getAggMetadataById',
+          queryApi,
+          fetchWithBQ,
+        ),
     }),
     getCrosswalkData: builder.query<CrosswalkArray, CrossWalkParams>({
       queryFn: async (arg, queryApi, _extraOptions, fetchWithBQ) => {

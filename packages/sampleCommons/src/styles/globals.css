@@ -21,4 +21,104 @@
     height: 100dvh !important;
 }
 
+/*
+ * mantine-react-table renders an expanded row's detail panel as a separate
+ * sibling <tr>, so the row hover/selected backgrounds do not reach it.
+ * Mirror them so the row and its detail panel highlight as one unit.
+ */
+
+/* MRT paints the selected colour on the <tr> (cells stay transparent) */
+tr[data-selected] + .mantine-Table-tr-detail-panel {
+  background-color: var(--mrt-selected-row-background-color);
+}
+
+/* hovering either the row or its panel highlights both */
+tr[data-hover]:hover + .mantine-Table-tr-detail-panel > td,
+tr[data-hover]:has(+ .mantine-Table-tr-detail-panel:hover) > td,
+.mantine-Table-tr-detail-panel:hover > td {
+  background-color: var(--mrt-row-hover-background-color);
+}
+
+/* selected rows: hovering either the row or its panel darkens both */
+:root {
+  --gen3-selected-hover-bg: color-mix(
+          in srgb,
+          var(--mrt-selected-row-background-color),
+          black 8%
+  );
+}
+
+:root[data-mantine-color-scheme='dark'] {
+  --gen3-selected-hover-bg: color-mix(
+          in srgb,
+          var(--mrt-selected-row-background-color),
+          white 8%
+  );
+}
+
+/*
+ * selected + hover: paint the <tr> of both rows and keep their cells transparent.
+ * MRT paints every cell of a selected, hovered row with
+ * --mrt-selected-row-hover-background-color using a 4-class selector, so the cell
+ * rules below use tbody + .mantine-Table-tr to outrank it.
+ */
+tbody .mantine-Table-tr[data-selected][data-hover]:hover,
+tbody
+.mantine-Table-tr[data-selected][data-hover]:hover
++ .mantine-Table-tr-detail-panel,
+tbody
+.mantine-Table-tr[data-selected][data-hover]:has(
+    + .mantine-Table-tr-detail-panel:hover
+  ),
+tbody .mantine-Table-tr[data-selected] + .mantine-Table-tr-detail-panel:hover {
+  background-color: var(--gen3-selected-hover-bg);
+}
+
+tbody .mantine-Table-tr[data-selected][data-hover]:hover > td,
+tbody
+.mantine-Table-tr[data-selected][data-hover]:hover
++ .mantine-Table-tr-detail-panel
+> td,
+tbody
+.mantine-Table-tr[data-selected][data-hover]:has(
+    + .mantine-Table-tr-detail-panel:hover
+  )
+> td,
+tbody
+.mantine-Table-tr[data-selected]
++ .mantine-Table-tr-detail-panel:hover
+> td {
+  background-color: transparent;
+}
+
+/* pinned cells (row-select checkbox) stay opaque so they hold up when scrolling sideways */
+tbody
+.mantine-Table-tr[data-selected][data-hover]:hover
+> td[data-column-pinned],
+tbody
+.mantine-Table-tr[data-selected][data-hover]:has(
+    + .mantine-Table-tr-detail-panel:hover
+  )
+> td[data-column-pinned] {
+  background-color: var(
+          --mantine-color-base-1,
+          var(--mrt-base-background-color)
+  );
+  background-image: linear-gradient(
+          var(--gen3-selected-hover-bg),
+          var(--gen3-selected-hover-bg)
+  );
+}
+
+tbody
+.mantine-Table-tr[data-selected][data-hover]:hover
+> td[data-column-pinned]::before,
+tbody
+.mantine-Table-tr[data-selected][data-hover]:has(
+    + .mantine-Table-tr-detail-panel:hover
+  )
+> td[data-column-pinned]::before {
+  background-color: transparent;
+}
+
 @tailwind variants;
