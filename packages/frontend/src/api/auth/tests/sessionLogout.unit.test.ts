@@ -5,7 +5,7 @@ jest.mock('@gen3/core/server', () => ({
   GEN3_FENCE_SERVICE: 'https://fence.example.com',
 }));
 
-type ResponseBody = { success?: string; error?: string };
+type ResponseBody = { success?: string; error?: string; redirect?: string };
 
 const makeResponse = () => {
   const response = {
@@ -102,4 +102,78 @@ describe('sessionLogout API', () => {
     expect(response.status).toHaveBeenCalledWith(200);
     expect(response.json).toHaveBeenCalledWith({ success: 'success' });
   });
+
+  const fenceRedirect = (location: string | null) => ({
+    ok: false,
+    status: 302,
+    headers: { get: (name: string) => (name === 'location' ? location : null) },
+  });
+
+  it('passes a same-site next path to Fence and returns its IdP logout redirect', async () => {
+    const idpLogout =
+      'https://auth.example.com/realms/public/protocol/openid-connect/logout?client_id=gen3&post_logout_redirect_uri=https%3A%2F%2Fportal.example.com%2F';
+    global.fetch = jest.fn().mockResolvedValue(fenceRedirect(idpLogout));
+    const request = {
+      method: 'POST',
+      headers: {},
+      cookies: { fence: 'session' },
+      body: { next: '/commons/' },
+    } as unknown as NextApiRequest;
+    const response = makeResponse();
+
+    await sessionLogout(request, response);
+
+    expect(global.fetch).toHaveBeenCalledWith(
+      'https://fence.example.com/logout?next=%2Fcommons%2F',
+      expect.objectContaining({ redirect: 'manual' }),
+    );
+    expect(response.status).toHaveBeenCalledWith(200);
+    expect(response.json).toHaveBeenCalledWith({
+      success: 'success',
+      redirect: idpLogout,
+    });
+  });
+
+  it.each([
+    ['an absolute URL', 'https://evil.example.com/'],
+    ['a protocol-relative URL', '//evil.example.com/'],
+    ['a backslash path', '/\\evil.example.com'],
+    ['a non-string', 42],
+  ])('does not pass %s as next to Fence', async (_label, next) => {
+    global.fetch = jest.fn().mockResolvedValue({ ok: true, status: 200 });
+    const request = {
+      method: 'POST',
+      headers: {},
+      cookies: {},
+      body: { next },
+    } as unknown as NextApiRequest;
+    const response = makeResponse();
+
+    await sessionLogout(request, response);
+
+    expect(global.fetch).toHaveBeenCalledWith(
+      'https://fence.example.com/logout',
+      expect.anything(),
+    );
+  });
+
+  it.each([
+    ['no Location header', null],
+    ['a non-http Location', 'javascript:alert(1)'],
+  ])(
+    'returns no redirect when Fence answers with %s',
+    async (_label, location) => {
+      global.fetch = jest.fn().mockResolvedValue(fenceRedirect(location));
+      const request = {
+        method: 'POST',
+        headers: {},
+        cookies: {},
+      } as unknown as NextApiRequest;
+      const response = makeResponse();
+
+      await sessionLogout(request, response);
+
+      expect(response.json).toHaveBeenCalledWith({ success: 'success' });
+    },
+  );
 });
