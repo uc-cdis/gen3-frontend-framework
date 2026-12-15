@@ -68,6 +68,11 @@ jest.mock('@gen3/core', () => ({
   GEN3_REDIRECT_URL: 'https://example.com',
 }));
 
+const mockLeaveApp = jest.fn();
+jest.mock('../navigation', () => ({
+  leaveApp: (url: string) => mockLeaveApp(url),
+}));
+
 jest.mock('@mantine/notifications', () => ({
   showNotification: jest.fn(),
 }));
@@ -262,9 +267,51 @@ describe('logoutSession', () => {
 
     await logoutSession('/commons');
 
+    // GEN3_REDIRECT_URL (https://example.com) is another origin than jsdom's
+    // http://localhost, so Fence is sent back to the app's root
     expect(fetchMock).toHaveBeenCalledWith('/commons/api/auth/sessionLogout', {
       method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ next: '/commons/' }),
     });
+  });
+
+  it("resolves to Fence's redirect when it leaves the app (IdP logout)", async () => {
+    const idpLogout =
+      'https://auth.example.com/realms/public/protocol/openid-connect/logout?client_id=gen3';
+    fetchMock.mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: jest
+        .fn()
+        .mockResolvedValue({ success: 'success', redirect: idpLogout }),
+    });
+
+    await expect(logoutSession('')).resolves.toBe(idpLogout);
+  });
+
+  it.each([
+    ['no redirect', { success: 'success' }],
+    ['a redirect back into the app', { redirect: 'http://localhost/' }],
+    ['a non-http redirect', { redirect: 'javascript:alert(1)' }],
+  ])('resolves to undefined for %s', async (_label, body) => {
+    fetchMock.mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: jest.fn().mockResolvedValue(body),
+    });
+
+    await expect(logoutSession('')).resolves.toBeUndefined();
+  });
+
+  it('resolves to undefined when the response is not JSON', async () => {
+    fetchMock.mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: jest.fn().mockRejectedValue(new SyntaxError('bad json')),
+    });
+
+    await expect(logoutSession('')).resolves.toBeUndefined();
   });
 
   it('rejects when the logout API fails', async () => {
@@ -2068,6 +2115,39 @@ describe('SessionProvider – endSession', () => {
       await pending;
       expect(mockRouterPush).toHaveBeenCalledWith('https://example.com');
     });
+  });
+
+  it("sends the browser to the IdP's logout when Fence asks for it", async () => {
+    const getUserDetails = setupDefaultCoreMocks();
+    hooksMock.useManageSession.mockReturnValue({
+      status: 'issued',
+      pending: false,
+    });
+
+    const { captured } = await renderWithCapture();
+    getUserDetails.mockClear();
+
+    const idpLogout =
+      'https://auth.example.com/realms/public/protocol/openid-connect/logout?client_id=gen3';
+    global.fetch = jest.fn().mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: jest
+        .fn()
+        .mockResolvedValue({ success: 'success', redirect: idpLogout }),
+    });
+
+    await act(async () => {
+      await captured.endSession?.();
+    });
+
+    // The store is settled before the browser leaves the app
+    expect(getUserDetails).toHaveBeenCalledTimes(1);
+    expect(getUserDetails.mock.invocationCallOrder[0]).toBeLessThan(
+      mockLeaveApp.mock.invocationCallOrder[0],
+    );
+    expect(mockLeaveApp).toHaveBeenCalledWith(idpLogout);
+    expect(mockRouterPush).not.toHaveBeenCalled();
   });
 
   it('ignores a second logout while one is already under way', async () => {
