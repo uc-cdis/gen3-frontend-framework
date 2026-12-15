@@ -99,6 +99,7 @@ const DownloadButtonsRow = ({ data }: DownloadButtonsRowProps) => {
   const downloadManifestButtonText =
     discoveryConfig.exportToWorkspace?.downloadManifestButtonText ||
     'Download Manifest';
+
   /* Download Study level Metadata Logic */
   const studyMetadataFieldName =
     discoveryConfig.exportToWorkspace?.studyMetadataFieldName;
@@ -117,27 +118,20 @@ const DownloadButtonsRow = ({ data }: DownloadButtonsRowProps) => {
     );
   };
   /* Download All Files Logic: submits the study's manifest as a sower zip job */
-  const exportFromDiscovery = discoveryConfig.features.exportFromDiscovery;
-  const zipExportButton = exportFromDiscovery?.buttons.find(
-    (button): button is ZipExportActionButton => button.type === 'zip',
-  );
   const zipExportDataFields: ExportDatasetFields | undefined =
-    exportFromDiscovery?.exportDataFields ??
-    (manifestFieldName && uidField
+    manifestFieldName && uidField
       ? {
           dataObjectField: manifestFieldName,
           datasetIdField: uidField,
           dataObjectIdField: 'object_id',
         }
-      : undefined);
+      : undefined;
   const downloadAllFilesManifestMissing = zipExportDataFields
     ? isManifestDataMissing(data, zipExportDataFields.dataObjectField)
     : true;
   const downloadAllFilesButtonConfig: ZipExportActionButton = {
-    ...zipExportButton,
     type: 'zip',
     label: 'Download All Files',
-    requiresLogin: true,
     disabled: downloadAllFilesManifestMissing || !userHasAccessToDownload,
   };
   const zipSelectedResources = useMemo(() => [data], [data]);
