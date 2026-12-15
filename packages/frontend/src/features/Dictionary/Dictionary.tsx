@@ -135,7 +135,9 @@ const Dictionary = () => {
               propertiesOpen={propertiesOpen}
               onToggleProperties={() => setPropertiesOpen((open) => !open)}
               onDownloadTemplates={
-                templateNodeIds.length > 0 ? handleDownloadTemplates : undefined
+                config?.showDownloads && templateNodeIds.length > 0
+                  ? handleDownloadTemplates
+                  : undefined
               }
               downloading={downloading}
             />
