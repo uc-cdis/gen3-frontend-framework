@@ -37,8 +37,10 @@ const NODE_RADIUS = 10;
 // Space between a node's circle and its label, estimated label width per character,
 // and the space kept free after the label
 const LABEL_GAP = 6;
-const CHAR_WIDTH = 7.5;
+const CHAR_WIDTH = 8;
 const LABEL_PAD = 10;
+// Left and right padding of the box around the selected node
+const SELECTED_BOX_PAD = 10;
 const MARKER_RADIUS = 3;
 // Opacity of everything that is not part of the selection
 const DIM_OPACITY = 0.2;
@@ -619,9 +621,14 @@ const GraphView = ({
             const isFocused = node.id === focusedId;
             const isDimmed = !!selection && !selection.nodes.has(node.id);
             const label = node.name ?? node.id;
-            // the box around a node is as wide as its label
+            // the box around a node is as wide as its label plus some space
+            // after it (it stops short of the line ends, which sit LABEL_PAD
+            // past the label)
             const boxWidth =
-              2 * NODE_RADIUS + LABEL_GAP + label.length * CHAR_WIDTH + 8;
+              2 * NODE_RADIUS +
+              LABEL_GAP +
+              label.length * CHAR_WIDTH +
+              SELECTED_BOX_PAD;
             return (
               <g
                 key={node.id}
