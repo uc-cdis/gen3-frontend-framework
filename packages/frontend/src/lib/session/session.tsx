@@ -926,21 +926,23 @@ export const SessionProvider = ({
       logoutError = error;
     }
 
-    if (idpLogoutUrl) {
-      // Fence ended its session and asks the browser to end the identity
-      // provider's session as well (OIDC RP-initiated logout); the IdP then
-      // returns the user to GEN3_REDIRECT_URL. This leaves the app, so the guard
-      // stays set until the page unloads.
-      leaveApp(idpLogoutUrl);
-      return;
-    }
-
     try {
       // Settle the store before navigating: until this lands, `userStatus` still
       // reads authenticated and the rest of the app acts as if nothing happened.
       await getUserDetails();
     } catch (error: unknown) {
       logoutError ??= error;
+    }
+
+    if (idpLogoutUrl) {
+      // Fence ended its session and asks the browser to end the identity
+      // provider's session as well (OIDC RP-initiated logout); the IdP then
+      // returns the user to GEN3_REDIRECT_URL. The store is already settled
+      // above, so the app no longer reads as authenticated while the browser
+      // is away. This leaves the app, so the guard stays set until the page
+      // unloads.
+      leaveApp(idpLogoutUrl);
+      return;
     }
 
     if (logoutError) {

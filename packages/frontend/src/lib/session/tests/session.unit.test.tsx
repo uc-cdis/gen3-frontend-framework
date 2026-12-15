@@ -2118,13 +2118,14 @@ describe('SessionProvider – endSession', () => {
   });
 
   it("sends the browser to the IdP's logout when Fence asks for it", async () => {
-    setupDefaultCoreMocks();
+    const getUserDetails = setupDefaultCoreMocks();
     hooksMock.useManageSession.mockReturnValue({
       status: 'issued',
       pending: false,
     });
 
     const { captured } = await renderWithCapture();
+    getUserDetails.mockClear();
 
     const idpLogout =
       'https://auth.example.com/realms/public/protocol/openid-connect/logout?client_id=gen3';
@@ -2140,6 +2141,11 @@ describe('SessionProvider – endSession', () => {
       await captured.endSession?.();
     });
 
+    // The store is settled before the browser leaves the app
+    expect(getUserDetails).toHaveBeenCalledTimes(1);
+    expect(getUserDetails.mock.invocationCallOrder[0]).toBeLessThan(
+      mockLeaveApp.mock.invocationCallOrder[0],
+    );
     expect(mockLeaveApp).toHaveBeenCalledWith(idpLogout);
     expect(mockRouterPush).not.toHaveBeenCalled();
   });

@@ -3,6 +3,7 @@ import sessionLogout from '../sessionLogout';
 
 jest.mock('@gen3/core/server', () => ({
   GEN3_FENCE_SERVICE: 'https://fence.example.com',
+  GEN3_FENCE_API: 'https://commons.example.com/user',
 }));
 
 type ResponseBody = { success?: string; error?: string; redirect?: string };
@@ -131,6 +132,71 @@ describe('sessionLogout API', () => {
     expect(response.json).toHaveBeenCalledWith({
       success: 'success',
       redirect: idpLogout,
+    });
+  });
+
+  it("ignores Fence's plain redirect to next on its own origin", async () => {
+    global.fetch = jest
+      .fn()
+      .mockResolvedValue(fenceRedirect('https://commons.example.com/'));
+    const request = {
+      method: 'POST',
+      headers: {},
+      cookies: {},
+      body: { next: '/' },
+    } as unknown as NextApiRequest;
+    const response = makeResponse();
+
+    await sessionLogout(request, response);
+
+    expect(response.json).toHaveBeenCalledWith({ success: 'success' });
+  });
+
+  describe('NEXT_PUBLIC_GEN3_API_TARGET', () => {
+    const env = process.env as Record<string, string | undefined>;
+    const original = {
+      NODE_ENV: env.NODE_ENV,
+      NEXT_PUBLIC_GEN3_API_TARGET: env.NEXT_PUBLIC_GEN3_API_TARGET,
+    };
+    const target = 'https://remote-commons.example.org';
+
+    const logout = async () => {
+      global.fetch = jest.fn().mockResolvedValue(fenceRedirect(`${target}/`));
+      const request = {
+        method: 'POST',
+        headers: {},
+        cookies: {},
+        body: { next: '/' },
+      } as unknown as NextApiRequest;
+      const response = makeResponse();
+      await sessionLogout(request, response);
+      return response;
+    };
+
+    beforeEach(() => {
+      env.NEXT_PUBLIC_GEN3_API_TARGET = target;
+    });
+
+    afterEach(() => {
+      for (const [key, value] of Object.entries(original)) {
+        if (value === undefined) delete env[key];
+        else env[key] = value;
+      }
+    });
+
+    it("ignores Fence's redirect to the proxy target in development", async () => {
+      env.NODE_ENV = 'development';
+      const response = await logout();
+      expect(response.json).toHaveBeenCalledWith({ success: 'success' });
+    });
+
+    it('is not consulted outside development', async () => {
+      env.NODE_ENV = 'production';
+      const response = await logout();
+      expect(response.json).toHaveBeenCalledWith({
+        success: 'success',
+        redirect: `${target}/`,
+      });
     });
   });
 
