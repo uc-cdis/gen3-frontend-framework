@@ -138,6 +138,7 @@ const StudyDetailsHeaderButtons: React.FC<StudyDetailsHeaderButtonsProps> = ({
   };
 
   const studyRegistrationButtonText = useMemo(() => {
+    // TODO: replace with custom messages
     if (requiresLogin) return 'Login to Register This Study';
     if (userHasStudyRegistrationAccess) return 'Register This Study';
     return 'Request Access to Register This Study';
@@ -150,10 +151,11 @@ const StudyDetailsHeaderButtons: React.FC<StudyDetailsHeaderButtonsProps> = ({
       </Button>
       {showStudyRegistrationButton && (
         <Button
+          test-id="study-registration-button"
           leftSection={<LoginIcon size={14} />}
           variant="subtle"
           color="black"
-          size="xs"
+          size="sm"
           onClick={handleStudyRegistrationClick}
         >
           {studyRegistrationButtonText}
@@ -161,10 +163,11 @@ const StudyDetailsHeaderButtons: React.FC<StudyDetailsHeaderButtonsProps> = ({
       )}
       {showSubmitVLMDButton && (
         <Button
+          test-id="submit-vlmd-button"
           leftSection={<LoginIcon size={14} />}
           variant="subtle"
           color="black"
-          size="xs"
+          size="sm"
           onClick={handleSubmitVLMDClick}
         >
           Submit Variable-level Metadata
@@ -172,10 +175,11 @@ const StudyDetailsHeaderButtons: React.FC<StudyDetailsHeaderButtonsProps> = ({
       )}
       {showRequestVLMDAccessButton && (
         <Button
+          test-id="request-vlmd-access-button"
           leftSection={<LoginIcon size={14} />}
           variant="subtle"
           color="black"
-          size="xs"
+          size="sm"
           onClick={handleRequestVLMDAccessClick}
         >
           Request Access to Submit Variable-level Metadata
@@ -183,10 +187,11 @@ const StudyDetailsHeaderButtons: React.FC<StudyDetailsHeaderButtonsProps> = ({
       )}
       {showLoginToSubmitVLMDButton && (
         <Button
+          test-id="login-to-submit-vlmd-button"
           leftSection={<LoginIcon size={14} />}
           variant="subtle"
           color="black"
-          size="xs"
+          size="sm"
           onClick={() => void router.push('/Login')}
         >
           Login to Submit Variable-level Metadata
@@ -195,7 +200,9 @@ const StudyDetailsHeaderButtons: React.FC<StudyDetailsHeaderButtonsProps> = ({
       <CopyButton value={permalink}>
         {({ copied, copy }) => (
           <Button
+            test-id="copy-permalink-button"
             variant="subtle"
+            size="sm"
             color={copied ? 'primary.4' : 'secondary.4'}
             onClick={copy}
             leftSection={

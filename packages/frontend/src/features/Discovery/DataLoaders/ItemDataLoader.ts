@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import type { JSONObject } from '@gen3/core';
 import {
   useGetAggMetadataByIdQuery,
   useGetMetadataByIdQuery,
@@ -8,6 +9,7 @@ import {
   withItemProcessing,
 } from './itemDataLoaderFactory';
 import type { DiscoveryItemDataHook } from '../types';
+import { combineItem, getCombineDataOptions } from './preProcessData';
 
 const useRawItemFromMDS = createRawItemLoader(useGetMetadataByIdQuery);
 const useRawItemFromAggMDS = createRawItemLoader(useGetAggMetadataByIdQuery);
@@ -21,16 +23,13 @@ const useRawItemFromAggMDS = createRawItemLoader(useGetAggMetadataByIdQuery);
 const useRawItemFromMDSAndAggMDS: DiscoveryItemDataHook = (props) => {
   const mds = useRawItemFromMDS(props);
   const agg = useRawItemFromAggMDS(props);
-
-  // memoized: a new object every render would retrigger consumers' effects
   const mdsData = mds.data;
   const aggData = agg.data;
+  const discoveryConfig = props?.discoveryConfig;
   const data = useMemo(
-    () =>
-      mdsData !== undefined || aggData !== undefined
-        ? { ...mdsData, ...aggData }
-        : undefined,
-    [mdsData, aggData],
+    (): JSONObject | undefined =>
+      combineItem(mdsData, aggData, getCombineDataOptions(discoveryConfig)),
+    [mdsData, aggData, discoveryConfig],
   );
 
   return {

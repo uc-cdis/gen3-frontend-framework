@@ -72,6 +72,7 @@ const ActionBar: React.FC<ActionBarProps> = ({
   verifyExternalLogins,
   dataLibraryStoreMode = DataLibraryStoreMode.ApiOnly,
 }) => {
+  console.log('ActionBar', selectedResources);
   return (
     <div className="flex items-center justify-end py-1 px-2 mb-1 w-full gap-x-1.5 ">
       <Text fw={600}>

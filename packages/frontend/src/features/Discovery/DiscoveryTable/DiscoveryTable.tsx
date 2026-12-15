@@ -50,6 +50,8 @@ const CompareFn = (fieldValue: string, cmpOp: RowSelectCompareFunctions) => {
       return true;
     case 'arrayNotEmpty':
       return Array.isArray(fieldValue) && fieldValue.length > 0;
+    case 'valueGreaterThanZero':
+      return Number(fieldValue) > 0;
     default:
       return true;
   }
@@ -124,6 +126,8 @@ const DiscoveryTable = ({
     setItemError(undefined);
     setItemRequest((prev) => ({ guid, nonce: (prev?.nonce ?? 0) + 1 }));
   }, []);
+
+  console.log('requestItem', requestItem);
 
   // with an item loader the drawer opens once the item is loaded;
   // otherwise it opens right away with the row data

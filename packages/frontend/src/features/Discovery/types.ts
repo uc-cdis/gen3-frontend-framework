@@ -22,7 +22,7 @@ import type { DataAuthorization } from '../../utils';
 import type { Gen3AppConfigData } from '../../lib/content/types';
 import type { SearchMode } from './constants';
 import type { ActionButtonConfig } from '../../components/Buttons/types';
-import { AuthzEntry } from '../../lib/authz/type';
+import type { AuthzEntry } from '../../lib/authz/type';
 
 interface KeywordSearch {
   keywords?: string[];
@@ -145,7 +145,8 @@ export interface MinimalFieldMapping {
   uid: string;
 }
 
-export type RowSelectCompareFunctions = 'arrayNotEmpty' | 'alwaysTrue';
+export type RowSelectCompareFunctions =
+  'arrayNotEmpty' | 'alwaysTrue' | 'valueGreaterThanZero';
 
 export interface SelectableRowConfiguration {
   field: string;
@@ -254,8 +255,8 @@ export interface DiscoveryIndexConfig {
     exportFromDiscovery?: ExportFromDiscoveryActions;
     search?: SearchConfig;
     authorization: DataAuthorization;
-    dataLoader?: DataLoader;
-    itemLoader?: string; // name of registered item loader if needed
+    dataLoader?: DataLoader; // which metadata loader to use
+    itemLoader?: string; // name of registered item loader if needed, if not defined it assumes all study data is loaded with the dataloader
     chartsSection?: CollapsableChartsPanelConfiguration;
   };
   aggregations: SummaryStatisticsConfig[];

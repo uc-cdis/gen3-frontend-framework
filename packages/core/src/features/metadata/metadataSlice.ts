@@ -1,9 +1,14 @@
 import { JSONObject } from '../../types';
 import { gen3Api } from '../gen3';
-import Queue from 'queue';
 import { GEN3_CROSSWALK_API, GEN3_MDS_API } from '../../constants';
 import { JSONPath } from 'jsonpath-plus';
-import { CrosswalkInfo, IndexedMetadataFilters } from './types';
+import type {
+  CrosswalkInfo,
+  FetchOneResult,
+  IndexedMetadataFilters,
+  MetadataFailure,
+} from './types';
+import { fetchByIds, fetchMDSRecordsByIds } from './utils';
 
 export interface Metadata {
   readonly entries: Array<Record<string, unknown>>;
@@ -19,6 +24,13 @@ interface ToMapping {
 interface CrossWalkParams {
   readonly ids: string[];
   readonly toPaths: Array<ToMapping>;
+}
+
+export interface MetadataByIdsResponse {
+  /** metadata for the ids that were fetched, in the order the ids were requested */
+  data: Array<JSONObject>;
+  /** ids that could not be fetched, with the reason each one failed */
+  failures: MetadataFailure[];
 }
 
 export interface MetadataResponse {
@@ -71,6 +83,44 @@ const HasEnoughData = (
  *  @param getCrosswalkData - Maps ids from one source to another
  * @returns: A guppy download API for fetching bulk metadata
  */
+const getMetadataByIdsResult = async (
+  ids: string[],
+  useAggMDS: boolean,
+  signal: AbortSignal,
+  fetchWithBQ: (arg: {
+    url: string;
+  }) => FetchOneResult | PromiseLike<FetchOneResult>,
+): Promise<{ data: MetadataByIdsResponse }> => {
+  const { records, failures } = await fetchMDSRecordsByIds(
+    ids,
+    useAggMDS,
+    (url) => fetchWithBQ({ url }),
+    signal,
+  );
+  return { data: { data: records.map((r) => r.data), failures } };
+};
+
+// maps the values found at each path of a metadata record to the path's id
+const toCrosswalkInfo = (
+  id: string,
+  record: JSONObject,
+  toPaths: ToMapping[],
+): CrosswalkInfo => ({
+  from: id,
+  to: toPaths.reduce(
+    (acc, path) => {
+      acc[path.id] =
+        JSONPath<string>({
+          json: record as Record<string, any>,
+          path: `$.[${path.dataPath}]`,
+          resultType: 'value',
+        })?.[0] ?? 'n/a';
+      return acc;
+    },
+    {} as Record<string, string>,
+  ),
+});
+
 export const metadataApi = gen3Api.injectEndpoints({
   endpoints: (builder) => ({
     getAggMDS: builder.query<MetadataResponse, MetadataRequestParams>({
@@ -169,61 +219,35 @@ export const metadataApi = gen3Api.injectEndpoints({
     getMetadataByUrl: builder.query<JSONObject, string>({
       query: (url) => ({ url: url }),
     }),
-    // TODO: Move this to own slice
+    // get metadata from a set of ids, from MDS
+    getMetadataByIds: builder.query<MetadataByIdsResponse, string[]>({
+      queryFn: (ids, queryApi, _extraOptions, fetchWithBQ) =>
+        getMetadataByIdsResult(ids, false, queryApi.signal, fetchWithBQ),
+    }),
+    // get metadata from a set of ids, from the aggregate MDS
+    getAggMetadataByIds: builder.query<MetadataByIdsResponse, string[]>({
+      queryFn: (ids, queryApi, _extraOptions, fetchWithBQ) =>
+        getMetadataByIdsResult(ids, true, queryApi.signal, fetchWithBQ),
+    }),
     getCrosswalkData: builder.query<CrosswalkArray, CrossWalkParams>({
-      queryFn: async (arg, _queryApi, _extraOptions, fetchWithBQ) => {
-        const queryMultiple = async (): Promise<CrosswalkInfo[]> => {
-          let result = [] as CrosswalkInfo[];
-          const queue = Queue({ concurrency: 15 });
-          for (const id of arg.ids) {
-            queue.push(async (callback?: () => void) => {
-              const response = await fetchWithBQ({
-                url: `${GEN3_CROSSWALK_API}/metadata/${id}`,
-              });
-
-              if (response.error) {
-                return { error: response.error };
-              }
-
-              const toData = arg.toPaths.reduce(
-                (acc, path) => {
-                  acc[path.id] =
-                    JSONPath<string>({
-                      json: response.data as Record<string, any>,
-                      path: `$.[${path.dataPath}]`,
-                      resultType: 'value',
-                    })?.[0] ?? 'n/a';
-                  return acc;
-                },
-                {} as Record<string, string>,
-              );
-
-              result = [
-                ...result,
-                {
-                  from: id,
-                  to: toData,
-                },
-              ];
-              if (callback) callback();
-
-              return result;
-            });
-          }
-
-          return new Promise((resolve, reject) => {
-            queue.start((err: unknown) => {
-              if (err) {
-                reject(err);
-              } else {
-                resolve(result);
-              }
-            });
-          });
+      queryFn: async (arg, queryApi, _extraOptions, fetchWithBQ) => {
+        const { records, failures } = await fetchByIds(
+          `${GEN3_CROSSWALK_API}/metadata`,
+          arg.ids,
+          (url) => fetchWithBQ({ url }),
+          queryApi.signal,
+        );
+        if (failures.length > 0) {
+          console.warn(
+            'Crosswalk data could not be fetched for ids:',
+            failures.map(({ id, status }) => `${id} (${status})`).join(', '),
+          );
+        }
+        return {
+          data: records.map(({ id, data }) =>
+            toCrosswalkInfo(id, data, arg.toPaths),
+          ),
         };
-
-        const result = await queryMultiple();
-        return { data: result };
       },
     }),
   }),
@@ -235,6 +259,8 @@ export const {
   useGetTagsQuery,
   useGetDataQuery,
   useGetMetadataByIdQuery,
+  useGetMetadataByIdsQuery,
+  useGetAggMetadataByIdsQuery,
   useGetAggMetadataByIdQuery,
   useLazyGetAggMetadataByIdQuery,
   useGetMetadataByUrlQuery,
