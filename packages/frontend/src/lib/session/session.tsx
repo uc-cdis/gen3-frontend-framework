@@ -11,6 +11,7 @@ import { useManageSession } from './hooks';
 import { showNotification } from '@mantine/notifications';
 import type { AuthTokenData, Session, SessionProviderProps } from './types';
 import { isUserOnPage } from './utils';
+import { leaveApp } from './navigation';
 import {
   type CoreState,
   GEN3_REDIRECT_URL,
@@ -63,13 +64,63 @@ const ACTIVITY_EVENTS: ReadonlyArray<
   ['touchstart', { passive: true }],
 ];
 
-export const logoutSession = async (basePath: string) => {
+/**
+ * The same-site path of GEN3_REDIRECT_URL, for Fence's `next` after logout.
+ * A relative GEN3_REDIRECT_URL gets the basePath, as `router.push` adds it.
+ */
+export const postLogoutPath = (basePath: string): string => {
+  const fallback = `${basePath}/`;
+  if (typeof window === 'undefined') return fallback;
+  try {
+    if (/^https?:\/\//i.test(GEN3_REDIRECT_URL)) {
+      const url = new URL(GEN3_REDIRECT_URL);
+      return url.origin === window.location.origin
+        ? `${url.pathname}${url.search}${url.hash}`
+        : fallback;
+    }
+    if (
+      GEN3_REDIRECT_URL.startsWith('/') &&
+      !GEN3_REDIRECT_URL.startsWith('//')
+    )
+      return `${basePath}${GEN3_REDIRECT_URL}`;
+  } catch {
+    // fall through
+  }
+  return fallback;
+};
+
+/**
+ * Logs out through the same-origin API. Resolves to the URL the browser must
+ * go to when Fence also ends the session at the identity provider (a different
+ * origin, e.g. Keycloak's end_session_endpoint), and to undefined otherwise.
+ */
+export const logoutSession = async (
+  basePath: string,
+): Promise<string | undefined> => {
   const response = await fetch(`${basePath}/api/auth/sessionLogout`, {
     method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ next: postLogoutPath(basePath) }),
   });
 
   if (!response.ok) {
     throw new Error(`logout request failed (${response.status})`);
+  }
+
+  let redirect: unknown;
+  try {
+    redirect = ((await response.json()) as { redirect?: unknown })?.redirect;
+  } catch {
+    return undefined;
+  }
+  if (typeof redirect !== 'string') return undefined;
+  try {
+    const url = new URL(redirect);
+    if (url.protocol !== 'https:' && url.protocol !== 'http:') return undefined;
+    // A redirect back into this app needs no full page load
+    return url.origin === window.location.origin ? undefined : url.href;
+  } catch {
+    return undefined;
   }
 };
 
@@ -867,11 +918,21 @@ export const SessionProvider = ({
     endingSessionRef.current = true;
 
     let logoutError: unknown;
+    let idpLogoutUrl: string | undefined;
 
     try {
-      await logoutSession(routerRef.current.basePath);
+      idpLogoutUrl = await logoutSession(routerRef.current.basePath);
     } catch (error: unknown) {
       logoutError = error;
+    }
+
+    if (idpLogoutUrl) {
+      // Fence ended its session and asks the browser to end the identity
+      // provider's session as well (OIDC RP-initiated logout); the IdP then
+      // returns the user to GEN3_REDIRECT_URL. This leaves the app, so the guard
+      // stays set until the page unloads.
+      leaveApp(idpLogoutUrl);
+      return;
     }
 
     try {
@@ -889,8 +950,9 @@ export const SessionProvider = ({
       });
     }
 
-    // Logout is performed through our same-origin API, so this can remain a
-    // client-side navigation. The provider (and an expiry modal) survives it.
+    // Without an IdP logout, logout is performed through our same-origin API,
+    // so this can remain a client-side navigation. The provider (and an expiry
+    // modal) survives it.
     try {
       await routerRef.current.push(GEN3_REDIRECT_URL);
     } finally {
