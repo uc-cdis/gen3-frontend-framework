@@ -1,20 +1,6 @@
 import React from 'react';
+import { getIcon } from '@iconify-icon/react';
 import type { IconType } from 'react-icons';
-import {
-  FaBookOpen,
-  FaChartSimple,
-  FaCommentDots,
-  FaFile,
-  FaFlask,
-  FaImage,
-  FaLaptop,
-  FaPlus,
-  FaTableList,
-  FaUser,
-  FaWrench,
-} from 'react-icons/fa6';
-import { LuClipboardPen } from 'react-icons/lu';
-import { DefaultIcon, IndexFileIcon, NotationIcon } from './CategoryIcons';
 
 const CATEGORY_COLOR_MAP: Record<string, string> = {
   administrative: '#8c38e0',
@@ -37,34 +23,53 @@ const CATEGORY_COLOR_MAP: Record<string, string> = {
   study_administration: '#733EA3',
   subject_characteristics: '#05B8EE',
 };
-// Glyph drawn in the node circle, by category
-const CATEGORY_ICON_MAP: Record<string, IconType> = {
-  administrative: FaBookOpen,
-  case: FaBookOpen,
-  study_administration: FaCommentDots,
-  analysis: FaChartSimple,
-  biospecimen: FaFlask,
-  clinical: FaPlus,
-  medical_history: FaPlus,
-  clinical_assessment: LuClipboardPen,
-  data_file: FaFile,
-  internal: FaFile,
-  data_observations: FaLaptop,
-  experimental_methods: FaWrench,
-  imaging: FaImage,
-  index_file: IndexFileIcon,
-  metadata_file: FaTableList,
-  notation: NotationIcon,
-  annotation: NotationIcon,
-  subject_characteristics: FaUser,
-};
 const DEFAULT_NODE_COLOR = '#9b9b9b';
 
 export const getCategoryColor = (category?: string): string =>
   CATEGORY_COLOR_MAP[category ?? ''] ?? DEFAULT_NODE_COLOR;
 
+// Icons of the commons' own icon set (config/icons/dataDictionary), registered
+// at startup under the prefix below, named after the category with dashes
+const CONFIGURED_ICON_PREFIX = 'dataDictionary';
+const configuredIcons = new Map<string, IconType>();
+
+/** The icon of the commons' icon set with this name, if it has one */
+const getConfiguredIcon = (name: string): IconType | undefined => {
+  const cached = configuredIcons.get(name);
+  if (cached) return cached;
+  // the icon set draws in the current colour on a transparent background
+  const data = getIcon(`${CONFIGURED_ICON_PREFIX}:${name}`);
+  if (!data) return undefined;
+  const { body, left = 0, top = 0, width = 20, height = 20 } = data;
+  const ConfiguredIcon: IconType = ({
+    size = 10,
+    color = 'currentColor',
+    ...props
+  }) => (
+    <svg
+      viewBox={`${left} ${top} ${width} ${height}`}
+      width={size}
+      height={size}
+      color={color}
+      {...(props as React.SVGProps<SVGSVGElement>)}
+      dangerouslySetInnerHTML={{ __html: body }}
+    />
+  );
+  configuredIcons.set(name, ConfiguredIcon);
+  return ConfiguredIcon;
+};
+
+/** Draws nothing, for a commons whose icon set has no default icon */
+const NoIcon: IconType = () => null;
+
+/**
+ * The icon of a category from the commons' icon set, or the set's default icon
+ * if it has none for the category.
+ */
 export const getCategoryIcon = (category?: string): IconType =>
-  CATEGORY_ICON_MAP[category ?? ''] ?? DefaultIcon;
+  getConfiguredIcon((category ?? '').replace(/_/g, '-')) ??
+  getConfiguredIcon('default') ??
+  NoIcon;
 
 interface CategoryBadgeProps {
   category?: string;
