@@ -945,10 +945,6 @@ const toGraphEdges = (edges: nodeLinkListProps[]) =>
     required: !!e.required,
   }));
 
-/** The edges of the dictionary graph */
-export const getGraphEdges = (dictionary: DataDictionary) =>
-  toGraphEdges(createNodesAndEdges({ dictionary }, true, []).edges);
-
 export const formatDataForGraph = (dictionary: DataDictionary) => {
   const { nodes, edges } = createNodesAndEdges(
     {

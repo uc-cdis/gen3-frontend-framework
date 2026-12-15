@@ -9,8 +9,12 @@ import GraphView from './GraphView';
 import { useScrollIntoView } from '@mantine/hooks';
 import { Tabs } from '@mantine/core';
 import DataModelStructure from './DataModelStructure';
-import { getGraphEdges } from './graphViewDataUtils';
-import { getAllRoutes, getDataModelStructure } from './graphStructure';
+import { formatDataForGraph } from './graphViewDataUtils';
+import {
+  getAllRoutes,
+  getDataModelStructure,
+  getRelatedNodeIds,
+} from './graphStructure';
 import { downloadTemplates, getTemplateNodeIds } from './templates';
 import type { TemplateFormat } from './templates';
 
@@ -36,19 +40,21 @@ const Dictionary = () => {
   });
 
   // the node selected in the graph: its place in the data model and the templates
-  const graphEdges = useMemo(() => getGraphEdges(dictionary), [dictionary]);
+  const graph = useMemo(() => formatDataForGraph(dictionary), [dictionary]);
+  const graphEdges = graph.rawEdges;
   const structure = useMemo(
     () =>
       selectedNodeId ? getDataModelStructure(selectedNodeId, graphEdges) : [],
     [selectedNodeId, graphEdges],
   );
-  const routes = useMemo(
-    () => (selectedNodeId ? getAllRoutes(selectedNodeId, graphEdges) : []),
-    [selectedNodeId, graphEdges],
-  );
+  // the nodes on the way to the root; the routes themselves are only needed
+  // for the download, so they are worked out there
   const templateNodeIds = useMemo(
-    () => getTemplateNodeIds([...new Set(routes.flat())]),
-    [routes],
+    () =>
+      selectedNodeId
+        ? getTemplateNodeIds([...getRelatedNodeIds(selectedNodeId, graphEdges)])
+        : [],
+    [selectedNodeId, graphEdges],
   );
 
   const handleDownloadTemplates = useCallback(
@@ -59,21 +65,15 @@ const Dictionary = () => {
         await downloadTemplates({
           format,
           nodeIds: templateNodeIds,
-          routes,
+          routes: getAllRoutes(selectedNodeId, graphEdges),
           nodeName: selectedNodeId,
-          dictionaryVersion: dictionaryVersion ?? config?.version,
+          dictionaryVersion,
         });
       } finally {
         setDownloading(false);
       }
     },
-    [
-      selectedNodeId,
-      templateNodeIds,
-      routes,
-      dictionaryVersion,
-      config?.version,
-    ],
+    [selectedNodeId, templateNodeIds, graphEdges, dictionaryVersion],
   );
 
   const scrollTo = useCallback((item: MatchingSearchResult) => {
@@ -142,9 +142,8 @@ const Dictionary = () => {
               </Tabs.Panel>
               <Tabs.Panel value="graph" className="h-full">
                 <GraphView
-                  categories={categories}
                   dictionary={dictionary}
-                  selectedId={selectedId}
+                  graph={graph}
                   selectedNodeId={selectedNodeId}
                   onSelectNode={setSelectedNodeId}
                   propertiesOpen={propertiesOpen}

@@ -1,11 +1,11 @@
 import JSZip from 'jszip';
-import { saveAs } from 'file-saver';
+import { saveZip } from '../../utils/zip';
 import { GEN3_SUBMISSION_API } from '@gen3/core';
 
 export type TemplateFormat = 'tsv' | 'json';
 
 /** Nodes that have no submission template */
-export const NODES_WITHOUT_TEMPLATES = ['program', 'project'];
+const NODES_WITHOUT_TEMPLATES = ['program', 'project'];
 
 export const templateUrl = (nodeId: string, format: TemplateFormat) =>
   `${GEN3_SUBMISSION_API}/template/${encodeURIComponent(nodeId)}?format=${format}`;
@@ -68,5 +68,5 @@ export const downloadTemplates = async ({
     'README.txt',
     templatesReadme(format, routes, nodeName, dictionaryVersion),
   );
-  saveAs(await zip.generateAsync({ type: 'blob' }), `templates-${format}.zip`);
+  await saveZip(zip, `templates-${format}.zip`);
 };

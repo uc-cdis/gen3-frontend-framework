@@ -2,17 +2,16 @@
 import React, { useMemo, useRef, useState, useCallback } from 'react';
 import { FaXmark } from 'react-icons/fa6';
 import { getCategoryColor, getCategoryIcon } from './categoryStyle';
-import { formatDataForGraph } from './graphViewDataUtils';
+import type { formatDataForGraph } from './graphViewDataUtils';
 import { getRelatedEdges, getRelatedNodeIds } from './graphStructure';
 import NodePopup from './NodePopup';
 import PropertiesTable from './PropertiesTable';
-import { getNodePropertyCounts } from './utils';
 import type { DataDictionary } from './types';
 
 interface GraphViewType {
-  categories: string;
   dictionary: DataDictionary;
-  selectedId: string;
+  /** the layout of the dictionary, from formatDataForGraph */
+  graph: ReturnType<typeof formatDataForGraph>;
   /** the node clicked in the graph: it and its ancestors stay highlighted */
   selectedNodeId?: string | null;
   onSelectNode?: (id: string | null) => void;
@@ -94,16 +93,12 @@ const roundedPath = (corners: Point[]): string => {
 
 const GraphView = ({
   dictionary,
+  graph: dataAndLinks,
   selectedNodeId = null,
   onSelectNode = noop,
   propertiesOpen = false,
   onPropertiesOpenChange = noop,
 }: GraphViewType) => {
-  const dataAndLinks = useMemo(
-    () => formatDataForGraph(dictionary),
-    [dictionary],
-  );
-
   const [scale, setScale] = useState(INITIAL_SCALE);
   const [translate, setTranslate] = useState(INITIAL_TRANSLATE);
   const [isPanning, setIsPanning] = useState(false);
@@ -140,9 +135,6 @@ const GraphView = ({
     selection && selectedNodeId
       ? { ...posMap[selectedNodeId], id: selectedNodeId }
       : null;
-  const selectedCounts = getNodePropertyCounts(
-    selectedNodeId ? dictionary[selectedNodeId] : undefined,
-  );
 
   // x just past the right end of a node's label
   const nodeRightX = useCallback(
@@ -591,8 +583,7 @@ const GraphView = ({
       {selectedNode ? (
         <NodePopup
           title={selectedNode.name ?? selectedNode.id}
-          requiredCount={selectedCounts.required}
-          optionalCount={selectedCounts.optional}
+          node={dictionary[selectedNode.id]}
           left={
             translate.x +
             scale *

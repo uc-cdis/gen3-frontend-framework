@@ -16,7 +16,7 @@ import {
 import { LuClipboardPen } from 'react-icons/lu';
 import { DefaultIcon, IndexFileIcon, NotationIcon } from './CategoryIcons';
 
-export const CATEGORY_COLOR_MAP: Record<string, string> = {
+const CATEGORY_COLOR_MAP: Record<string, string> = {
   administrative: '#8c38e0',
   biospecimen: '#27AE60',
   clinical: '#FF7F15',
@@ -38,7 +38,7 @@ export const CATEGORY_COLOR_MAP: Record<string, string> = {
   subject_characteristics: '#05B8EE',
 };
 // Glyph drawn in the node circle, by category
-export const CATEGORY_ICON_MAP: Record<string, IconType> = {
+const CATEGORY_ICON_MAP: Record<string, IconType> = {
   administrative: FaBookOpen,
   case: FaBookOpen,
   study_administration: FaCommentDots,
@@ -58,7 +58,7 @@ export const CATEGORY_ICON_MAP: Record<string, IconType> = {
   annotation: NotationIcon,
   subject_characteristics: FaUser,
 };
-export const DEFAULT_NODE_COLOR = '#9b9b9b';
+const DEFAULT_NODE_COLOR = '#9b9b9b';
 
 export const getCategoryColor = (category?: string): string =>
   CATEGORY_COLOR_MAP[category ?? ''] ?? DEFAULT_NODE_COLOR;

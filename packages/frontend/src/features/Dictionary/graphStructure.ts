@@ -87,16 +87,25 @@ export const getRelatedEdges = (
 export const getAllRoutes = (id: string, edges: GraphEdge[]): string[][] => {
   const parents = parentsOf(uniqueEdges(edges));
   const routes: string[][] = [];
-  const walk = (current: string, path: string[]) => {
+  // the walk keeps one path, only copied when it reaches a root
+  const path: string[] = [];
+  const onPath = new Set<string>();
+  const walk = (current: string) => {
     if (routes.length >= MAX_ROUTES) return;
-    const next = (parents.get(current) ?? []).filter((p) => !path.includes(p));
+    const next = (parents.get(current) ?? []).filter(
+      (p) => p !== current && !onPath.has(p),
+    );
     if (next.length === 0) {
       routes.push([...path, current].reverse());
       return;
     }
-    next.forEach((parent) => walk(parent, [...path, current]));
+    path.push(current);
+    onPath.add(current);
+    next.forEach(walk);
+    path.pop();
+    onPath.delete(current);
   };
-  walk(id, []);
+  walk(id);
   return routes;
 };
 
@@ -117,7 +126,8 @@ export const getDataModelStructure = (
   const ancestors = new Map<string, Set<string>>();
   related.forEach((node) => ancestors.set(node, ancestorsOf(node, parents)));
 
-  const roots = [...related].filter((node) => !parents.has(node));
+  const relatedList = [...related];
+  const roots = new Set(relatedList.filter((node) => !parents.has(node)));
 
   // a node is critical when removing it cuts the selected node off from the roots
   const reachesRootWithout = (skipped: string) => {
@@ -125,7 +135,7 @@ export const getDataModelStructure = (
     const queue = [id];
     while (queue.length > 0) {
       const current = queue.pop() as string;
-      if (current !== id && roots.includes(current)) return true;
+      if (current !== id && roots.has(current)) return true;
       (parents.get(current) ?? []).forEach((parent) => {
         if (parent !== skipped && !seen.has(parent)) {
           seen.add(parent);
@@ -133,9 +143,9 @@ export const getDataModelStructure = (
         }
       });
     }
-    return roots.includes(id) && id !== skipped;
+    return roots.has(id) && id !== skipped;
   };
-  const critical = [...related]
+  const critical = relatedList
     .filter((node) => node === id || !reachesRootWithout(node))
     // closer to the root means fewer ancestors
     .sort(
@@ -147,7 +157,7 @@ export const getDataModelStructure = (
   return critical.map((nodeId, i) => {
     if (i === 0) return { nodeId, nodesBefore: [], linksBefore: [] };
     const above = critical[i - 1];
-    const between = [...related].filter(
+    const between = relatedList.filter(
       (node) =>
         node !== above &&
         node !== nodeId &&
