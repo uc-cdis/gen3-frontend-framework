@@ -7,13 +7,17 @@ import React, {
   useRef,
   useState,
 } from 'react';
-import { FaXmark } from 'react-icons/fa6';
-import { getCategoryColor, getCategoryIcon } from './categoryStyle';
 import type { formatDataForGraph } from './graphViewDataUtils';
 import { getRelatedEdges, getRelatedNodeIds } from './graphStructure';
 import NodePopup from './NodePopup';
-import PropertiesTable from './PropertiesTable';
-import { snakeCaseToLabel } from './utils';
+import GraphNode from './GraphNode';
+import NodePropertiesPanel from './NodePropertiesPanel';
+import {
+  DIM_OPACITY,
+  LABEL_GAP,
+  NODE_RADIUS,
+  labelWidth,
+} from './graphMetrics';
 import type { DataDictionary } from './types';
 
 interface GraphViewType {
@@ -30,31 +34,17 @@ interface GraphViewType {
 
 const noop = () => undefined;
 
-const ICON_SIZE = 10;
 const REQUIRED_EDGE_COLOR = '#ca4400';
 const OPTIONAL_EDGE_COLOR = '#070707';
-const NODE_RADIUS = 10;
-// Space between a node's circle and its label, estimated label width per character,
-// and the space kept free after the label
-const LABEL_GAP = 6;
-const CHAR_WIDTH = 8;
+// Space kept free after a node's label, before the lines that end at it
 const LABEL_PAD = 10;
-// Left and right padding of the box around the selected node
-const SELECTED_BOX_PAD = 10;
 const MARKER_RADIUS = 3;
-// Opacity of everything that is not part of the selection
-const DIM_OPACITY = 0.2;
 // Pointer movement (px) beyond which a press is a pan, not a click
 const CLICK_SLOP = 3;
 const MIN_SCALE = 0.2;
 const MAX_SCALE = 3;
 // Distance (px) the arrow keys pan the graph
 const KEY_PAN_STEP = 40;
-// Text of an unrelated node: dimmed, but still readable (4.5:1 on the background)
-const DIMMED_LABEL_COLOR = '#595959';
-const LABEL_COLOR = '#333333';
-// Outline of the focused node
-const FOCUS_COLOR = '#1a1a1a';
 const REQUIRED_EDGE_WIDTH = 2.5;
 const OPTIONAL_EDGE_WIDTH = 1.5;
 // Vertical gap between stacked terminal points on the same parent; a little less
@@ -181,13 +171,7 @@ const GraphView = ({
     (id: string) => {
       const node = posMap[id];
       if (!node) return 0;
-      return (
-        node.x +
-        NODE_RADIUS +
-        LABEL_GAP +
-        (node.name?.length ?? 0) * CHAR_WIDTH +
-        LABEL_PAD
-      );
+      return node.x + labelWidth(node.name) + LABEL_PAD;
     },
     [posMap],
   );
@@ -294,9 +278,12 @@ const GraphView = ({
   // always inside the gap.
   const routes = useMemo(() => {
     const columnXs = [...new Set(nodes.map((n) => n.x))].sort((a, b) => a - b);
-    const columnRight = columnXs.map((x) =>
-      Math.max(...nodes.filter((n) => n.x === x).map((n) => nodeRightX(n.id))),
-    );
+    const columnIndex = new Map(columnXs.map((x, i) => [x, i]));
+    const columnRight = columnXs.map(() => -Infinity);
+    nodes.forEach((n) => {
+      const i = columnIndex.get(n.x) as number;
+      columnRight[i] = Math.max(columnRight[i], nodeRightX(n.id));
+    });
     const columnLeft = columnXs.map((x) => x - LEFT_STACK_OFFSET);
 
     // gap g lies between column g and column g + 1
@@ -323,23 +310,31 @@ const GraphView = ({
       // channel, so they look like one line until they split towards each target.
       // Channels of targets further down are nearer the source so lines do not
       // cross.
-      const gap = columnXs.indexOf(goesRight ? src.x : tgt.x);
-      if (gap < 0) return;
+      const gap = columnIndex.get(goesRight ? src.x : tgt.x);
+      if (gap === undefined) return;
       const item = goesRight ? `S:${e.source}>${tgt.x}` : `T:${e.target}`;
       const map = (itemsByGap[gap] ??= new Map());
       map.set(item, goesRight ? Math.min(map.get(item) ?? 0, -tgt.y) : tgt.y);
       items.push({ key: edgeKeyOf(e), gap, item });
     });
 
+    // the order of the channels of each gap, worked out once per gap
+    const orderByGap: Record<number, Map<string, number>> = {};
+    Object.entries(itemsByGap).forEach(([gap, map]) => {
+      orderByGap[Number(gap)] = new Map(
+        [...map.entries()]
+          .sort(([, a], [, b]) => a - b)
+          .map(([item], index) => [item, index]),
+      );
+    });
+
     const result: Record<string, number> = {};
     items.forEach(({ key, gap, item }) => {
-      const ordered = [...itemsByGap[gap].entries()].sort(
-        ([, a], [, b]) => a - b,
-      );
-      const index = ordered.findIndex(([k]) => k === item);
+      const order = orderByGap[gap];
       const { start, end } = gapBounds(gap);
       result[key] =
-        start + ((index + 1) * (end - start)) / (ordered.length + 1);
+        start +
+        (((order.get(item) as number) + 1) * (end - start)) / (order.size + 1);
     });
     return result;
   }, [dataAndLinks.rawEdges, posMap, nodes, nodeRightX]);
@@ -401,13 +396,16 @@ const GraphView = ({
       ?.focus();
   };
 
-  const selectNode = (id: string, fromKeyboard = false) => {
-    if (dragged.current) return;
-    const selecting = id !== selectedNodeId;
-    onSelectNode(selecting ? id : null);
-    if (!selecting) onPropertiesOpenChange(false);
-    setPopupFocus(selecting && fromKeyboard);
-  };
+  const selectNode = useCallback(
+    (id: string, fromKeyboard = false) => {
+      if (dragged.current) return;
+      const selecting = id !== selectedNodeId;
+      onSelectNode(selecting ? id : null);
+      if (!selecting) onPropertiesOpenChange(false);
+      setPopupFocus(selecting && fromKeyboard);
+    },
+    [selectedNodeId, onSelectNode, onPropertiesOpenChange],
+  );
 
   // Escape, the popup's close button: clear the selection, keep the place
   const closeSelection = () => {
@@ -461,87 +459,105 @@ const GraphView = ({
   const btnClass =
     'w-8 h-8 bg-white border border-gray-300 rounded flex items-center justify-center hover:bg-gray-100 text-gray-700 select-none text-base font-bold shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary';
 
-  // `lit` picks the connections to draw: the related ones when something is
-  // selected (all of them otherwise), or the rest to be dimmed
-  const renderBars = (lit: boolean) =>
-    ports.groups.map((g) => {
-      const ys = g.ys.filter(
-        (_, i) =>
-          !selection ||
-          g.edgeKeys[i].some((key) => selection.edges.has(key)) === lit,
-      );
-      if (ys.length === 0) return null;
-      return (
-        <line
-          key={`${g.id}-${g.side}`}
-          x1={g.x}
-          y1={Math.min(...ys)}
-          x2={g.x}
-          y2={Math.max(...ys)}
-          stroke={OPTIONAL_EDGE_COLOR}
-          strokeWidth={1.5}
-        />
-      );
-    });
+  // The geometry of every edge, which only changes with the layout
+  const edgeShapes = useMemo(
+    () =>
+      dataAndLinks.rawEdges.flatMap((edge, index) => {
+        const src = posMap[edge.source];
+        const tgt = posMap[edge.target];
+        if (!src || !tgt) return [];
 
-  const renderEdges = (lit: boolean) =>
-    dataAndLinks.rawEdges?.map((edge, i) => {
-      const src = posMap[edge.source];
-      const tgt = posMap[edge.target];
-      if (!src || !tgt) return null;
+        const edgeKey = edgeKeyOf(edge);
+        const termY = ports.termYMap[edgeKey] ?? tgt.y;
+        // Lines going left leave the left of the child and meet the right of
+        // the parent; lines going right leave the child's right and meet the
+        // parent's left. Same column: both ends on the right, looping out.
+        const start = ports.startMap[edgeKey];
+        const startX = start?.x ?? src.x;
+        const startY = start?.y ?? src.y;
+        const termX =
+          tgt.x > src.x ? nodeLeftX(edge.target) : nodeRightX(edge.target);
+        const channelX = routes[edgeKey] ?? (startX + termX) / 2;
 
-      const edgeKey = edgeKeyOf(edge);
-      if (selection && selection.edges.has(edgeKey) !== lit) return null;
-      const termY = ports.termYMap[edgeKey] ?? tgt.y;
-      const color = edge.required ? REQUIRED_EDGE_COLOR : OPTIONAL_EDGE_COLOR;
+        return [
+          {
+            id: `${edgeKey}#${index}`,
+            key: edgeKey,
+            d: roundedPath([
+              { x: startX, y: startY },
+              { x: channelX, y: startY },
+              { x: channelX, y: termY },
+              { x: termX, y: termY },
+            ]),
+            required: edge.required,
+            // dots where the line leaves the child and meets the parent
+            ends: [
+              { x: startX, y: startY },
+              { x: termX, y: termY },
+            ],
+          },
+        ];
+      }),
+    [dataAndLinks.rawEdges, posMap, ports, routes, nodeLeftX, nodeRightX],
+  );
 
-      // Lines going left leave the left of the child and meet the right of
-      // the parent; lines going right leave the child's right and meet the
-      // parent's left. Same column: both ends on the right, looping out.
-      const goesRight = tgt.x > src.x;
-      const start = ports.startMap[edgeKey];
-      const startX = start?.x ?? src.x;
-      const startY = start?.y ?? src.y;
-      const termX = goesRight
-        ? nodeLeftX(edge.target)
-        : nodeRightX(edge.target);
-      const channelX = routes[edgeKey] ?? (startX + termX) / 2;
-
-      const corners: Point[] = [
-        { x: startX, y: startY },
-        { x: channelX, y: startY },
-        { x: channelX, y: termY },
-        { x: termX, y: termY },
-      ];
-
-      return (
-        <g key={i}>
-          <path
-            d={roundedPath(corners)}
-            fill="none"
-            stroke={color}
-            strokeWidth={
-              edge.required ? REQUIRED_EDGE_WIDTH : OPTIONAL_EDGE_WIDTH
-            }
-            strokeOpacity={0.85}
+  // The connections drawn in two layers: the ones in the selection (all of them
+  // when nothing is selected) and, to be dimmed, the rest. Rebuilt only when the
+  // selection or layout changes, not when the graph is panned or zoomed.
+  const layers = useMemo(() => {
+    const draw = (lit: boolean) => [
+      ...ports.groups.map((g) => {
+        const ys = g.ys.filter(
+          (_, i) =>
+            !selection ||
+            g.edgeKeys[i].some((key) => selection.edges.has(key)) === lit,
+        );
+        if (ys.length === 0) return null;
+        return (
+          <line
+            key={`${g.id}-${g.side}`}
+            x1={g.x}
+            y1={Math.min(...ys)}
+            x2={g.x}
+            y2={Math.max(...ys)}
+            stroke={OPTIONAL_EDGE_COLOR}
+            strokeWidth={1.5}
           />
-          {/* dots where the line leaves the child and meets the parent */}
-          {[
-            { x: startX, y: startY },
-            { x: termX, y: termY },
-          ].map((dot, end) => (
-            <circle
-              key={end}
-              cx={dot.x}
-              cy={dot.y}
-              r={MARKER_RADIUS}
-              fill={color}
-              opacity={0.85}
-            />
-          ))}
-        </g>
-      );
-    });
+        );
+      }),
+      ...edgeShapes
+        .filter((edge) => !selection || selection.edges.has(edge.key) === lit)
+        .map((edge) => {
+          const color = edge.required
+            ? REQUIRED_EDGE_COLOR
+            : OPTIONAL_EDGE_COLOR;
+          return (
+            <g key={edge.id}>
+              <path
+                d={edge.d}
+                fill="none"
+                stroke={color}
+                strokeWidth={
+                  edge.required ? REQUIRED_EDGE_WIDTH : OPTIONAL_EDGE_WIDTH
+                }
+                strokeOpacity={0.85}
+              />
+              {edge.ends.map((dot, end) => (
+                <circle
+                  key={end}
+                  cx={dot.x}
+                  cy={dot.y}
+                  r={MARKER_RADIUS}
+                  fill={color}
+                  opacity={0.85}
+                />
+              ))}
+            </g>
+          );
+        }),
+    ];
+    return { lit: draw(true), dimmed: selection ? draw(false) : null };
+  }, [ports, edgeShapes, selection]);
 
   return (
     <div
@@ -604,129 +620,21 @@ const GraphView = ({
           ────────────────────────────────────────────────────────────────── */}
           {/* Dimmed connections are drawn in one group, so lines laid over each
               other (shared trunks) fade together instead of piling up dark */}
-          <g opacity={selection ? DIM_OPACITY : 1}>
-            {selection && renderBars(false)}
-            {selection && renderEdges(false)}
-          </g>
-          <g>
-            {renderBars(true)}
-            {renderEdges(true)}
-          </g>
+          <g opacity={DIM_OPACITY}>{layers.dimmed}</g>
+          <g>{layers.lit}</g>
 
           {/* Nodes rendered on top */}
-          {nodes.map((node) => {
-            const color = getCategoryColor(node.category);
-            const Icon = getCategoryIcon(node.category);
-            const isSelected = node.id === selectedNodeId;
-            const isFocused = node.id === focusedId;
-            const isDimmed = !!selection && !selection.nodes.has(node.id);
-            const label = node.name ?? node.id;
-            // the box around a node is as wide as its label plus some space
-            // after it (it stops short of the line ends, which sit LABEL_PAD
-            // past the label)
-            const boxWidth =
-              2 * NODE_RADIUS +
-              LABEL_GAP +
-              label.length * CHAR_WIDTH +
-              SELECTED_BOX_PAD;
-            return (
-              <g
-                key={node.id}
-                data-node-id={node.id}
-                transform={`translate(${node.x},${node.y})`}
-                role="button"
-                tabIndex={0}
-                aria-pressed={isSelected}
-                aria-label={
-                  node.category
-                    ? `${label}, ${snakeCaseToLabel(node.category)}`
-                    : label
-                }
-                style={{ cursor: 'pointer', outline: 'none' }}
-                onFocus={() => setFocusedId(node.id)}
-                onBlur={() => setFocusedId(null)}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  selectNode(node.id);
-                }}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    selectNode(node.id, true);
-                  }
-                }}
-              >
-                {/* keyboard focus: a two-tone outline that shows on any background */}
-                {isFocused ? (
-                  <>
-                    <rect
-                      x={-NODE_RADIUS - 7}
-                      y={-NODE_RADIUS - 6}
-                      width={boxWidth + 6}
-                      height={2 * NODE_RADIUS + 12}
-                      rx={7}
-                      fill="none"
-                      stroke="#ffffff"
-                      strokeWidth={4}
-                    />
-                    <rect
-                      x={-NODE_RADIUS - 7}
-                      y={-NODE_RADIUS - 6}
-                      width={boxWidth + 6}
-                      height={2 * NODE_RADIUS + 12}
-                      rx={7}
-                      fill="none"
-                      stroke={FOCUS_COLOR}
-                      strokeWidth={2}
-                      strokeDasharray="5 3"
-                    />
-                  </>
-                ) : null}
-                {/* only the graphic fades; the label stays readable */}
-                <g opacity={isDimmed ? DIM_OPACITY : 1}>
-                  {isSelected ? (
-                    <rect
-                      x={-NODE_RADIUS - 4}
-                      y={-NODE_RADIUS - 3}
-                      width={boxWidth}
-                      height={2 * NODE_RADIUS + 6}
-                      rx={5}
-                      fill="#ffffff"
-                      stroke={color}
-                      strokeWidth={1.5}
-                    />
-                  ) : null}
-                  {/* the border is the background colour (text-base-lighter is the
-                      container's bg-base-lighter), so lines passing behind the node
-                      are cut off around it */}
-                  <circle
-                    r={NODE_RADIUS}
-                    fill={color}
-                    className={isSelected ? 'text-white' : 'text-base-lighter'}
-                    stroke="currentColor"
-                    strokeWidth={2.5}
-                  />
-                  <Icon
-                    x={-ICON_SIZE / 2}
-                    y={-ICON_SIZE / 2}
-                    size={ICON_SIZE}
-                    color="#ffffff"
-                    aria-hidden="true"
-                  />
-                </g>
-                <text
-                  x={NODE_RADIUS + LABEL_GAP}
-                  y={4}
-                  fontSize={13}
-                  fill={isDimmed ? DIMMED_LABEL_COLOR : LABEL_COLOR}
-                  style={{ userSelect: 'none' }}
-                  aria-hidden="true"
-                >
-                  {node.name}
-                </text>
-              </g>
-            );
-          })}
+          {nodes.map((node) => (
+            <GraphNode
+              key={node.id}
+              node={node}
+              isSelected={node.id === selectedNodeId}
+              isFocused={node.id === focusedId}
+              isDimmed={!!selection && !selection.nodes.has(node.id)}
+              onSelect={selectNode}
+              onFocusChange={setFocusedId}
+            />
+          ))}
         </g>
       </svg>
 
@@ -738,12 +646,7 @@ const GraphView = ({
           node={dictionary[selectedNode.id]}
           left={
             translate.x +
-            scale *
-              (selectedNode.x +
-                (NODE_RADIUS +
-                  LABEL_GAP +
-                  (selectedNode.name?.length ?? 0) * CHAR_WIDTH) /
-                  2)
+            scale * (selectedNode.x + labelWidth(selectedNode.name) / 2)
           }
           top={translate.y + scale * (selectedNode.y + NODE_RADIUS + 8)}
           propertiesOpen={propertiesOpen}
@@ -753,42 +656,17 @@ const GraphView = ({
       ) : null}
 
       {selectedNode && propertiesOpen ? (
-        <section
-          aria-label={`${selectedNode.name ?? selectedNode.id} properties`}
-          className="absolute bottom-4 right-4 top-4 z-30 flex w-2/3 max-w-4xl flex-col overflow-hidden rounded border border-solid border-base-light bg-base-max shadow-lg"
-          style={{ cursor: 'default' }}
-          onMouseDown={(e) => e.stopPropagation()}
-          onClick={(e) => e.stopPropagation()}
-          onWheel={(e) => e.stopPropagation()}
-        >
-          <header className="flex items-center justify-between border-0 border-b border-solid border-base-light px-4 py-2">
-            <h3 className="m-0 text-lg">
-              {selectedNode.name ?? selectedNode.id}
-            </h3>
-            <button
-              type="button"
-              ref={propertiesCloseRef}
-              aria-label="Close properties"
-              className="cursor-pointer border-0 bg-transparent p-1"
-              onClick={() => {
-                onPropertiesOpenChange(false);
-                focusNode(selectedNodeId);
-              }}
-            >
-              <FaXmark aria-hidden="true" />
-            </button>
-          </header>
-          <div className="overflow-auto p-4">
-            <PropertiesTable
-              properties={dictionary[selectedNode.id]?.properties ?? {}}
-              required={dictionary[selectedNode.id]?.required}
-              category={selectedNode.category ?? ''}
-              subCategory={selectedNode.id}
-              selectedProperty=""
-              appendRef={noop}
-            />
-          </div>
-        </section>
+        <NodePropertiesPanel
+          title={selectedNode.name ?? selectedNode.id}
+          nodeId={selectedNode.id}
+          node={dictionary[selectedNode.id]}
+          category={selectedNode.category}
+          closeRef={propertiesCloseRef}
+          onClose={() => {
+            onPropertiesOpenChange(false);
+            focusNode(selectedNodeId);
+          }}
+        />
       ) : null}
     </div>
   );
