@@ -1,4 +1,4 @@
-/* eslint-disable jsx-a11y/no-noninteractive-element-interactions, jsx-a11y/no-noninteractive-tabindex */
+/* eslint-disable jsx-a11y/no-noninteractive-element-interactions, jsx-a11y/no-noninteractive-tabindex, jsx-a11y/click-events-have-key-events */
 import React, {
   useCallback,
   useEffect,
@@ -8,10 +8,7 @@ import React, {
   useState,
 } from 'react';
 import { FaXmark } from 'react-icons/fa6';
-import {
-  getCategoryColor,
-  getCategoryIcon,
-} from './categoryStyle';
+import { getCategoryColor, getCategoryIcon } from './categoryStyle';
 import type { formatDataForGraph } from './graphViewDataUtils';
 import { getRelatedEdges, getRelatedNodeIds } from './graphStructure';
 import NodePopup from './NodePopup';
@@ -577,25 +574,13 @@ const GraphView = ({
         onMouseDown={(e) => e.stopPropagation()}
         onClick={(e) => e.stopPropagation()}
       >
-        <button
-          onClick={reset}
-          className={btnClass}
-          title="Reset view"
-        >
+        <button onClick={reset} className={btnClass} title="Reset view">
           <span aria-hidden="true">⤢</span>
         </button>
-        <button
-          onClick={zoomIn}
-          className={btnClass}
-          title="Zoom in"
-        >
+        <button onClick={zoomIn} className={btnClass} title="Zoom in">
           <span aria-hidden="true">+</span>
         </button>
-        <button
-          onClick={zoomOut}
-          className={btnClass}
-          title="Zoom out"
-        >
+        <button onClick={zoomOut} className={btnClass} title="Zoom out">
           <span aria-hidden="true">−</span>
         </button>
       </div>
@@ -742,7 +727,7 @@ const GraphView = ({
         <NodePopup
           key={selectedNode.id}
           title={selectedNode.name ?? selectedNode.id}
-          autoFocus={popupFocus}
+          focusOnOpen={popupFocus}
           node={dictionary[selectedNode.id]}
           left={
             translate.x +

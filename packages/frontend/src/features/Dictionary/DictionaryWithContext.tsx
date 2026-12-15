@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useGetDictionaryQuery } from '@gen3/core';
 import { Loader, Text } from '@mantine/core';
 import Dictionary from './Dictionary';
-import { DictionaryProps, DataDictionary } from './types';
+import type { DictionaryProps, DataDictionary } from './types';
 import DictionaryProvider from './DictionaryProvider';
 import {
   getDictionaryVersion,

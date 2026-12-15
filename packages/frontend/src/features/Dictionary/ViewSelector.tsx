@@ -1,5 +1,5 @@
 import React from 'react';
-import { ViewType } from './types';
+import type { ViewType } from './types';
 
 const SelectedStyle = (selected: boolean): string => {
   return `${

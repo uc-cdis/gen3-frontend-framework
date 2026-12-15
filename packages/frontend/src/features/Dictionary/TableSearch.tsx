@@ -1,7 +1,9 @@
-import React, { ReactElement, useEffect, useState } from 'react';
+import type { ReactElement} from 'react';
+import React, { useEffect, useState } from 'react';
+import type {
+  AutocompleteProps} from '@mantine/core';
 import {
   Autocomplete,
-  AutocompleteProps,
   Button,
   Group,
   Stack,
@@ -11,7 +13,7 @@ import { MdClose as CloseIcon, MdSearch as SearchIcon } from 'react-icons/md';
 import ResultCard from './ResultCard';
 import { useMiniSearch } from 'react-minisearch';
 import MiniSearch from 'minisearch';
-import { DictionarySearchDocument, MatchingSearchResult } from './types';
+import type { DictionarySearchDocument, MatchingSearchResult } from './types';
 import { useDeepCompareEffect, useDeepCompareMemo } from 'use-deep-compare';
 import { useDictionaryContext } from './DictionaryProvider';
 import { useLocalStorage } from '@mantine/hooks';

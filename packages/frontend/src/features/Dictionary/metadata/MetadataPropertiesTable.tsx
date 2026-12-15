@@ -1,12 +1,13 @@
 import React, { useMemo } from 'react';
-import {
-  MantineReactTable,
+import type {
   MRT_Cell,
   MRT_ColumnDef,
-  MRT_Row,
+  MRT_Row} from 'mantine-react-table-open';
+import {
+  MantineReactTable,
   useMantineReactTable,
 } from 'mantine-react-table-open';
-import { MetadataElement } from './types';
+import type { MetadataElement } from './types';
 import { List } from '@mantine/core';
 import { FaCheck as Check, FaCircle as DiscIcon } from 'react-icons/fa';
 import { TableIcons } from '../../../components/Tables/TableIcons';

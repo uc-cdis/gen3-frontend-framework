@@ -1,11 +1,13 @@
-import React, { createContext, useMemo, useState, ReactNode } from 'react';
-import {
+import type { ReactNode } from 'react';
+import React, { createContext, useMemo, useState } from 'react';
+import type {
   DictionaryProps,
-  DictionaryEntry,
   DictionarySearchDocument,
-  DataDictionary,
+  DataDictionary} from './types';
+import {
+  DictionaryEntry
 } from './types';
-import { JSONObject } from '@gen3/core';
+import type { JSONObject } from '@gen3/core';
 import {
   categoryFilter,
   categoryReduce,

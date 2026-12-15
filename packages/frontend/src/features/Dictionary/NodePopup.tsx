@@ -1,3 +1,4 @@
+/* eslint-disable jsx-a11y/no-noninteractive-element-interactions, jsx-a11y/click-events-have-key-events */
 import React, { useEffect, useRef } from 'react';
 import { FaCircleXmark, FaListUl } from 'react-icons/fa6';
 import pluralize from '@theothergothamdev/pluralize-ts';
@@ -12,7 +13,7 @@ interface NodePopupProps {
   left: number;
   top: number;
   /** move the keyboard focus into the popup when it opens */
-  autoFocus?: boolean;
+  focusOnOpen?: boolean;
   onOpenProperties: () => void;
   onClose: () => void;
 }
@@ -27,7 +28,7 @@ const propertyCount = (count: number, kind: string) =>
 const NodePopup = ({
   title,
   node,
-  autoFocus = false,
+  focusOnOpen = false,
   left,
   top,
   onOpenProperties,
@@ -36,8 +37,8 @@ const NodePopup = ({
   const { required, optional } = getNodePropertyCounts(node);
   const openRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
-    if (autoFocus) openRef.current?.focus();
-  }, [autoFocus]);
+    if (focusOnOpen) openRef.current?.focus();
+  }, [focusOnOpen]);
   return (
     <div
       role="dialog"

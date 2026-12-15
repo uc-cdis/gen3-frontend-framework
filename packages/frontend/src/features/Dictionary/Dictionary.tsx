@@ -1,5 +1,6 @@
-import React, { MutableRefObject, useCallback, useMemo, useState } from 'react';
-import { MatchingSearchResult, ViewType } from './types';
+import type { MutableRefObject} from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
+import type { MatchingSearchResult, ViewType } from './types';
 import { getPropertyCount, SearchPathToPropertyIdString } from './utils';
 import ViewSelector from './ViewSelector';
 import TableSearch from './TableSearch';

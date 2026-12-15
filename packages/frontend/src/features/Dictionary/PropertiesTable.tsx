@@ -1,14 +1,15 @@
 import React, { useMemo, useState } from 'react';
 import { capitalize } from 'lodash';
-import {
-  MantineReactTable,
+import type {
   MRT_Cell,
   MRT_ColumnDef,
   MRT_Row,
-  MRT_RowSelectionState,
+  MRT_RowSelectionState} from 'mantine-react-table-open';
+import {
+  MantineReactTable,
   useMantineReactTable,
 } from 'mantine-react-table-open';
-import { DictionaryProperty } from './types';
+import type { DictionaryProperty } from './types';
 import { useDeepCompareEffect } from 'use-deep-compare';
 import { List } from '@mantine/core';
 import { FaCircle as DiscIcon } from 'react-icons/fa';

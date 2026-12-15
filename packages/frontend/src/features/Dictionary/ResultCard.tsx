@@ -5,7 +5,7 @@ import {
 } from 'react-icons/md';
 import ResultList from './ResultList';
 
-import { MatchingSearchResult } from './types';
+import type { MatchingSearchResult } from './types';
 
 const MAX_UNEXPANDED_ITEMS = 4;
 

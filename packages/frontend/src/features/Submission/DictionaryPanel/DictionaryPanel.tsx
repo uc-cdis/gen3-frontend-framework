@@ -6,7 +6,7 @@ import {
   removeUnusedFieldsFromDictionaryObject,
 } from '../../Dictionary/utils';
 import DictionaryProvider from '../../Dictionary/DictionaryProvider';
-import { DataDictionary, DictionaryConfig } from '../../Dictionary';
+import type { DataDictionary, DictionaryConfig } from '../../Dictionary';
 import MessagePanel from '../../../components/MessagePanel';
 import SubmissionForm from './SubmissionForm';
 import UploadFileResult from './UploadFileResult';
