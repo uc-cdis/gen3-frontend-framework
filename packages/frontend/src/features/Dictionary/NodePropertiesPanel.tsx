@@ -1,5 +1,5 @@
 /* eslint-disable jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions */
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { FaXmark } from 'react-icons/fa6';
 import PropertiesTable from './PropertiesTable';
 import type { DictionaryEntry } from './types';
@@ -11,6 +11,8 @@ interface NodePropertiesPanelProps {
   nodeId: string;
   node?: Pick<DictionaryEntry, 'properties' | 'required'>;
   category?: string;
+  /** a property to point out: its row is highlighted and scrolled to */
+  selectedProperty?: string;
   closeRef: React.Ref<HTMLButtonElement>;
   onClose: () => void;
 }
@@ -21,9 +23,20 @@ const NodePropertiesPanel = ({
   nodeId,
   node,
   category,
+  selectedProperty = '',
   closeRef,
   onClose,
-}: NodePropertiesPanelProps) => (
+}: NodePropertiesPanelProps) => {
+  const bodyRef = useRef<HTMLDivElement>(null);
+  // the table gives each property cell the id category-node-property
+  useEffect(() => {
+    if (!selectedProperty) return;
+    bodyRef.current
+      ?.querySelector(`[id="${category ?? ''}-${nodeId}-${selectedProperty}"]`)
+      ?.scrollIntoView({ block: 'center' });
+  }, [category, nodeId, selectedProperty]);
+
+  return (
   <section
     aria-label={`${title} properties`}
     className="absolute bottom-4 right-4 top-4 z-30 flex w-2/3 max-w-4xl flex-col overflow-hidden rounded border border-solid border-base-light bg-base-max shadow-lg"
@@ -45,17 +58,19 @@ const NodePropertiesPanel = ({
         <FaXmark aria-hidden="true" />
       </button>
     </header>
-    <div className="overflow-auto p-4">
+    <div ref={bodyRef} className="overflow-auto p-4">
       <PropertiesTable
+        key={nodeId}
         properties={node?.properties ?? {}}
         required={node?.required}
         category={category ?? ''}
         subCategory={nodeId}
-        selectedProperty=""
+        selectedProperty={selectedProperty}
         appendRef={noop}
       />
     </div>
   </section>
-);
+  );
+};
 
 export default NodePropertiesPanel;

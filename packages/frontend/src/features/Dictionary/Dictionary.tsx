@@ -24,6 +24,8 @@ const Dictionary = () => {
   const [selectedId, setSelectedId] = useState('');
   const [view, setView] = useState<ViewType>('table');
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
+  // the property picked in the search results, shown in the node's properties
+  const [selectedProperty, setSelectedProperty] = useState('');
   const [propertiesOpen, setPropertiesOpen] = useState(false);
   const [downloading, setDownloading] = useState(false);
   const {
@@ -85,8 +87,23 @@ const Dictionary = () => {
     [selectedNodeId, templateNodeIds, graphEdges, dictionaryVersion],
   );
 
-  const scrollTo = useCallback((item: MatchingSearchResult) => {
-    setSelectedId(() => SearchPathToPropertyIdString(item));
+  // A search result scrolls the table to the property. In the graph it selects
+  // the result's node; its properties open on that property when asked for.
+  const selectResult = useCallback(
+    (item: MatchingSearchResult) => {
+      setSelectedId(() => SearchPathToPropertyIdString(item));
+      if (view !== 'graph') return;
+      setSelectedNodeId(item.category);
+      setSelectedProperty(item.property);
+      setPropertiesOpen(false);
+    },
+    [view],
+  );
+
+  // clicking in the graph picks a node, not a property
+  const selectNode = useCallback((id: string | null) => {
+    setSelectedNodeId(id);
+    setSelectedProperty('');
   }, []);
 
   const scrollToSelection = useCallback(
@@ -127,7 +144,7 @@ const Dictionary = () => {
             </span>{' '}
             properties
           </span>
-          <TableSearch selectItem={scrollTo} />
+          <TableSearch selectItem={selectResult} />
           {view === 'graph' && selectedNodeId ? (
             <DataModelStructure
               structure={structure}
@@ -160,7 +177,8 @@ const Dictionary = () => {
                   dictionary={dictionary}
                   graph={graph}
                   selectedNodeId={selectedNodeId}
-                  onSelectNode={setSelectedNodeId}
+                  selectedProperty={selectedProperty}
+                  onSelectNode={selectNode}
                   propertiesOpen={propertiesOpen}
                   onPropertiesOpenChange={setPropertiesOpen}
                 />

@@ -29,6 +29,8 @@ interface GraphViewType {
   onSelectNode?: (id: string | null) => void;
   /** the properties of the selected node are open over the graph */
   propertiesOpen?: boolean;
+  /** a property of the selected node to point out in its properties */
+  selectedProperty?: string;
   onPropertiesOpenChange?: (open: boolean) => void;
 }
 
@@ -45,6 +47,8 @@ const MIN_SCALE = 0.2;
 const MAX_SCALE = 3;
 // Distance (px) the arrow keys pan the graph
 const KEY_PAN_STEP = 40;
+// A selected node closer than this (px) to the edge of the graph is moved in
+const REVEAL_MARGIN = 80;
 const REQUIRED_EDGE_WIDTH = 2.5;
 const OPTIONAL_EDGE_WIDTH = 1.5;
 // Vertical gap between stacked terminal points on the same parent; a little less
@@ -106,6 +110,7 @@ const GraphView = ({
   selectedNodeId = null,
   onSelectNode = noop,
   propertiesOpen = false,
+  selectedProperty = '',
   onPropertiesOpenChange = noop,
 }: GraphViewType) => {
   const [scale, setScale] = useState(INITIAL_SCALE);
@@ -416,6 +421,27 @@ const GraphView = ({
     focusNode(id);
   };
 
+  // A node picked from outside the graph (a search result) is brought into
+  // view if it is off screen
+  useEffect(() => {
+    const node = selectedNodeId ? posMap[selectedNodeId] : undefined;
+    const container = containerRef.current;
+    if (!node || !container) return;
+    const { width, height } = container.getBoundingClientRect();
+    const margin = REVEAL_MARGIN;
+    setTranslate((t) => {
+      const x = t.x + scale * node.x;
+      const y = t.y + scale * node.y;
+      const visible =
+        x > margin && x < width - margin && y > margin && y < height - margin;
+      return visible
+        ? t
+        : { x: width / 3 - scale * node.x, y: height / 3 - scale * node.y };
+    });
+    // only when the selection changes, not when the graph is panned or zoomed
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedNodeId]);
+
   // the properties panel takes focus when it opens
   useEffect(() => {
     if (propertiesOpen) propertiesCloseRef.current?.focus();
@@ -661,6 +687,7 @@ const GraphView = ({
           nodeId={selectedNode.id}
           node={dictionary[selectedNode.id]}
           category={selectedNode.category}
+          selectedProperty={selectedProperty}
           closeRef={propertiesCloseRef}
           onClose={() => {
             onPropertiesOpenChange(false);
