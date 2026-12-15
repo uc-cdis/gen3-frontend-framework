@@ -16,8 +16,13 @@ interface DataModelStructureProps {
   downloading?: boolean;
 }
 
-const summary = (entry: DataModelStructureEntry) =>
-  `${entry.nodesBefore.length} nodes with ${entry.linksBefore.length} links`;
+const summary = (entry: DataModelStructureEntry) => {
+  const nodes = entry.nodesBefore.length;
+  const links = entry.linksBefore.length;
+  return `${nodes} ${nodes === 1 ? 'node' : 'nodes'} with ${links} ${
+    links === 1 ? 'link' : 'links'
+  }`;
+};
 
 /**
  * The path from the root to the selected node: the nodes every route passes
@@ -37,9 +42,9 @@ const DataModelStructure = ({
       aria-label="Data model structure"
       className="mt-4 rounded border border-solid border-base-light bg-base-max"
     >
-      <h4 className="m-0 border-0 border-b border-solid border-base-light bg-base-lightest px-3 py-2 text-base">
+      <h3 className="m-0 border-0 border-b border-solid border-base-light bg-base-lightest px-3 py-2 text-base">
         Data Model Structure
-      </h4>
+      </h3>
       <div className="p-3">
         <ol className="relative m-0 list-none p-0">
           {/* the dotted line joining the icons */}
@@ -65,7 +70,7 @@ const DataModelStructure = ({
           fullWidth
           mt="md"
           leftSection={<FaListUl size={14} aria-hidden="true" />}
-          aria-pressed={propertiesOpen}
+          aria-expanded={propertiesOpen}
           onClick={onToggleProperties}
         >
           {propertiesOpen ? 'Close Properties' : 'Open Properties'}

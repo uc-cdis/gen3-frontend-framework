@@ -15,14 +15,20 @@ interface ViewSelectorProps {
 }
 const ViewSelector = ({ view, setView }: ViewSelectorProps) => {
   return (
-    <div className="flex justify-center border-b-2 border-0 border-base-light py-10">
+    <div
+      role="group"
+      aria-label="Dictionary view"
+      className="flex justify-center border-b-2 border-0 border-base-light py-10"
+    >
       <button
+        aria-pressed={view === 'table'}
         className={SelectedStyle(view === 'table')}
         onClick={() => setView('table')}
       >
         Table View
       </button>
       <button
+        aria-pressed={view === 'graph'}
         className={SelectedStyle(view === 'graph')}
         onClick={() => setView('graph')}
       >

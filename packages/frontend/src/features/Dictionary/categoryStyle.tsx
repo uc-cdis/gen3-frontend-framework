@@ -84,7 +84,11 @@ export const CategoryBadge = ({ category, size = 20 }: CategoryBadgeProps) => {
         backgroundColor: getCategoryColor(category),
       }}
     >
-      <Icon size={size / 2} color="#ffffff" aria-hidden="true" />
+      <Icon
+        size={size / 2}
+        color="#ffffff"
+        aria-hidden="true"
+      />
     </span>
   );
 };

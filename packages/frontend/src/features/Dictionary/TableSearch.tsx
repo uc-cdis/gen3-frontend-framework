@@ -5,6 +5,7 @@ import {
   Button,
   Group,
   Stack,
+  VisuallyHidden,
 } from '@mantine/core';
 import { MdClose as CloseIcon, MdSearch as SearchIcon } from 'react-icons/md';
 import ResultCard from './ResultCard';
@@ -179,12 +180,7 @@ const TableSearch = ({ selectItem }: TableSearchProps): ReactElement => {
             .indexOf(option.value) !== 0 && 'border-t-0'
         }`}
       >
-        <button
-          className="border-0"
-          onClick={() => setSearchTerm(option.value)}
-        >
-          {option.value}
-        </button>
+        {option.value}
       </div>
     );
   };
@@ -196,7 +192,9 @@ const TableSearch = ({ selectItem }: TableSearchProps): ReactElement => {
           // TODO: replace for v7
           data={suggestedData}
           renderOption={renderSuggestedItem}
-          leftSection={<SearchIcon size={24} className="text-accent" />}
+          leftSection={
+            <SearchIcon size={24} className="text-accent" aria-hidden="true" />
+          }
           placeholder={'Search in Dictionary'}
           data-testid="dictionary-textbox-search-bar"
           aria-label="Dictionary Search Input"
@@ -216,21 +214,29 @@ const TableSearch = ({ selectItem }: TableSearchProps): ReactElement => {
           size="sm"
           rightSection={
             searchTerm.length > 0 && (
-              <CloseIcon
+              <button
+                aria-label="Clear search"
+                className="flex cursor-pointer items-center border-0 bg-transparent p-0"
                 onClick={() => {
                   setSearchTerm('');
                   clearSearch();
                   clearSuggestions();
                 }}
-                className="cursor-pointer"
-              />
+              >
+                <CloseIcon aria-hidden="true" />
+              </button>
             )
           }
         />
       </Stack>
 
       <Stack justify="flex-start" className="mt-2">
-        <span className="font-semibold text-sm ">Search Results</span>
+        <h3 className="m-0 font-semibold text-sm">Search Results</h3>
+        <VisuallyHidden role="status">
+          {searchTerm.length > 1
+            ? `${searchResults?.length ?? 0} matching properties`
+            : ''}
+        </VisuallyHidden>
         {dictionarySearchResults?.matches?.length > 0 ? (
           <ResultCard
             term={dictionarySearchResults?.term}
@@ -245,9 +251,9 @@ const TableSearch = ({ selectItem }: TableSearchProps): ReactElement => {
       </Stack>
       <Stack justify="flex-start" gap="xs" className="mt-1">
         <Group justify="space-between" align="center">
-          <span className="flex flex-col font-semibold text-sm">
+          <h3 className="m-0 flex flex-col font-semibold text-sm">
             Search History
-          </span>
+          </h3>
           <Button
             variant="outline"
             color="accent.4"

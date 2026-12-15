@@ -1,11 +1,22 @@
 /* eslint-disable jsx-a11y/no-noninteractive-element-interactions, jsx-a11y/no-noninteractive-tabindex */
-import React, { useMemo, useRef, useState, useCallback } from 'react';
+import React, {
+  useCallback,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { FaXmark } from 'react-icons/fa6';
-import { getCategoryColor, getCategoryIcon } from './categoryStyle';
+import {
+  getCategoryColor,
+  getCategoryIcon,
+} from './categoryStyle';
 import type { formatDataForGraph } from './graphViewDataUtils';
 import { getRelatedEdges, getRelatedNodeIds } from './graphStructure';
 import NodePopup from './NodePopup';
 import PropertiesTable from './PropertiesTable';
+import { snakeCaseToLabel } from './utils';
 import type { DataDictionary } from './types';
 
 interface GraphViewType {
@@ -38,6 +49,15 @@ const DIM_OPACITY = 0.2;
 const CLICK_SLOP = 3;
 const MIN_SCALE = 0.2;
 const MAX_SCALE = 3;
+// Distance (px) the arrow keys pan the graph
+const KEY_PAN_STEP = 40;
+// Text of an unrelated node: dimmed, but still readable (4.5:1 on the background)
+const DIMMED_LABEL_COLOR = '#595959';
+const LABEL_COLOR = '#333333';
+// Outline of the focused node
+const FOCUS_COLOR = '#1a1a1a';
+const REQUIRED_EDGE_WIDTH = 2.5;
+const OPTIONAL_EDGE_WIDTH = 1.5;
 // Vertical gap between stacked terminal points on the same parent; a little less
 // than the 6px markers so neighbouring ones overlap slightly
 const TERM_STEP = 5;
@@ -105,6 +125,13 @@ const GraphView = ({
   const panStart = useRef({ x: 0, y: 0 });
   const pressedAt = useRef({ x: 0, y: 0 });
   const dragged = useRef(false);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const propertiesCloseRef = useRef<HTMLButtonElement>(null);
+  const instructionsId = useId();
+  // the node with keyboard focus, and whether the popup should take focus
+  // because the node was selected from the keyboard
+  const [focusedId, setFocusedId] = useState<string | null>(null);
+  const [popupFocus, setPopupFocus] = useState(false);
 
   const nodes = dataAndLinks.data;
 
@@ -130,6 +157,20 @@ const GraphView = ({
       ),
     };
   }, [selectedNodeId, posMap, dataAndLinks.rawEdges]);
+
+  // read out when the selection changes (the dimming is only visual)
+  const announcement = useMemo(() => {
+    if (!selection || !selectedNodeId) return '';
+    const name = (id: string) => posMap[id]?.name ?? id;
+    const others = [...selection.nodes]
+      .filter((id) => id !== selectedNodeId)
+      .map(name);
+    return `${name(selectedNodeId)} selected. ${
+      others.length > 0
+        ? `Connected nodes: ${others.join(', ')}.`
+        : 'It has no connected nodes.'
+    }`;
+  }, [selection, selectedNodeId, posMap]);
 
   const selectedNode =
     selection && selectedNodeId
@@ -353,9 +394,60 @@ const GraphView = ({
     }
   }, [onSelectNode, onPropertiesOpenChange]);
 
-  const selectNode = (id: string) => {
+  // gives the keyboard focus back to a node, e.g. when its popup is closed
+  const focusNode = (id: string | null) => {
+    if (!id) return;
+    containerRef.current
+      ?.querySelector<SVGElement>(`[data-node-id="${id}"]`)
+      ?.focus();
+  };
+
+  const selectNode = (id: string, fromKeyboard = false) => {
     if (dragged.current) return;
-    onSelectNode(id === selectedNodeId ? null : id);
+    const selecting = id !== selectedNodeId;
+    onSelectNode(selecting ? id : null);
+    if (!selecting) onPropertiesOpenChange(false);
+    setPopupFocus(selecting && fromKeyboard);
+  };
+
+  // Escape, the popup's close button: clear the selection, keep the place
+  const closeSelection = () => {
+    const id = selectedNodeId;
+    onSelectNode(null);
+    onPropertiesOpenChange(false);
+    setPopupFocus(false);
+    focusNode(id);
+  };
+
+  // the properties panel takes focus when it opens
+  useEffect(() => {
+    if (propertiesOpen) propertiesCloseRef.current?.focus();
+  }, [propertiesOpen]);
+
+  // Keyboard alternative to dragging and wheel zoom: arrows pan, + and - zoom
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'Escape' && selectedNodeId) {
+      e.preventDefault();
+      closeSelection();
+      return;
+    }
+    if (e.target !== e.currentTarget) return;
+    const pan: Record<string, Point> = {
+      ArrowLeft: { x: KEY_PAN_STEP, y: 0 },
+      ArrowRight: { x: -KEY_PAN_STEP, y: 0 },
+      ArrowUp: { x: 0, y: KEY_PAN_STEP },
+      ArrowDown: { x: 0, y: -KEY_PAN_STEP },
+    };
+    if (pan[e.key]) {
+      e.preventDefault();
+      setTranslate((t) => ({ x: t.x + pan[e.key].x, y: t.y + pan[e.key].y }));
+    } else if (e.key === '+' || e.key === '=') {
+      zoomIn();
+    } else if (e.key === '-' || e.key === '_') {
+      zoomOut();
+    } else if (e.key === '0') {
+      reset();
+    }
   };
 
   const zoomIn = () =>
@@ -368,7 +460,7 @@ const GraphView = ({
   };
 
   const btnClass =
-    'w-8 h-8 bg-white border border-gray-300 rounded flex items-center justify-center hover:bg-gray-100 text-gray-600 select-none text-base font-bold shadow-sm';
+    'w-8 h-8 bg-white border border-gray-300 rounded flex items-center justify-center hover:bg-gray-100 text-gray-700 select-none text-base font-bold shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary';
 
   // `lit` picks the connections to draw: the related ones when something is
   // selected (all of them otherwise), or the rest to be dimmed
@@ -429,7 +521,9 @@ const GraphView = ({
             d={roundedPath(corners)}
             fill="none"
             stroke={color}
-            strokeWidth={1.5}
+            strokeWidth={
+              edge.required ? REQUIRED_EDGE_WIDTH : OPTIONAL_EDGE_WIDTH
+            }
             strokeOpacity={0.85}
           />
           {/* dots where the line leaves the child and meets the parent */}
@@ -452,11 +546,14 @@ const GraphView = ({
 
   return (
     <div
-      role="application"
+      ref={containerRef}
+      role="region"
       aria-label="Data dictionary graph view"
+      aria-describedby={instructionsId}
       tabIndex={0}
-      className="relative w-full h-full min-h-[800px] overflow-hidden bg-base-lighter"
+      className="relative w-full h-full min-h-[800px] overflow-hidden bg-base-lighter focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary"
       style={{ cursor: isPanning ? 'grabbing' : 'grab' }}
+      onKeyDown={handleKeyDown}
       onMouseDown={handleMouseDown}
       onMouseMove={handleMouseMove}
       onMouseUp={stopPanning}
@@ -464,23 +561,50 @@ const GraphView = ({
       onWheel={handleWheel}
       onClick={handleBackgroundClick}
     >
+      <p id={instructionsId} className="sr-only">
+        Press Tab to move between nodes and Enter to select one. Use the arrow
+        keys to move the graph, plus and minus to zoom, 0 to reset the view and
+        Escape to clear the selection.
+      </p>
+      <div role="status" className="sr-only">
+        {announcement}
+      </div>
+
       <div
+        role="group"
+        aria-label="Graph view controls"
         className="absolute top-4 left-4 z-10 flex flex-col gap-1"
         onMouseDown={(e) => e.stopPropagation()}
         onClick={(e) => e.stopPropagation()}
       >
-        <button onClick={reset} className={btnClass} title="Reset view">
-          ⤢
+        <button
+          onClick={reset}
+          className={btnClass}
+          title="Reset view"
+        >
+          <span aria-hidden="true">⤢</span>
         </button>
-        <button onClick={zoomIn} className={btnClass} title="Zoom in">
-          +
+        <button
+          onClick={zoomIn}
+          className={btnClass}
+          title="Zoom in"
+        >
+          <span aria-hidden="true">+</span>
         </button>
-        <button onClick={zoomOut} className={btnClass} title="Zoom out">
-          −
+        <button
+          onClick={zoomOut}
+          className={btnClass}
+          title="Zoom out"
+        >
+          <span aria-hidden="true">−</span>
         </button>
       </div>
 
-      <svg aria-label="Data dictionary graph" className="w-full h-full">
+      <svg
+        role="group"
+        aria-label="Data dictionary graph"
+        className="w-full h-full"
+      >
         <g
           transform={`translate(${translate.x},${translate.y}) scale(${scale})`}
         >
@@ -507,19 +631,28 @@ const GraphView = ({
             const color = getCategoryColor(node.category);
             const Icon = getCategoryIcon(node.category);
             const isSelected = node.id === selectedNodeId;
+            const isFocused = node.id === focusedId;
+            const isDimmed = !!selection && !selection.nodes.has(node.id);
             const label = node.name ?? node.id;
+            // the box around a node is as wide as its label
+            const boxWidth =
+              2 * NODE_RADIUS + LABEL_GAP + label.length * CHAR_WIDTH + 8;
             return (
               <g
                 key={node.id}
+                data-node-id={node.id}
                 transform={`translate(${node.x},${node.y})`}
-                opacity={
-                  !selection || selection.nodes.has(node.id) ? 1 : DIM_OPACITY
-                }
                 role="button"
                 tabIndex={0}
                 aria-pressed={isSelected}
-                aria-label={label}
+                aria-label={
+                  node.category
+                    ? `${label}, ${snakeCaseToLabel(node.category)}`
+                    : label
+                }
                 style={{ cursor: 'pointer', outline: 'none' }}
+                onFocus={() => setFocusedId(node.id)}
+                onBlur={() => setFocusedId(null)}
                 onClick={(e) => {
                   e.stopPropagation();
                   selectNode(node.id);
@@ -527,50 +660,75 @@ const GraphView = ({
                 onKeyDown={(e) => {
                   if (e.key === 'Enter' || e.key === ' ') {
                     e.preventDefault();
-                    selectNode(node.id);
+                    selectNode(node.id, true);
                   }
                 }}
               >
-                {isSelected ? (
-                  <rect
-                    x={-NODE_RADIUS - 4}
-                    y={-NODE_RADIUS - 3}
-                    width={
-                      2 * NODE_RADIUS +
-                      LABEL_GAP +
-                      label.length * CHAR_WIDTH +
-                      8
-                    }
-                    height={2 * NODE_RADIUS + 6}
-                    rx={5}
-                    fill="#ffffff"
-                    stroke={color}
-                    strokeWidth={1.5}
-                  />
+                {/* keyboard focus: a two-tone outline that shows on any background */}
+                {isFocused ? (
+                  <>
+                    <rect
+                      x={-NODE_RADIUS - 7}
+                      y={-NODE_RADIUS - 6}
+                      width={boxWidth + 6}
+                      height={2 * NODE_RADIUS + 12}
+                      rx={7}
+                      fill="none"
+                      stroke="#ffffff"
+                      strokeWidth={4}
+                    />
+                    <rect
+                      x={-NODE_RADIUS - 7}
+                      y={-NODE_RADIUS - 6}
+                      width={boxWidth + 6}
+                      height={2 * NODE_RADIUS + 12}
+                      rx={7}
+                      fill="none"
+                      stroke={FOCUS_COLOR}
+                      strokeWidth={2}
+                      strokeDasharray="5 3"
+                    />
+                  </>
                 ) : null}
-                {/* the border is the background colour (text-base-lighter is the
-                    container's bg-base-lighter), so lines passing behind the node
-                    are cut off around it */}
-                <circle
-                  r={NODE_RADIUS}
-                  fill={color}
-                  className={isSelected ? 'text-white' : 'text-base-lighter'}
-                  stroke="currentColor"
-                  strokeWidth={2.5}
-                />
-                <Icon
-                  x={-ICON_SIZE / 2}
-                  y={-ICON_SIZE / 2}
-                  size={ICON_SIZE}
-                  color="#ffffff"
-                  aria-hidden="true"
-                />
+                {/* only the graphic fades; the label stays readable */}
+                <g opacity={isDimmed ? DIM_OPACITY : 1}>
+                  {isSelected ? (
+                    <rect
+                      x={-NODE_RADIUS - 4}
+                      y={-NODE_RADIUS - 3}
+                      width={boxWidth}
+                      height={2 * NODE_RADIUS + 6}
+                      rx={5}
+                      fill="#ffffff"
+                      stroke={color}
+                      strokeWidth={1.5}
+                    />
+                  ) : null}
+                  {/* the border is the background colour (text-base-lighter is the
+                      container's bg-base-lighter), so lines passing behind the node
+                      are cut off around it */}
+                  <circle
+                    r={NODE_RADIUS}
+                    fill={color}
+                    className={isSelected ? 'text-white' : 'text-base-lighter'}
+                    stroke="currentColor"
+                    strokeWidth={2.5}
+                  />
+                  <Icon
+                    x={-ICON_SIZE / 2}
+                    y={-ICON_SIZE / 2}
+                    size={ICON_SIZE}
+                    color="#ffffff"
+                    aria-hidden="true"
+                  />
+                </g>
                 <text
                   x={NODE_RADIUS + LABEL_GAP}
                   y={4}
                   fontSize={13}
-                  fill="#333333"
+                  fill={isDimmed ? DIMMED_LABEL_COLOR : LABEL_COLOR}
                   style={{ userSelect: 'none' }}
+                  aria-hidden="true"
                 >
                   {node.name}
                 </text>
@@ -582,7 +740,9 @@ const GraphView = ({
 
       {selectedNode ? (
         <NodePopup
+          key={selectedNode.id}
           title={selectedNode.name ?? selectedNode.id}
+          autoFocus={popupFocus}
           node={dictionary[selectedNode.id]}
           left={
             translate.x +
@@ -595,10 +755,7 @@ const GraphView = ({
           }
           top={translate.y + scale * (selectedNode.y + NODE_RADIUS + 8)}
           onOpenProperties={() => onPropertiesOpenChange(true)}
-          onClose={() => {
-            onSelectNode(null);
-            onPropertiesOpenChange(false);
-          }}
+          onClose={closeSelection}
         />
       ) : null}
 
@@ -617,9 +774,13 @@ const GraphView = ({
             </h3>
             <button
               type="button"
+              ref={propertiesCloseRef}
               aria-label="Close properties"
               className="cursor-pointer border-0 bg-transparent p-1"
-              onClick={() => onPropertiesOpenChange(false)}
+              onClick={() => {
+                onPropertiesOpenChange(false);
+                focusNode(selectedNodeId);
+              }}
             >
               <FaXmark aria-hidden="true" />
             </button>

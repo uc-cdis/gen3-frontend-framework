@@ -109,14 +109,14 @@ const CategoryPanel = ({
                     <Button
                       size="xs"
                       radius="sm"
-                      leftSection={<DownloadIcon />}
+                      leftSection={<DownloadIcon aria-label="Download" />}
                     >
                       TSV
                     </Button>
                     <Button
                       size="xs"
                       radius="sm"
-                      leftSection={<DownloadIcon />}
+                      leftSection={<DownloadIcon aria-label="Download" />}
                     >
                       JSON
                     </Button>

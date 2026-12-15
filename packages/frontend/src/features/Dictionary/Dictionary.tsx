@@ -8,6 +8,7 @@ import CategoryPanel from './CategoryPanel';
 import GraphView from './GraphView';
 import { useScrollIntoView } from '@mantine/hooks';
 import { Tabs } from '@mantine/core';
+import { showNotification } from '@mantine/notifications';
 import DataModelStructure from './DataModelStructure';
 import { formatDataForGraph } from './graphViewDataUtils';
 import {
@@ -69,6 +70,13 @@ const Dictionary = () => {
           nodeName: selectedNodeId,
           dictionaryVersion,
         });
+      } catch (error) {
+        // announced to assistive technology by the notification
+        showNotification({
+          title: 'Template download failed',
+          message: error instanceof Error ? error.message : 'Please try again.',
+          color: 'red',
+        });
       } finally {
         setDownloading(false);
       }
@@ -101,7 +109,10 @@ const Dictionary = () => {
 
   return (
     <>
-      <div className="w-1/4 overflow-auto p-4">
+      <aside
+        aria-label="Dictionary search and structure"
+        className="w-1/4 overflow-auto p-4"
+      >
         <div className="h-full">
           {config?.showGraph ? (
             <ViewSelector view={view} setView={setView} />
@@ -129,8 +140,9 @@ const Dictionary = () => {
             />
           ) : null}
         </div>
-      </div>
-      <div
+      </aside>
+      <section
+        aria-label="Data dictionary"
         className="w-3/4 overflow-auto bg-base-lighter"
         ref={scrollableRef as React.Ref<HTMLDivElement>}
       >
@@ -155,7 +167,7 @@ const Dictionary = () => {
             categoryPanelTable
           )}
         </div>
-      </div>
+      </section>
     </>
   );
 };

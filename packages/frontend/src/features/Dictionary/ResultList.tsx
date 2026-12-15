@@ -17,7 +17,7 @@ const ResultList = ({
 }: ResultListProps) => {
   return (
     <div>
-      {matches?.length && (
+      {matches?.length ? (
         <div
           className={`flex flex-col border border-solid border-base-light rounded-t-sm ${
             matches.length < 4 || (!expanded && matches.length > 4)
@@ -47,7 +47,7 @@ const ResultList = ({
                   >
                     <Text size="sm" truncate="end" className="w-full">
                       <Highlight
-                        component="div"
+                        component="span"
                         highlight={term}
                         truncate="end"
                         className="w-full hover:bg-accent-lighter hover:text-accent-contrast-lighter p-1"
@@ -63,7 +63,7 @@ const ResultList = ({
             },
           )}
         </div>
-      )}
+      ) : null}
     </div>
   );
 };
