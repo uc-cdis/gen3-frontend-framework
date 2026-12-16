@@ -37,6 +37,7 @@ const MATCH_ALL_EXCLUSIONS = [
   '_next/image',
   '_next/data',
   'api',
+  '401',
   '403',
   '404',
   'no-workspace-access',
