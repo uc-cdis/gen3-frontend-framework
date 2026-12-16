@@ -2,10 +2,15 @@ import { render } from '../../../../../utils/testing';
 import type { JSONObject } from '@gen3/core';
 import DownloadButtonsRow from './DownloadButtonsRow';
 
+let mockLoggedIn = true;
 jest.mock('@gen3/core', () => ({
   ...jest.requireActual('@gen3/core'),
-  useCoreSelector: () => ({ active: true, idp: 'google' }),
+  useCoreSelector: () => ({ active: mockLoggedIn, idp: 'google' }),
 }));
+
+beforeEach(() => {
+  mockLoggedIn = true;
+});
 
 jest.mock('../../../../Discovery/DiscoveryProvider', () => ({
   useDiscoveryContext: () => ({
@@ -71,5 +76,34 @@ describe('DownloadButtonsRow, Download All Files', () => {
       <DownloadButtonsRow data={resource} dataObjectField="no_such_field" />,
     );
     expect(getByTestId('zip')).toHaveTextContent('no_such_field: (disabled)');
+  });
+
+  it('enableDownloadAllFiles: false hides it when logged in', () => {
+    const { queryByTestId } = render(
+      <DownloadButtonsRow
+        data={resource}
+        dataObjectField="latest_files"
+        enableDownloadAllFiles={false}
+      />,
+    );
+    expect(queryByTestId('zip')).not.toBeInTheDocument();
+  });
+
+  it('enableDownloadAllFiles: false hides its Login to variant', () => {
+    mockLoggedIn = false;
+    const { queryByTestId, rerender } = render(
+      <DownloadButtonsRow data={resource} dataObjectField="latest_files" />,
+    );
+    expect(queryByTestId('login-to-download-all-files')).toBeInTheDocument();
+    rerender(
+      <DownloadButtonsRow
+        data={resource}
+        dataObjectField="latest_files"
+        enableDownloadAllFiles={false}
+      />,
+    );
+    expect(
+      queryByTestId('login-to-download-all-files'),
+    ).not.toBeInTheDocument();
   });
 });

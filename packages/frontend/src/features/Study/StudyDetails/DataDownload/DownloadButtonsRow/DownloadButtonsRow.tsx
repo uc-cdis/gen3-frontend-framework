@@ -33,10 +33,13 @@ export interface DownloadButtonsRowProps {
    * zips these. Defaults to exportToWorkspace.manifestFieldName.
    */
   readonly dataObjectField?: string;
+  /** Show the Download All Files button (or its Login to variant); default true. */
+  readonly enableDownloadAllFiles?: boolean;
 }
 const DownloadButtonsRow = ({
   data,
   dataObjectField,
+  enableDownloadAllFiles = true,
 }: DownloadButtonsRowProps) => {
   const { discoveryConfig } = useDiscoveryContext();
   const uidField = discoveryConfig.minimalFieldMapping.uid;
@@ -245,7 +248,7 @@ const DownloadButtonsRow = ({
           )}
         </>
       )}
-      {isUserLoggedIn && !isHEALLoginNeeded ? (
+      {!enableDownloadAllFiles ? null : isUserLoggedIn && !isHEALLoginNeeded ? (
         zipExportDataFields && (
           <ConditionalPopover
             noData={downloadAllFilesManifestMissing}

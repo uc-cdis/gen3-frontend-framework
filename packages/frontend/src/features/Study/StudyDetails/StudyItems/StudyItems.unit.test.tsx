@@ -15,9 +15,18 @@ jest.mock('../../../Discovery/DiscoveryProvider', () => ({
   }),
 }));
 
+// shows whether the list's Download All Files button is enabled
 jest.mock('../DataDownload/DownloadButtonsRow/DownloadButtonsRow', () => ({
   __esModule: true,
-  default: () => null,
+  default: ({
+    enableDownloadAllFiles,
+  }: {
+    enableDownloadAllFiles?: boolean;
+  }) => (
+    <div data-testid="download-all-files">
+      {String(enableDownloadAllFiles ?? true)}
+    </div>
+  ),
 }));
 
 jest.mock('../DataDownload/Utils/useStudyDownloadAccess', () => ({
@@ -76,6 +85,24 @@ describe('dataDownloadList fields', () => {
     );
     expect(getByText('default.zip')).toBeInTheDocument();
     expect(queryByText('latest.zip')).not.toBeInTheDocument();
+  });
+
+  it('params.enableDownloadAllFiles: false hides Download All Files', () => {
+    const { getAllByTestId } = render(
+      <>
+        {createFieldRendererElement(downloadList('latest_files'), resource)}
+        {createFieldRendererElement(
+          {
+            ...downloadList('legacy.files'),
+            params: { enableDownloadAllFiles: false },
+          },
+          resource,
+        )}
+      </>,
+    );
+    expect(
+      getAllByTestId('download-all-files').map((e) => e.textContent),
+    ).toEqual(['true', 'false']);
   });
 
   it('a list whose field is missing is left out', () => {

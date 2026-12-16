@@ -21,6 +21,8 @@ interface DataDownloadListProps {
    * features.exportFromDiscovery.exportDataFields.dataObjectField (or `__manifest`).
    */
   readonly dataObjectField?: string;
+  /** Show the Download All Files button above the list; default true. */
+  readonly enableDownloadAllFiles?: boolean;
 }
 
 type DataDownloadListData = {
@@ -28,7 +30,11 @@ type DataDownloadListData = {
   dataForDataDownloadListHasBeenTruncated: boolean;
 };
 
-const DataDownloadList = ({ data, dataObjectField }: DataDownloadListProps) => {
+const DataDownloadList = ({
+  data,
+  dataObjectField,
+  enableDownloadAllFiles,
+}: DataDownloadListProps) => {
   const { discoveryConfig } = useDiscoveryContext();
   const { dataObjectField: defaultDataObjectField } = discoveryConfig.features
     .exportFromDiscovery?.exportDataFields ?? { dataObjectField: '__manifest' }; //TODO: document this default
@@ -40,7 +46,11 @@ const DataDownloadList = ({ data, dataObjectField }: DataDownloadListProps) => {
   const downloadAccess = useStudyDownloadAccess(data);
   return (
     <>
-      <DownloadButtonsRow data={data} dataObjectField={dataObjectField} />
+      <DownloadButtonsRow
+        data={data}
+        dataObjectField={dataObjectField}
+        enableDownloadAllFiles={enableDownloadAllFiles}
+      />
       {dataDownloadListData.dataForDataDownloadListHasBeenTruncated && (
         <Alert
           className="mt-4 mb-4"
