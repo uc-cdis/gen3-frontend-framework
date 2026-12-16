@@ -604,7 +604,7 @@ export const explorerApi = explorerTags.injectEndpoints({
       },
       transformResponse: (response: Record<string, any>, _, args) => {
         const valueData = JSONPath({
-          json: response?.data ?? [],
+          json: response.data ?? [],
           path: `$..${args.field}`,
           resultType: 'value',
         });

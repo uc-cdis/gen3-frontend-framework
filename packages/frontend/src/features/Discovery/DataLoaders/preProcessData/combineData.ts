@@ -2,106 +2,121 @@
 
 import { union } from 'lodash';
 import type { JSONObject } from '@gen3/core';
+import type { Tag } from './tags';
+import { getFieldTags, getUniqueTags } from './tags';
 
 const STUDY_DATA_FIELD = 'gen3_discovery';
+const DEFAULT_VARIABLE_METADATA_FIELD = 'variable_level_metadata';
+const DEFAULT_UID_FIELD = '_hdp_uid';
 
-// Note: this should be updated to come from the config
-const studyRegistrationConfig = {
-  variableMetadataField: 'variable_level_metadata',
-};
+/**
+ * Aggregate MDS response: studies grouped by commons name, where each entry
+ * has the form { [studyId]: { gen3_discovery, ... } }
+ */
+export type MDSAggregateResponse = Record<string, JSONObject[]>;
 
-// Note: this should be updated to come from the config
-const discoveryConfig = { tagCategories: [{ name: '' }] };
+/**
+ * MDS metadata response: studies keyed by study id (or a list of studies),
+ * where each entry has the form { gen3_discovery, ... }
+ */
+export type MDSMetadataResponse = Record<string, JSONObject> | JSONObject[];
 
-const processMDSMetadataData = (jsonResponse: JSONObject[]) => {
-  let allStudies = [] as unknown as JSONObject[];
-  const studies = Object.values(jsonResponse).map((entry: any) => {
-    const study = { ...entry[STUDY_DATA_FIELD] };
+export interface CombineDataOptions {
+  /** names of study fields whose values are added to the study as tags */
+  tagCategories?: string[];
+  /** name of the field holding variable level metadata (VLMD) */
+  variableMetadataField?: string;
+}
+
+/**
+ * Derives the options for combineData from the discovery index config.
+ */
+export const getCombineDataOptions = (config?: {
+  tags?: { tagCategories?: Array<{ name: string }> };
+  variableMetadataFieldName?: string;
+}): CombineDataOptions => ({
+  tagCategories: config?.tags?.tagCategories?.map((category) => category.name),
+  variableMetadataField: config?.variableMetadataFieldName,
+});
+
+const processMDSMetadataData = (
+  jsonResponse: MDSMetadataResponse,
+  variableMetadataField: string,
+): JSONObject[] =>
+  Object.values(jsonResponse).map((entry) => {
+    const study: JSONObject = { ...(entry[STUDY_DATA_FIELD] as JSONObject) };
     // copy VLMD info if exists
-    if (
-      studyRegistrationConfig?.variableMetadataField &&
-      entry[studyRegistrationConfig.variableMetadataField]
-    ) {
-      study[studyRegistrationConfig.variableMetadataField] =
-        entry[studyRegistrationConfig.variableMetadataField];
+    if (entry[variableMetadataField]) {
+      study[variableMetadataField] = entry[variableMetadataField];
     }
     return study;
   });
-  allStudies = allStudies.concat(studies);
-  return allStudies;
-};
 
-const processMDSAggregateData = (metadataResponse: JSONObject[]) => {
-  const getUniqueTags = (tags: any) =>
-    tags.filter(
-      (v: any, i: any, a: any) =>
-        a.findIndex(
-          (t: any) =>
-            t.name?.length > 0 &&
-            t.category === v.category &&
-            t.name === v.name,
-        ) === i,
+// Processes a single entry of the form { [studyId]: { gen3_discovery, ... } }
+// without mutating the input.
+const processStudy = (
+  entry: JSONObject,
+  commonsName: string,
+  index: number,
+  tagCategories: string[],
+  variableMetadataField: string,
+): JSONObject | undefined => {
+  const studyId = Object.keys(entry)[0];
+  const studyEntry = studyId !== undefined ? entry[studyId] : undefined;
+  const discoveryData = (studyEntry as JSONObject | undefined)?.[
+    STUDY_DATA_FIELD
+  ];
+  if (studyId === undefined || !discoveryData) {
+    console.warn(
+      `Skipping study without ${STUDY_DATA_FIELD} data in commons ${commonsName} at index ${index}`,
     );
-  const commons = Object.keys(metadataResponse);
-  let allStudies = [] as unknown as JSONObject[];
+    return undefined;
+  }
 
-  commons.forEach((commonsName: any) => {
-    const studies = metadataResponse[commonsName] as unknown as JSONObject[];
-    const editedStudies = studies.map((entry: any, index) => {
-      const keys = Object.keys(entry);
-      const studyId = keys[0];
-      const entryUnpacked = entry[studyId].gen3_discovery;
-      entryUnpacked.study_id = studyId;
-      entryUnpacked.commons = commonsName;
-      entryUnpacked.frontend_uid = `${commonsName}_${index}`;
-      entryUnpacked.tags = entryUnpacked.tags || [];
-      entryUnpacked.tags.push(
-        Object({ category: 'Commons', name: commonsName }),
-      );
+  const study: JSONObject = {
+    ...(discoveryData as JSONObject),
+    study_id: studyId,
+    commons: commonsName,
+    frontend_uid: `${commonsName}_${index}`,
+  };
 
-      // If the discoveryConfig has a tag with the same name as one of the fields
-      // on an entry, add the value of that field as a tag.
-      discoveryConfig?.tagCategories.forEach((tag) => {
-        if (tag.name in entryUnpacked) {
-          if (typeof entryUnpacked[tag.name] === 'string') {
-            const tagValue = entryUnpacked[tag.name];
-            entryUnpacked.tags.push(
-              Object({ category: tag.name, name: tagValue }),
-            );
-          } else if (Array.isArray(entryUnpacked[tag.name])) {
-            entryUnpacked.tags = entryUnpacked.tags.concat(
-              entryUnpacked[tag.name].map((name: any) => ({
-                category: tag.name,
-                name,
-              })),
-            );
-          }
-        }
-      });
-      entryUnpacked.tags = [...getUniqueTags(entryUnpacked.tags).entries()].map(
-        (e) => e[1],
-      );
+  const existingTags = Array.isArray(study.tags)
+    ? (study.tags as unknown as Tag[])
+    : [];
+  study.tags = getUniqueTags([
+    ...existingTags,
+    { category: 'Commons', name: commonsName },
+    ...getFieldTags(study, tagCategories),
+  ]) as unknown as JSONObject[];
 
-      // copy VLMD info if exists
-      if (
-        studyRegistrationConfig?.variableMetadataField &&
-        entry[studyId][studyRegistrationConfig.variableMetadataField]
-      ) {
-        entryUnpacked[studyRegistrationConfig.variableMetadataField] =
-          entry[studyId][studyRegistrationConfig.variableMetadataField];
-      }
-      return entryUnpacked;
-    });
-    allStudies = allStudies.concat(editedStudies);
-  });
-  return allStudies;
+  // copy VLMD info if exists
+  const vlmd = (studyEntry as JSONObject)[variableMetadataField];
+  if (vlmd) {
+    study[variableMetadataField] = vlmd;
+  }
+  return study;
 };
+
+const processMDSAggregateData = (
+  metadataResponse: MDSAggregateResponse,
+  tagCategories: string[],
+  variableMetadataField: string,
+): JSONObject[] =>
+  Object.entries(metadataResponse).flatMap(([commonsName, studies]) =>
+    studies.flatMap((entry, index) => {
+      const study = processStudy(
+        entry,
+        commonsName,
+        index,
+        tagCategories,
+        variableMetadataField,
+      );
+      return study ? [study] : [];
+    }),
+  );
 
 // keeps the first study for each uid; studies without a uid are kept as is
-const dedupeByUid = (
-  studies: JSONObject[],
-  uidField: string,
-): JSONObject[] => {
+const dedupeByUid = (studies: JSONObject[], uidField: string): JSONObject[] => {
   const seenUids = new Set<unknown>();
   return studies.filter((study) => {
     const uid = study[uidField];
@@ -113,18 +128,28 @@ const dedupeByUid = (
 };
 
 const combineData = (
-  mdsAggregateData: JSONObject[],
-  mdsMetadataData: JSONObject[],
-  uidField = '_hdp_uid',
-) => {
-  const processedAggregateData = processMDSAggregateData(mdsAggregateData);
-  const processedMetadataData = processMDSMetadataData(mdsMetadataData);
+  mdsAggregateData: MDSAggregateResponse,
+  mdsMetadataData: MDSMetadataResponse,
+  uidField: string = DEFAULT_UID_FIELD,
+  options: CombineDataOptions = {},
+): JSONObject[] => {
+  const tagCategories = options.tagCategories ?? [];
+  const variableMetadataField =
+    options.variableMetadataField ?? DEFAULT_VARIABLE_METADATA_FIELD;
+  const processedAggregateData = processMDSAggregateData(
+    mdsAggregateData,
+    tagCategories,
+    variableMetadataField,
+  );
+  const processedMetadataData = processMDSMetadataData(
+    mdsMetadataData,
+    variableMetadataField,
+  );
   // metadata studies come first, so they win over aggregate entries with the same uid
-  const result = dedupeByUid(
+  return dedupeByUid(
     union(processedMetadataData, processedAggregateData),
     uidField,
   );
-  return result;
 };
 
 export default combineData;

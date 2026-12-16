@@ -11,6 +11,7 @@ import DiscoveryConfigProvider, {
 } from './DiscoveryProvider';
 import { type DiscoveryConfig } from './types';
 import { registerDefaultDiscoveryDataLoaders } from './DataLoaders/registeredDataLoaders';
+import { registerDefaultDiscoveryItemDataLoaders } from './DataLoaders/registeredItemDataLoaders';
 
 export * from './DataLoaders/preProcessData';
 export * from './DataLoaders/processData';
@@ -22,6 +23,7 @@ export {
   TagCloud,
   registerDiscoveryDefaultCellRenderers,
   registerDefaultDiscoveryDataLoaders,
+  registerDefaultDiscoveryItemDataLoaders,
   DiscoveryCellRendererFactory,
   DiscoveryConfigProvider,
   useDiscoveryContext,

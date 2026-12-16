@@ -87,6 +87,7 @@ export const createFieldRendererElement = (
     field.contentType,
     field?.renderer ?? 'default',
   );
+
   switch (
     field.contentType // These are handled differently since these require the resource itself and not it's value
   ) {

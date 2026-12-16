@@ -1,4 +1,4 @@
-import {
+import type {
   Equals,
   ExcludeIfAny,
   Excludes,
@@ -18,8 +18,11 @@ import {
   Union,
 } from './types';
 import {
-  buildNestedGQLFilter,
-  convertFilterToGqlFilter,
+  ifOperationWithField,
+  isIntersectionOrUnion,
+  isNestedFilter,
+} from './types';
+import type {
   GQLEqual,
   GQLExcludeIfAny,
   GQLExcludes,
@@ -35,6 +38,10 @@ import {
   GQLNestedFilter,
   GQLNotEqual,
   GQLUnion,
+} from './filters';
+import {
+  buildNestedGQLFilter,
+  convertFilterToGqlFilter,
   handleOperation,
   isGQLIntersection,
   isGQLUnion,
@@ -87,7 +94,7 @@ export const buildNestedWithParentPathGQLFilter = (
 export const buildCohortGqlOperator = (
   fs: FilterSet | undefined,
 ): GQLFilter | undefined => {
-  if (!fs || !fs.root) return undefined;
+  if (!fs?.root) return undefined;
 
   const fsKeys = Object.keys(fs.root);
   // if no keys return undefined
@@ -369,6 +376,51 @@ export const convertFilterToNestedGqlFilter = (
   const handler: OperationHandler<GQLFilter> = new ToGqlAllNested();
   return handleOperation(handler, filter);
 };
+
+/**
+ * Wraps an operation whose field is a dotted path (e.g. "a.b.c") in NestedFilter
+ * operations, one per path segment, using the full parent path at each level
+ * (a -> a.b -> leaf with field "c"). Mirrors buildNestedGQLFilter.
+ * Fields without a '.' cannot be nested and are returned unchanged.
+ * Assumes the operation contains no NestedFilters.
+ */
+export const convertOperationToNestedOperation = (op: Operation): Operation => {
+  if (isIntersectionOrUnion(op)) {
+    return {
+      ...op,
+      operands: op.operands.map(convertOperationToNestedOperation),
+    };
+  }
+  if (isNestedFilter(op) || !ifOperationWithField(op)) return op;
+
+  const parts = op.field.split('.');
+  if (parts.length < 2 || parts.some((p) => p === '')) return op;
+
+  const leafField = parts[parts.length - 1];
+  const parents = parts.slice(0, -1);
+  const paths = parents.map((_, i) => parents.slice(0, i + 1).join('.'));
+
+  return paths.reduceRight<Operation>(
+    (operand, path) => ({ operator: 'nested', path, operand }),
+    { ...op, field: leafField },
+  );
+};
+
+/**
+ * Converts a FilterSet so that every filter on a dotted field is a NestedFilter.
+ * Assumes the FilterSet contains no NestedFilters already.
+ */
+export const convertFilterSetToNestedFilterSet = (
+  fs: FilterSet,
+): FilterSet => ({
+  mode: fs.mode,
+  root: Object.fromEntries(
+    Object.entries(fs.root).map(([key, op]) => [
+      key,
+      convertOperationToNestedOperation(op),
+    ]),
+  ),
+});
 
 export const convertFilterSetToNestedGqlFilter = (
   fs: FilterSet,

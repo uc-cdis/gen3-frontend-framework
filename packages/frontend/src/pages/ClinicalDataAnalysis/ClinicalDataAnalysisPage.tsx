@@ -1,7 +1,7 @@
 import React from 'react';
 import { NavPageLayout } from '../../features/Navigation';
 import ClinicalDataAnalysis from '../../features/ClinicalDataAnalysis/ClinicalDataAnalysis';
-import { ClinicalDataAnalysisPageProps } from './types';
+import type { ClinicalDataAnalysisPageProps } from './types';
 import { Stack } from '@mantine/core';
 import CohortManager from '../../features/CohortBuilder/CohortManager/CohortManager';
 import QueryExpression from '../../features/CohortBuilder/QueryExpression';
@@ -34,14 +34,7 @@ const ClinicalDataAnalysisPage = ({
             }
           />
           <QueryExpression index={configuration.index} />
-          <ClinicalDataAnalysis
-            index={configuration.index}
-            indexPrefix={configuration.index}
-            tabs={configuration.tabs}
-            initialFields={configuration.initialFields}
-            uniqueIdField={configuration.uniqueIdField}
-            dataTypename={configuration.dataTypename}
-          />
+          <ClinicalDataAnalysis {...configuration} />
         </div>
       </Stack>
     </NavPageLayout>

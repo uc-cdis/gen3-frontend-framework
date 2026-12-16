@@ -11,6 +11,7 @@ import { generateDownloadFilename } from '../Utils/generateDownloadFilename';
 import { toString } from 'lodash';
 import {
   type CoreState,
+  type ExportDatasetFields,
   type JSONObject,
   selectUserDetails,
   useCoreSelector,
@@ -21,6 +22,8 @@ import ConditionalPopover from './ConditionalPopover';
 import isManifestDataMissing from '../Utils/isManifestDataMissing';
 import handleRedirectFromDiscoveryDetailsToLoginClick from '../Utils/handleRedirectFromDiscoveryDetailsToLoginClick';
 import { AccessLevel } from '../../../../../utils';
+import DownloadAllAsZipButton from '../../../../Discovery/ActionBar/DownloadAsZipButton';
+import type { ZipExportActionButton } from '../../../../Discovery/types';
 
 export interface DownloadButtonsRowProps {
   readonly data: JSONObject;
@@ -96,6 +99,7 @@ const DownloadButtonsRow = ({ data }: DownloadButtonsRowProps) => {
   const downloadManifestButtonText =
     discoveryConfig.exportToWorkspace?.downloadManifestButtonText ||
     'Download Manifest';
+
   /* Download Study level Metadata Logic */
   const studyMetadataFieldName =
     discoveryConfig.exportToWorkspace?.studyMetadataFieldName;
@@ -113,11 +117,26 @@ const DownloadButtonsRow = ({ data }: DownloadButtonsRowProps) => {
       studyMetadata,
     );
   };
-  /* Download All Files Logic */
-  const onDownloadAllFiles = () =>
-    alert(`called onDownloadAllFiles with resource ${JSON.stringify(data)}`);
-  // This is a placeholder -> will likely need to be implemented as part of download all files
-  const [downloadStatus, setDownloadStatus] = useState({ inProgress: false });
+  /* Download All Files Logic: submits the study's manifest as a sower zip job */
+  const zipExportDataFields: ExportDatasetFields | undefined =
+    manifestFieldName && uidField
+      ? {
+          dataObjectField: manifestFieldName,
+          datasetIdField: uidField,
+          dataObjectIdField: 'object_id',
+        }
+      : undefined;
+  const downloadAllFilesManifestMissing = zipExportDataFields
+    ? isManifestDataMissing(data, zipExportDataFields.dataObjectField)
+    : true;
+  const downloadAllFilesButtonConfig: ZipExportActionButton = {
+    type: 'zip',
+    label: 'Download All Files',
+    disabled: downloadAllFilesManifestMissing || !userHasAccessToDownload,
+  };
+  const zipSelectedResources = useMemo(() => [data], [data]);
+  // placeholder, only read by the manifest and login buttons below
+  const [downloadStatus] = useState({ inProgress: false });
 
   return (
     <div className="flex flex-wrap gap-3 mt-3 mb-5">
@@ -211,16 +230,21 @@ const DownloadButtonsRow = ({ data }: DownloadButtonsRowProps) => {
         </>
       )}
       {isUserLoggedIn && !isHEALLoginNeeded ? (
-        <Button
-          onClick={() => {
-            onDownloadAllFiles();
-            setDownloadStatus({ inProgress: true });
-          }}
-          variant="outline"
-          size="sm"
-        >
-          Download All Files
-        </Button>
+        zipExportDataFields && (
+          <ConditionalPopover
+            noData={downloadAllFilesManifestMissing}
+            userHasAccessToDownload={userHasAccessToDownload}
+            missingRequiredIdentityProviders={missingRequiredIdentityProviders}
+          >
+            <DownloadAllAsZipButton
+              buttonConfig={downloadAllFilesButtonConfig}
+              selectedResources={zipSelectedResources}
+              exportDataFields={zipExportDataFields}
+              variant="outline"
+              size="sm"
+            />
+          </ConditionalPopover>
+        )
       ) : (
         <ConditionalPopover
           noData={noData}

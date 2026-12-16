@@ -2,18 +2,10 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { JSONPath } from 'jsonpath-plus';
 import type {
   AggregationsData,
-  CoreState,
   JSONObject,
   MetadataPaginationParams,
 } from '@gen3/core';
-import {
-  type ResourceAuthzMapping,
-  selectAuthzMappingData,
-  selectMeshAuthzMapping,
-  useCoreSelector,
-  useGetAggMDSQuery,
-  useGetMDSQuery,
-} from '@gen3/core';
+import { useGetAggMDSQuery, useGetMDSQuery } from '@gen3/core';
 import { useMiniSearch } from 'react-minisearch';
 import type {
   AdvancedSearchFilters,
@@ -25,12 +17,7 @@ import type {
 } from '../../types';
 import filterByAdvSearch from './../processData/filterByAdvSearch';
 import { hasSearchTerms } from '../../Search/utils';
-import {
-  addCommonsToTags,
-  processAllSummaries,
-  processAuthorizations,
-  processChartData,
-} from '../utils';
+import { processAllSummaries, processChartData } from '../utils';
 import { processAdvancedSearchTerms } from '../advancedSearchFilterValues';
 import type { SummaryStatisticsConfig } from '../../Statistics';
 import type { SummaryStatistics } from '../../Statistics/types';
@@ -38,10 +25,10 @@ import { useDeepCompareEffect } from 'use-deep-compare';
 import type { GetDataProps, GetDataResponse, MetadataDataHook } from '../types';
 import { getManualSortingAndPagination } from '../../utils';
 import { useStudiesWithIds } from '../useStudiesWithIds';
+import { useAuthzMappings } from '../useAuthzMappings';
+import { prepareStudies } from '../prepareStudies';
 import filterByAccessLevels from '../processData/filterByAccessLevels';
 import { filterByTags, processTagCategoryData } from '../processData';
-
-const EMPTY_MESH_AUTHZ: ResourceAuthzMapping = {};
 
 // module-level so the reference is stable; an inline literal is a new object
 // every render and re-runs effects that depend on it
@@ -161,63 +148,39 @@ const useGetMDSData = ({
     uidField,
   );
 
-  const studyData = useMemo(
-    () => studiesWithIds.map((study) => addCommonsToTags(study)),
-    [studiesWithIds],
-  );
-
-  const authMapping = useCoreSelector((state: CoreState) =>
-    selectAuthzMappingData(state),
-  );
-
-  const isMesh = !!discoveryConfig?.features?.authorization?.isMesh;
-  // the mapping is fetched once at app level (Gen3ModalsProvider), so read it from the store
-  const meshAuthz = useCoreSelector((state: CoreState) =>
-    selectMeshAuthzMapping(state),
-  );
-
-  // non-mesh commons use the empty mapping right away;
-  // mesh commons wait for the query to succeed; a failure sets isError
-  const meshAuthzMapping =
-    isMesh && meshAuthz.data ? meshAuthz.data : EMPTY_MESH_AUTHZ;
-  const isMeshAuthzResolved = !isMesh || meshAuthz.isSuccess;
-
-  // derived, not stored: stays in sync with the queries and clears on a successful refetch
-  const isError = queryIsError || (isMesh && meshAuthz.isError);
+  const authz = useAuthzMappings(discoveryConfig);
+  const { authMapping, meshAuthzMapping } = authz;
 
   useDeepCompareEffect(() => {
-    if (data && isSuccess && isMeshAuthzResolved) {
-      if (discoveryConfig?.features?.authorization?.enabled) {
-        setMDSData(
-          processAuthorizations(
-            studyData,
-            discoveryConfig,
-            {
-              default: authMapping,
-            },
-            meshAuthzMapping,
-          ),
-        );
-      } else setMDSData(studyData);
+    if (data && isSuccess && authz.isResolved) {
+      setMDSData(
+        prepareStudies(studiesWithIds, {
+          discoveryConfig,
+          authMapping,
+          meshAuthzMapping,
+        }),
+      );
     }
   }, [
     authMapping,
     data,
-    studyData,
+    studiesWithIds,
     discoveryConfig,
     isSuccess,
-    isMeshAuthzResolved,
+    authz.isResolved,
     meshAuthzMapping,
   ]);
+
+  // derived, not stored: stays in sync with the queries and clears on a successful refetch
+  const isError = queryIsError || authz.isError;
 
   return {
     mdsData,
     missingIdCount,
     isUninitialized,
-    isFetching: isFetching || (isMesh && meshAuthz.isLoading),
-    isLoading:
-      isLoading || (isMesh && !isMeshAuthzResolved && !meshAuthz.isError),
-    isSuccess: isSuccess && isMeshAuthzResolved,
+    isFetching: isFetching || authz.isFetching,
+    isLoading: isLoading || authz.isPending,
+    isSuccess: isSuccess && authz.isResolved,
     isError,
   };
 };
@@ -250,38 +213,18 @@ const useGetAggMDSData = ({
     uidField,
   );
 
-  const authMapping = useCoreSelector((state: CoreState) =>
-    selectAuthzMappingData(state),
-  );
-
-  const isMesh = !!discoveryConfig?.features?.authorization?.isMesh;
-  // the mapping is fetched once at app level (Gen3ModalsProvider), so read it from the store
-  const meshAuthz = useCoreSelector((state: CoreState) =>
-    selectMeshAuthzMapping(state),
-  );
-
-  // non-mesh commons use the empty mapping right away;
-  // mesh commons wait for the query to succeed; a failure sets isError
-  const meshAuthzMapping =
-    isMesh && meshAuthz.data ? meshAuthz.data : EMPTY_MESH_AUTHZ;
-  const isMeshAuthzResolved = !isMesh || meshAuthz.isSuccess;
+  const authz = useAuthzMappings(discoveryConfig);
+  const { authMapping, meshAuthzMapping } = authz;
 
   useDeepCompareEffect(() => {
-    if (data && isSuccess && isMeshAuthzResolved) {
-      const withCommonsTags = studiesWithIds.map((x) => addCommonsToTags(x));
-
-      if (discoveryConfig?.features?.authorization.enabled) {
-        setMDSData(
-          processAuthorizations(
-            withCommonsTags,
-            discoveryConfig,
-            {
-              default: authMapping,
-            },
-            meshAuthzMapping,
-          ),
-        );
-      } else setMDSData(withCommonsTags);
+    if (data && isSuccess && authz.isResolved) {
+      setMDSData(
+        prepareStudies(studiesWithIds, {
+          discoveryConfig,
+          authMapping,
+          meshAuthzMapping,
+        }),
+      );
     }
   }, [
     authMapping,
@@ -289,21 +232,20 @@ const useGetAggMDSData = ({
     studiesWithIds,
     discoveryConfig,
     isSuccess,
-    isMeshAuthzResolved,
+    authz.isResolved,
     meshAuthzMapping,
   ]);
 
   // derived, not stored: stays in sync with the queries and clears on a successful refetch
-  const isError = queryIsError || (isMesh && meshAuthz.isError);
+  const isError = queryIsError || authz.isError;
 
   return {
     mdsData,
     missingIdCount,
     isUninitialized,
-    isFetching: isFetching || (isMesh && meshAuthz.isLoading),
-    isLoading:
-      isLoading || (isMesh && !isMeshAuthzResolved && !meshAuthz.isError),
-    isSuccess: isSuccess && isMeshAuthzResolved,
+    isFetching: isFetching || authz.isFetching,
+    isLoading: isLoading || authz.isPending,
+    isSuccess: isSuccess && authz.isResolved,
     isError,
   };
 };

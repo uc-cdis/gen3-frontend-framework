@@ -37,7 +37,7 @@ const ExportToWorkspaceButton = ({
       return;
     }
 
-    const fileManifest = extractFileManifest(
+    const fileManifest = extractFileManifest<Record<string, string>>(
       selectedResources,
       dataObjectField,
     );

@@ -1,14 +1,8 @@
 import { useState } from 'react';
 import type { GetDataProps, GetDataResponse } from '../types';
-import { processAuthorizations } from '../utils';
-import type { CoreState } from '@gen3/core';
 import {
   type IndexedMetadataFilters,
   type JSONObject,
-  type ResourceAuthzMapping,
-  selectAuthzMappingData,
-  selectMeshAuthzMapping,
-  useCoreSelector,
   useGetIndexAggMDSQuery,
 } from '@gen3/core';
 import type {
@@ -19,8 +13,8 @@ import { isArrayOfString } from '../../../../utils/isType';
 import { useLoadAllData } from '../MDSAllLocal/DataLoader';
 import { useDeepCompareEffect } from 'use-deep-compare';
 import { useStudiesWithIds } from '../useStudiesWithIds';
-
-const EMPTY_MESH_AUTHZ: ResourceAuthzMapping = {};
+import { useAuthzMappings } from '../useAuthzMappings';
+import { prepareStudies } from '../prepareStudies';
 
 const extractIndexArrayFromConfig = (
   config?: DiscoveryIndexConfig,
@@ -85,37 +79,20 @@ const useGetIndexedMDSData = ({
     uidField,
   );
 
-  const authMapping = useCoreSelector((state: CoreState) =>
-    selectAuthzMappingData(state),
-  );
-
-  const isMesh = !!discoveryConfig?.features?.authorization?.isMesh;
-  // the mapping is fetched once at app level (Gen3ModalsProvider), so read it from the store
-  const meshAuthz = useCoreSelector((state: CoreState) =>
-    selectMeshAuthzMapping(state),
-  );
-
-  // non-mesh commons use the empty mapping right away;
-  // mesh commons wait for the query to succeed; a failure sets isError
-  const meshAuthzMapping =
-    isMesh && meshAuthz.data ? meshAuthz.data : EMPTY_MESH_AUTHZ;
-  const isMeshAuthzResolved = !isMesh || meshAuthz.isSuccess;
+  const authz = useAuthzMappings(discoveryConfig);
+  const { authMapping, meshAuthzMapping } = authz;
 
   useDeepCompareEffect(() => {
-    if (data && isSuccess && isMeshAuthzResolved) {
-      const studyData = studiesWithIds;
-      if (discoveryConfig?.features?.authorization.enabled) {
-        setMDSData(
-          processAuthorizations(
-            studyData,
-            discoveryConfig,
-            {
-              default: authMapping,
-            },
-            meshAuthzMapping,
-          ),
-        );
-      } else setMDSData(studyData);
+    if (data && isSuccess && authz.isResolved) {
+      // indexed data has not had the commons tag added
+      setMDSData(
+        prepareStudies(studiesWithIds, {
+          discoveryConfig,
+          authMapping,
+          meshAuthzMapping,
+          addCommons: false,
+        }),
+      );
     } else setMDSData([]);
   }, [
     authMapping,
@@ -123,21 +100,20 @@ const useGetIndexedMDSData = ({
     studiesWithIds,
     discoveryConfig,
     isSuccess,
-    isMeshAuthzResolved,
+    authz.isResolved,
     meshAuthzMapping,
   ]);
 
   // derived, not stored: stays in sync with the queries and clears on a successful refetch
-  const isError = queryIsError || (isMesh && meshAuthz.isError);
+  const isError = queryIsError || authz.isError;
 
   return {
     mdsData,
     missingIdCount,
     isUninitialized,
-    isFetching: isFetching || (isMesh && meshAuthz.isLoading),
-    isLoading:
-      isLoading || (isMesh && !isMeshAuthzResolved && !meshAuthz.isError),
-    isSuccess: isSuccess && isMeshAuthzResolved,
+    isFetching: isFetching || authz.isFetching,
+    isLoading: isLoading || authz.isPending,
+    isSuccess: isSuccess && authz.isResolved,
     isError,
   };
 };

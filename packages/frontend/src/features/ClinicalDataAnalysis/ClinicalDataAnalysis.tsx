@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
 import { LoadingOverlay } from '@mantine/core';
+import type { Operation } from '@gen3/core';
 import {
   Accessibility,
   EmptyFilterSet,
   filterSetToOperation,
-  Operation,
   selectCohortFilters,
   useCoreSelector,
 } from '@gen3/core';
@@ -16,7 +16,10 @@ import Controls from './Controls';
 import Dashboard from './Dashboard';
 import { combineAnalysisResults, filterUsefulFacets } from './utils';
 import { useDeepCompareCallback, useDeepCompareMemo } from 'use-deep-compare';
-import { ClinicalDataConfiguration, ClinicalDataFacetProps } from './types';
+import type {
+  ClinicalDataConfiguration,
+  ClinicalDataFacetProps,
+} from './types';
 
 const ClinicalDataAnalysis = ({
   tabs,
@@ -24,6 +27,7 @@ const ClinicalDataAnalysis = ({
   uniqueIdField,
   dataTypename,
   index,
+  fieldsAreFlat,
 }: ClinicalDataConfiguration) => {
   const [controlsExpanded, setControlsExpanded] = useState(true);
   const [accessLevel] = useState<Accessibility>(Accessibility.ALL);
@@ -141,6 +145,7 @@ const ClinicalDataAnalysis = ({
             cohortFilters={currentCohortFilters}
             results={convertedData}
             updateFields={updateFields}
+            fieldsAreFlat={fieldsAreFlat}
           />
         )}
       </div>
