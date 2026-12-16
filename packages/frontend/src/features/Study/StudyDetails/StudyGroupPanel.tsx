@@ -9,16 +9,14 @@ interface StudyGroupPanelProps {
 }
 
 const StudyGroupPanel = ({ data, groups }: StudyGroupPanelProps) => {
-
   return (
     <div className="flex flex-col my-2 w-full">
-      {groups.map(({ header, fields }) => {
+      {groups.map((group) => {
         return (
           <StudyGroup
             data={data}
-            header={header}
-            fields={fields}
-            key={`${header}-study-group`}
+            {...group}
+            key={`${group.header}-study-group`}
           />
         );
       })}

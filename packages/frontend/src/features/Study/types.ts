@@ -75,6 +75,8 @@ export interface StudyTabTagField extends StudyDetailsField {
 export interface StudyTabGroup {
   header: string;
   fields: Array<StudyDetailsField | StudyTabTagField>;
+  collapsible?: boolean; // the header folds and unfolds the fields
+  defaultCollapsed?: boolean; // a collapsible group starts folded
 }
 
 export interface StudyDetailTab {
