@@ -3,6 +3,7 @@ import type { JSONObject } from '@gen3/core';
 import DownloadButtonsRow from './DownloadButtonsRow';
 
 let mockLoggedIn = true;
+let mockExportToWorkspace: Record<string, unknown> = {};
 jest.mock('@gen3/core', () => ({
   ...jest.requireActual('@gen3/core'),
   useCoreSelector: () => ({ active: mockLoggedIn, idp: 'google' }),
@@ -10,6 +11,7 @@ jest.mock('@gen3/core', () => ({
 
 beforeEach(() => {
   mockLoggedIn = true;
+  mockExportToWorkspace = { manifestFieldName: 'default_files' };
 });
 
 jest.mock('../../../../Discovery/DiscoveryProvider', () => ({
@@ -17,7 +19,7 @@ jest.mock('../../../../Discovery/DiscoveryProvider', () => ({
     discoveryConfig: {
       minimalFieldMapping: { uid: 'guid' },
       features: { authorization: { enabled: false } },
-      exportToWorkspace: { manifestFieldName: 'default_files' },
+      exportToWorkspace: mockExportToWorkspace,
     },
   }),
 }));
@@ -49,6 +51,7 @@ const resource: JSONObject = {
   default_files: [{ object_id: 'dg.1/a', title: 'default.zip' }],
   latest_files: [{ object_id: 'dg.1/b', title: 'latest.zip' }],
   legacy: { files: [{ object_id: 'dg.1/c', title: 'legacy.zip' }] },
+  study_info: { name: 'Study 1' },
 };
 
 describe('DownloadButtonsRow, Download All Files', () => {
@@ -105,5 +108,41 @@ describe('DownloadButtonsRow, Download All Files', () => {
     expect(
       queryByTestId('login-to-download-all-files'),
     ).not.toBeInTheDocument();
+  });
+});
+
+describe('DownloadButtonsRow, empty row', () => {
+  it('is left out when Download All Files is its only button and is disabled', () => {
+    const { queryByTestId } = render(
+      <DownloadButtonsRow
+        data={resource}
+        dataObjectField="latest_files"
+        enableDownloadAllFiles={false}
+      />,
+    );
+    expect(queryByTestId('download-buttons-row')).not.toBeInTheDocument();
+  });
+
+  it('is left out when logged in without a field to zip', () => {
+    mockExportToWorkspace = {};
+    const { queryByTestId } = render(<DownloadButtonsRow data={resource} />);
+    expect(queryByTestId('download-buttons-row')).not.toBeInTheDocument();
+  });
+
+  it('stays when another button is shown', () => {
+    mockExportToWorkspace = {
+      manifestFieldName: 'default_files',
+      enableDownloadStudyMetadata: true,
+      studyMetadataFieldName: 'study_info',
+    };
+    const { getByTestId } = render(
+      <DownloadButtonsRow
+        data={resource}
+        dataObjectField="latest_files"
+        enableDownloadAllFiles={false}
+      />,
+    );
+    expect(getByTestId('download-buttons-row')).toBeInTheDocument();
+    expect(getByTestId('download-study-level-metadata')).toBeInTheDocument();
   });
 });

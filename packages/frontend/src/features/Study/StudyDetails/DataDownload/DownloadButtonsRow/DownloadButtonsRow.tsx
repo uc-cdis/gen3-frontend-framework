@@ -157,8 +157,25 @@ const DownloadButtonsRow = ({
   // placeholder, only read by the manifest and login buttons below
   const [downloadStatus] = useState({ inProgress: false });
 
+  // Download All Files: its Login to variant when logged out, the zip button when it can export
+  const showDownloadAllFilesButton =
+    enableDownloadAllFiles &&
+    (!isUserLoggedIn || isHEALLoginNeeded || Boolean(zipExportDataFields));
+  // leave out the row, with its margins, when none of its buttons are shown
+  if (
+    !showDownloadVariableMetadataButton &&
+    !showDownloadStudyLevelMetadataButton &&
+    !showDownloadManifestButton &&
+    !showDownloadAllFilesButton
+  ) {
+    return null;
+  }
+
   return (
-    <div className="flex flex-wrap gap-3 mt-3 mb-5">
+    <div
+      className="flex flex-wrap gap-3 mt-3 mb-5"
+      data-testid="download-buttons-row"
+    >
       {showDownloadVariableMetadataButton && (
         <Button
           onClick={onDownloadVariableLevelMetadata}
@@ -248,7 +265,8 @@ const DownloadButtonsRow = ({
           )}
         </>
       )}
-      {!enableDownloadAllFiles ? null : isUserLoggedIn && !isHEALLoginNeeded ? (
+      {!showDownloadAllFilesButton ? null : isUserLoggedIn &&
+        !isHEALLoginNeeded ? (
         zipExportDataFields && (
           <ConditionalPopover
             noData={downloadAllFilesManifestMissing}
