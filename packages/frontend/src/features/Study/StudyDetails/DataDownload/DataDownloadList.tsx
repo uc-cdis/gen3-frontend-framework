@@ -40,7 +40,7 @@ const DataDownloadList = ({ data, dataObjectField }: DataDownloadListProps) => {
   const downloadAccess = useStudyDownloadAccess(data);
   return (
     <>
-      <DownloadButtonsRow data={data} />
+      <DownloadButtonsRow data={data} dataObjectField={dataObjectField} />
       {dataDownloadListData.dataForDataDownloadListHasBeenTruncated && (
         <Alert
           className="mt-4 mb-4"

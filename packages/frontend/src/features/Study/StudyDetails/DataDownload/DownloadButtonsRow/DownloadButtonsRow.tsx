@@ -9,6 +9,7 @@ import {
 import { downloadJsonFile } from '../Utils/downloadJsonFile';
 import { generateDownloadFilename } from '../Utils/generateDownloadFilename';
 import { toString } from 'lodash';
+import { JSONPath } from 'jsonpath-plus';
 import {
   type CoreState,
   type ExportDatasetFields,
@@ -27,8 +28,16 @@ import type { ZipExportActionButton } from '../../../../Discovery/types';
 
 export interface DownloadButtonsRowProps {
   readonly data: JSONObject;
+  /**
+   * JSONPath of the field holding the files of the list this row belongs to: Download All Files
+   * zips these. Defaults to exportToWorkspace.manifestFieldName.
+   */
+  readonly dataObjectField?: string;
 }
-const DownloadButtonsRow = ({ data }: DownloadButtonsRowProps) => {
+const DownloadButtonsRow = ({
+  data,
+  dataObjectField,
+}: DownloadButtonsRowProps) => {
   const { discoveryConfig } = useDiscoveryContext();
   const uidField = discoveryConfig.minimalFieldMapping.uid;
   const studyUID = uidField ? toString(data[uidField] ?? '') : '';
@@ -117,24 +126,31 @@ const DownloadButtonsRow = ({ data }: DownloadButtonsRowProps) => {
       studyMetadata,
     );
   };
-  /* Download All Files Logic: submits the study's manifest as a sower zip job */
+  /* Download All Files Logic: submits the list's files (by default the study's manifest) as a sower zip job */
+  const allFilesField = dataObjectField || manifestFieldName;
+  // the zip export reads the files by key: put the files at the list's JSONPath under that key
+  const zipResource = useMemo(() => {
+    if (!dataObjectField) return data;
+    const [files] = JSONPath({ json: data, path: dataObjectField });
+    return { ...data, [dataObjectField]: files ?? null } as JSONObject;
+  }, [data, dataObjectField]);
   const zipExportDataFields: ExportDatasetFields | undefined =
-    manifestFieldName && uidField
+    allFilesField && uidField
       ? {
-          dataObjectField: manifestFieldName,
+          dataObjectField: allFilesField,
           datasetIdField: uidField,
           dataObjectIdField: 'object_id',
         }
       : undefined;
   const downloadAllFilesManifestMissing = zipExportDataFields
-    ? isManifestDataMissing(data, zipExportDataFields.dataObjectField)
+    ? isManifestDataMissing(zipResource, zipExportDataFields.dataObjectField)
     : true;
   const downloadAllFilesButtonConfig: ZipExportActionButton = {
     type: 'zip',
     label: 'Download All Files',
     disabled: downloadAllFilesManifestMissing || !userHasAccessToDownload,
   };
-  const zipSelectedResources = useMemo(() => [data], [data]);
+  const zipSelectedResources = useMemo(() => [zipResource], [zipResource]);
   // placeholder, only read by the manifest and login buttons below
   const [downloadStatus] = useState({ inProgress: false });
 

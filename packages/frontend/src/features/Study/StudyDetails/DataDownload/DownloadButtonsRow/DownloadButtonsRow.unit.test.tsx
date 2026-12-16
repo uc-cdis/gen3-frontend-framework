@@ -1,0 +1,75 @@
+import { render } from '../../../../../utils/testing';
+import type { JSONObject } from '@gen3/core';
+import DownloadButtonsRow from './DownloadButtonsRow';
+
+jest.mock('@gen3/core', () => ({
+  ...jest.requireActual('@gen3/core'),
+  useCoreSelector: () => ({ active: true, idp: 'google' }),
+}));
+
+jest.mock('../../../../Discovery/DiscoveryProvider', () => ({
+  useDiscoveryContext: () => ({
+    discoveryConfig: {
+      minimalFieldMapping: { uid: 'guid' },
+      features: { authorization: { enabled: false } },
+      exportToWorkspace: { manifestFieldName: 'default_files' },
+    },
+  }),
+}));
+
+// renders what Download All Files would zip: its field and the titles of the files under it
+jest.mock('../../../../Discovery/ActionBar/DownloadAsZipButton', () => ({
+  __esModule: true,
+  default: ({
+    selectedResources,
+    exportDataFields,
+    buttonConfig,
+  }: {
+    selectedResources: Array<Record<string, unknown>>;
+    exportDataFields: { dataObjectField: string };
+    buttonConfig: { disabled?: boolean };
+  }) => {
+    const files = selectedResources[0][exportDataFields.dataObjectField] as
+      Array<{ title: string }> | undefined;
+    return (
+      <div data-testid="zip">
+        {`${exportDataFields.dataObjectField}: ${(files ?? []).map((f) => f.title).join(', ')}${buttonConfig.disabled ? ' (disabled)' : ''}`}
+      </div>
+    );
+  },
+}));
+
+const resource: JSONObject = {
+  guid: 'study-1',
+  default_files: [{ object_id: 'dg.1/a', title: 'default.zip' }],
+  latest_files: [{ object_id: 'dg.1/b', title: 'latest.zip' }],
+  legacy: { files: [{ object_id: 'dg.1/c', title: 'legacy.zip' }] },
+};
+
+describe('DownloadButtonsRow, Download All Files', () => {
+  it('zips the files of the list field', () => {
+    const { getByTestId } = render(
+      <DownloadButtonsRow data={resource} dataObjectField="latest_files" />,
+    );
+    expect(getByTestId('zip')).toHaveTextContent('latest_files: latest.zip');
+  });
+
+  it('zips the files at a nested list field', () => {
+    const { getByTestId } = render(
+      <DownloadButtonsRow data={resource} dataObjectField="legacy.files" />,
+    );
+    expect(getByTestId('zip')).toHaveTextContent('legacy.files: legacy.zip');
+  });
+
+  it('zips the manifestFieldName files without a list field', () => {
+    const { getByTestId } = render(<DownloadButtonsRow data={resource} />);
+    expect(getByTestId('zip')).toHaveTextContent('default_files: default.zip');
+  });
+
+  it('is disabled when the list field has no files', () => {
+    const { getByTestId } = render(
+      <DownloadButtonsRow data={resource} dataObjectField="no_such_field" />,
+    );
+    expect(getByTestId('zip')).toHaveTextContent('no_such_field: (disabled)');
+  });
+});
