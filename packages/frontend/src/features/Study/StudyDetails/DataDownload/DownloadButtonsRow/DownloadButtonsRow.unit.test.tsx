@@ -1,4 +1,5 @@
-import { render } from '../../../../../utils/testing';
+import { fireEvent, render } from '../../../../../utils/testing';
+import { downloadJsonFile } from '../Utils/downloadJsonFile';
 import type { JSONObject } from '@gen3/core';
 import DownloadButtonsRow from './DownloadButtonsRow';
 
@@ -23,6 +24,12 @@ jest.mock('../../../../Discovery/DiscoveryProvider', () => ({
     },
   }),
 }));
+
+jest.mock('../Utils/downloadJsonFile', () => ({
+  downloadJsonFile: jest.fn(),
+}));
+const mockedDownloadJsonFile = downloadJsonFile as jest.Mock;
+beforeEach(() => mockedDownloadJsonFile.mockClear());
 
 // renders what Download All Files would zip: its field and the titles of the files under it
 jest.mock('../../../../Discovery/ActionBar/DownloadAsZipButton', () => ({
@@ -144,5 +151,44 @@ describe('DownloadButtonsRow, empty row', () => {
     );
     expect(getByTestId('download-buttons-row')).toBeInTheDocument();
     expect(getByTestId('download-study-level-metadata')).toBeInTheDocument();
+  });
+});
+
+describe('DownloadButtonsRow, Download Manifest', () => {
+  beforeEach(() => {
+    mockExportToWorkspace = {
+      manifestFieldName: 'default_files',
+      enableDownloadManifest: true,
+    };
+  });
+
+  const downloadedManifest = (dataObjectField?: string) => {
+    const { getByTestId } = render(
+      <DownloadButtonsRow data={resource} dataObjectField={dataObjectField} />,
+    );
+    fireEvent.click(getByTestId('download-manifest'));
+    expect(mockedDownloadJsonFile).toHaveBeenCalledTimes(1);
+    return mockedDownloadJsonFile.mock.calls[0][1];
+  };
+
+  it('downloads the files of the list field', () => {
+    expect(downloadedManifest('latest_files')).toEqual(resource.latest_files);
+  });
+
+  it('downloads the files at a nested list field', () => {
+    expect(downloadedManifest('legacy.files')).toEqual([
+      { object_id: 'dg.1/c', title: 'legacy.zip' },
+    ]);
+  });
+
+  it('downloads the manifestFieldName files without a list field', () => {
+    expect(downloadedManifest()).toEqual(resource.default_files);
+  });
+
+  it('is disabled when the list field has no files', () => {
+    const { getByTestId } = render(
+      <DownloadButtonsRow data={resource} dataObjectField="no_such_field" />,
+    );
+    expect(getByTestId('download-manifest')).toBeDisabled();
   });
 });

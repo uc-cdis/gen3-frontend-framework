@@ -4,12 +4,17 @@ import type { JSONObject } from '@gen3/core';
 import type { DiscoveryIndexConfig } from '../../../../Discovery/types';
 import { toString } from 'lodash';
 
+/**
+ * Downloads the manifest of a study as JSON.
+ * @param manifestFieldName - field of selectedResource holding the manifest; defaults to
+ * exportToWorkspace.manifestFieldName
+ */
 const downloadManifest = (
   config: DiscoveryIndexConfig,
   selectedResource: JSONObject,
   missingRequiredIdentityProviders: string[],
+  manifestFieldName = config.exportToWorkspace?.manifestFieldName,
 ) => {
-  const manifestFieldName = config.exportToWorkspace?.manifestFieldName;
   if (!manifestFieldName) {
     throw new Error(
       'Missing required configuration field `exportToWorkspace.manifestFieldName`',

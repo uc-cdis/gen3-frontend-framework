@@ -30,7 +30,7 @@ export interface DownloadButtonsRowProps {
   readonly data: JSONObject;
   /**
    * JSONPath of the field holding the files of the list this row belongs to: Download All Files
-   * zips these. Defaults to exportToWorkspace.manifestFieldName.
+   * zips these and Download Manifest lists them. Defaults to exportToWorkspace.manifestFieldName.
    */
   readonly dataObjectField?: string;
   /** Show the Download All Files button (or its Login to variant); default true. */
@@ -129,10 +129,10 @@ const DownloadButtonsRow = ({
       studyMetadata,
     );
   };
-  /* Download All Files Logic: submits the list's files (by default the study's manifest) as a sower zip job */
+  /* The list's files (by default the study's manifest): Download All Files zips them, Download Manifest lists them */
   const allFilesField = dataObjectField || manifestFieldName;
-  // the zip export reads the files by key: put the files at the list's JSONPath under that key
-  const zipResource = useMemo(() => {
+  // both read the files by key: put the files at the list's JSONPath under that key
+  const listResource = useMemo(() => {
     if (!dataObjectField) return data;
     const [files] = JSONPath({ json: data, path: dataObjectField });
     return { ...data, [dataObjectField]: files ?? null } as JSONObject;
@@ -146,14 +146,14 @@ const DownloadButtonsRow = ({
         }
       : undefined;
   const downloadAllFilesManifestMissing = zipExportDataFields
-    ? isManifestDataMissing(zipResource, zipExportDataFields.dataObjectField)
+    ? isManifestDataMissing(listResource, zipExportDataFields.dataObjectField)
     : true;
   const downloadAllFilesButtonConfig: ZipExportActionButton = {
     type: 'zip',
     label: 'Download All Files',
     disabled: downloadAllFilesManifestMissing || !userHasAccessToDownload,
   };
-  const zipSelectedResources = useMemo(() => [zipResource], [zipResource]);
+  const zipSelectedResources = useMemo(() => [listResource], [listResource]);
   // placeholder, only read by the manifest and login buttons below
   const [downloadStatus] = useState({ inProgress: false });
 
@@ -220,7 +220,10 @@ const DownloadButtonsRow = ({
                   variant="outline"
                   size="sm"
                   disabled={
-                    isManifestDataMissing(data, String(manifestFieldName)) ||
+                    isManifestDataMissing(
+                      listResource,
+                      String(allFilesField),
+                    ) ||
                     noData ||
                     downloadStatus.inProgress ||
                     !userHasAccessToDownload
@@ -228,8 +231,9 @@ const DownloadButtonsRow = ({
                   onClick={() => {
                     downloadManifestClick(
                       discoveryConfig,
-                      data,
+                      listResource,
                       missingRequiredIdentityProviders,
+                      allFilesField,
                     );
                   }}
                 >
