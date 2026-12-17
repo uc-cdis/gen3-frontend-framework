@@ -7,6 +7,7 @@ import type {
 } from '../../types';
 import { useDeepCompareEffect } from 'use-deep-compare';
 import type { JSONObject } from '@gen3/core';
+import { selectCSRFToken, useCoreSelector } from '@gen3/core';
 import { processAllSummaries } from '../utils';
 
 interface ProxyData {
@@ -39,6 +40,7 @@ export const useAggMetaMDSProxy = ({
   });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
+  const csrfToken = useCoreSelector(selectCSRFToken);
   const apiUrl = '/frontend-api/discovery';
 
   const params = {
@@ -60,6 +62,8 @@ export const useAggMetaMDSProxy = ({
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
+            // revproxy rejects cookie-authenticated POSTs without a CSRF token
+            ...(csrfToken ? { 'X-CSRF-Token': csrfToken } : {}),
           },
           body: JSON.stringify(params),
         });

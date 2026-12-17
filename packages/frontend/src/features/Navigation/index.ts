@@ -6,19 +6,22 @@ import NavigationBar from './NavigationBar';
 import NavigationButton from './NavigationButton';
 import NavPageLayout from './NavPageLayout';
 import FixedNavPageLayout from './FixedNavPageLayout';
-import {
+import type {
   BannerLevelCategories,
   BannerProps,
+  NavPageLayoutProps,
+} from './types';
+import {
   type HeaderMetadata,
   type HeaderProps,
   isHeaderMetadata,
   type NavigationProps,
-  NavPageLayoutProps,
 } from './types';
-import { FooterProps } from './Footer/types';
+import type { FooterProps } from './Footer/types';
 import { Banner } from './Banner';
-import { TopBarProps } from './TopBar/types';
-import { IconButton, TopIconButtonPropsWithLink } from './TopBar/IconButton';
+import type { TopBarProps } from './TopBar/types';
+import type { TopIconButtonPropsWithLink } from './TopBar/IconButton';
+import { IconButton } from './TopBar/IconButton';
 
 export {
   type FooterProps,

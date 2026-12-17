@@ -1,5 +1,6 @@
-import React, { createContext, ReactNode, useContext, useMemo } from 'react';
-import { AuthorizedRoutesConfig, RouteConfig } from '../../lib/authz/type';
+import type { ReactNode } from 'react';
+import React, { createContext, useContext, useMemo } from 'react';
+import type { AuthorizedRoutesConfig, RouteConfig } from '../../lib/authz/type';
 
 export const DefaultRouteConfig: RouteConfig = {
   '/DataLibrary': {
