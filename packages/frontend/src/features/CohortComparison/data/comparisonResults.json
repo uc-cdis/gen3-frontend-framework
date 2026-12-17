@@ -1,0 +1,178 @@
+{
+  "cohort1": {
+    "facets": {
+      "demographic.ethnicity": {
+        "buckets": [
+          {
+            "key": "not_hispanic_latino",
+            "count": 671
+          },
+          {
+            "key": "hispanic_latino",
+            "count": 66
+          },
+          {
+            "key": "not_reported",
+            "count": 5
+          }
+        ]
+      },
+      "demographic.gender": {
+        "buckets": [
+          {
+            "key": "male",
+            "count": 455
+          },
+          {
+            "key": "female",
+            "count": 287
+          }
+        ]
+      },
+      "demographic.race": {
+        "buckets": [
+          {
+            "key": "white",
+            "count": 742
+          }
+        ]
+      },
+      "demographic.vital_status": {
+        "buckets": [
+          {
+            "key": "alive",
+            "count": 426
+          },
+          {
+            "key": "dead",
+            "count": 316
+          }
+        ]
+      },
+      "diagnoses.age_at_diagnosis": {
+        "buckets": [
+          {
+            "key": [20, 30],
+            "count": 1
+          },
+          {
+            "key": [30, 40],
+            "count": 10
+          },
+          {
+            "key": [40, 50],
+            "count": 37
+          },
+          {
+            "key": [50, 60],
+            "count": 166
+          },
+          {
+            "key": [60, 70],
+            "count": 290
+          },
+          {
+            "key": [70, 80],
+            "count": 175
+          },
+          {
+            "key": [80, 90],
+            "count": 46
+          }
+        ]
+      }
+    }
+  },
+  "cohort2": {
+    "facets": {
+      "demographic.ethnicity": {
+        "buckets": [
+          {
+            "key": "not_hispanic_latino",
+            "count": 576
+          },
+          {
+            "key": "not_allowed_to_collect",
+            "count": 155
+          },
+          {
+            "key": "hispanic_latino",
+            "count": 46
+          },
+          {
+            "key": "not_reported",
+            "count": 22
+          }
+        ]
+      },
+      "demographic.gender": {
+        "buckets": [
+          {
+            "key": "male",
+            "count": 486
+          },
+          {
+            "key": "female",
+            "count": 313
+          }
+        ]
+      },
+      "demographic.race": {
+        "buckets": [
+          {
+            "key": "white",
+            "count": 484
+          },
+          {
+            "key": "not_allowed_to_collect",
+            "count": 155
+          },
+          {
+            "key": "black_african_american",
+            "count": 108
+          },
+          {
+            "key": "not_reported",
+            "count": 37
+          },
+          {
+            "key": "asian_nos",
+            "count": 14
+          },
+          {
+            "key": "american_indian_or_alaska_tive",
+            "count": 1
+          }
+        ]
+      },
+      "demographic.vital_status": {
+        "buckets": [
+          {
+            "key": "alive",
+            "count": 541
+          },
+          {
+            "key": "dead",
+            "count": 258
+          }
+        ]
+      },
+      "diagnoses.age_at_diagnosis": {
+        "buckets": [
+          {
+            "key": [40, 50],
+            "count": 58
+          },
+          {
+            "key": [50, 60],
+            "count": 293
+          },
+          {
+            "key": [60, 70],
+            "count": 448
+          }
+        ]
+      }
+    }
+  }
+}
