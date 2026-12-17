@@ -11,3 +11,4 @@ export { default as LabeledYearOfBirthRestricted } from './LabeledYearOfBirthRes
 export { default as AccessDescriptor } from './AccessDescriptor';
 export { default as DataDownloadListField } from './DataDownloadListField';
 export { default as RenderDetailTags } from './RenderDetailTags';
+export { default as TableField } from './TableField';
