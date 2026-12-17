@@ -11,6 +11,7 @@ import {
   isLinkWithSubgroup,
   DictionaryEntry,
   DDLink,
+  NodeCountsResponse,
 } from './types';
 import { JSONObject } from '../../types';
 import { extractValuesFromObject } from '../../utils/extractvalues';
@@ -270,7 +271,7 @@ export const submissionApi = gen3Api.injectEndpoints({
         }
       },
     }),
-    getNodesCount: builder.query<SubmissionGraphqlResponse, { projectId: string, dictionary: DataDictionary }>({
+    getNodesCount: builder.query<NodeCountsResponse, { projectId: string, dictionary: DataDictionary }>({
       query: ({ projectId, dictionary }) => ({
         url: `${GEN3_SUBMISSION_API}/graphql`,
         method: 'POST',
@@ -283,6 +284,9 @@ export const submissionApi = gen3Api.injectEndpoints({
           variables: { projectId }
         })
       }),
+      transformResponse: (response: SubmissionGraphqlResponse) => {
+        return Object.fromEntries(Object.entries(response.data).filter(([node, ]) => node.endsWith("_count"))) as NodeCountsResponse;
+      }
     }),
   }),
 });
