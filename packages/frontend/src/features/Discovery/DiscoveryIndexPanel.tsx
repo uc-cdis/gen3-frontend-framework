@@ -26,6 +26,10 @@ import { useDeepCompareMemo } from 'use-deep-compare';
 import SearchInputSelectableFields from './Search/SearchInputSelectableFields';
 import { DEBOUNCE_DELAY_TIME, SearchMode } from './constants';
 import DiscoveryDropdownTagViewer from './DiscoveryDropdownTagViewer';
+import {
+  getDefaultSelectedTags,
+  getDefaultTagPanelOpen,
+} from './tagSearchDefaults';
 import { IoIosArrowDown, IoIosArrowUp, IoIosRefresh } from 'react-icons/io';
 import DiscoveryProvider from './DiscoveryProvider';
 import { useStudyIdFromWindow } from './utils/useStudyIdFromWindow';
@@ -69,7 +73,7 @@ const DiscoveryIndexPanel = ({
   });
 
   const [selectedTags, setSelectedTags] = useState<{ [key: string]: boolean }>(
-    {},
+    () => getDefaultSelectedTags(configuration.features.search),
   );
 
   const enabledAccessLevels = useMemo(
@@ -162,7 +166,9 @@ const DiscoveryIndexPanel = ({
   const [showAdvancedSearch, { toggle: toggleAdvancedSearch }] =
     useDisclosure(false);
 
-  const [isDropdownTagViewerOpen, setIsDropdownTagViewerOpen] = useState(false);
+  const [isDropdownTagViewerOpen, setIsDropdownTagViewerOpen] = useState(() =>
+    getDefaultTagPanelOpen(configuration.features.search),
+  );
   const enableSearchBar = configuration.features.search?.searchBar?.enabled;
   const enableSearchableTags =
     configuration.features.search?.tagSearchDropdown?.enabled;
