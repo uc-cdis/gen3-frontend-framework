@@ -49,6 +49,8 @@ export const GEN3_ANALYSIS_API =
   process.env.NEXT_PUBLIC_GEN3_ANALYSIS_API || `${GEN3_API}/analysis/v0`;
 export const GEN3_FHIR_API =
   process.env.NEXT_PUBLIC_GEN3_FHIR_API || `${GEN3_API}/fhir`;
+  export const GEN3_SEARCH_API =
+  process.env.NEXT_PUBLIC_GEN3_SEARCH_API || `${GEN3_API}/api/search`;
 
 export enum Accessibility {
   ACCESSIBLE = 'accessible',
