@@ -2,6 +2,7 @@ export type { Fonts, RegisteredIcons } from '../lib/content/types';
 
 export { registerMetadataSchemaApp } from '../features/Dictionary/metadata/registerApp';
 export { registerCohortDiscoveryApp } from '../features/CohortDiscovery/registerApp';
+export { registerCohortComparisonApp } from '../features/CohortComparison/registerApp';
 export { registerExplorerDefaultCellRenderers } from '../features/CohortBuilder/ExplorerTable/ExplorerTableCellRenderers';
 export { registerCohortBuilderDefaultPreviewRenderers } from '../features/CohortBuilder/ExplorerTable/ExploreTableDetails/ExplorerTableDetailsPanelFactory';
 export { registerCohortSowerActions } from '../features/CohortBuilder/downloads/actions/sowerActions';

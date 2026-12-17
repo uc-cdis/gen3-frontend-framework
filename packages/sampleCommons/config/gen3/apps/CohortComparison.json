@@ -1,0 +1,24 @@
+{
+  "name": "CohortComparison",
+  "index": "case_centric",
+  "dataTypename": "Case",
+  "fields": [
+    { "field": "demographic.gender", "label": "Sex" },
+    { "field": "demographic.race", "label": "Race" },
+    {
+      "field": "demographic.ethnicity",
+      "label": "Ethnicity",
+      "defaultSelected": false
+    },
+    {
+      "field": "demographic.vital_status",
+      "label": "Patient Status",
+      "upperFirst": true
+    },
+    {
+      "field": "diagnoses.age_at_diagnosis",
+      "label": "Age at Diagnosis",
+      "continuous": true
+    }
+  ]
+}

@@ -19,6 +19,7 @@ import {
   type ModalsConfig,
   registerBaseSowerActions,
   registerCohortBuilderDefaultPreviewRenderers,
+  registerCohortComparisonApp,
   registerCohortDiscoveryApp,
   registerCohortSowerActions,
   registerExplorerDefaultCellRenderers,
@@ -89,6 +90,7 @@ const Gen3App = ({
       registerDefaultRemoteSupport();
       registerMetadataSchemaApp();
       registerCohortDiscoveryApp();
+      registerCohortComparisonApp();
       registerIGVApp();
       registerExplorerDefaultCellRenderers();
       registerCohortBuilderDefaultPreviewRenderers();
