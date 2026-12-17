@@ -76,6 +76,7 @@ const globals = {
 
 const external = [
   ...Object.keys(globals),
+  '@gen3/core/server',
   'tailwindcss/plugin',
   'tailwindcss/colors',
   'postcss-selector-parser',
@@ -107,6 +108,7 @@ const external = [
   'rehype-sanitize',
   'react-icons/fa6',
   'react-icons/md',
+  'jszip',
 ];
 
 const jsBundle = (input, baseName, additionalExternal) => ({
@@ -162,6 +164,7 @@ const jsBundle = (input, baseName, additionalExternal) => ({
 const dtsBundle = (input, outFile) => ({
   input,
   output: [{ file: outFile, format: 'es' }],
+  external,
   plugins: [
     dts(),
     postcss(),
@@ -190,6 +193,7 @@ const config = [
     // as of now frontend does not export css but added for completeness
     input: './dist/dts/index.d.ts',
     output: [{ file: 'dist/index.d.ts', format: 'es' }],
+    external,
     plugins: [
       dts(),
       postcss(),

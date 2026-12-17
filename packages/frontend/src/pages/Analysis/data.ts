@@ -1,6 +1,6 @@
-import { GetServerSideProps } from 'next';
+import type { GetServerSideProps } from 'next';
 import { getNavPageLayoutPropsFromConfig } from '../../lib/common/staticProps';
-import { AnalysisPageLayoutProps } from './types';
+import type { AnalysisPageLayoutProps } from './types';
 import ContentSource from '../../lib/content';
 import { GEN3_COMMONS_NAME } from '@gen3/core';
 

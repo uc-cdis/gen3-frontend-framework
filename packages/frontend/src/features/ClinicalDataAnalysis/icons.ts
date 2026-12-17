@@ -3,7 +3,6 @@ import {
   MdClose as CloseIcon,
   MdDownload as DownloadIcon,
   MdHorizontalSplit as GroupIcon,
-  MdInsertChartOutlined as SummaryChartIcon,
   MdKeyboardArrowDown as DownArrowIcon,
   MdKeyboardArrowUp as UpArrowIcon,
   MdOutlineHorizontalSplit as UngroupIcon,
@@ -38,7 +37,6 @@ export {
   SearchIcon,
   ShowIcon,
   SurvivalChartIcon,
-  SummaryChartIcon,
   UngroupIcon,
   UpArrowIcon,
 };
