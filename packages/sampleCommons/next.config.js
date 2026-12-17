@@ -199,6 +199,10 @@ const nextConfig = {
           source: '/login',
           destination: `${GEN3_TARGET}/login`,
         },
+        {
+          source: '/api/search/:path*',
+          destination: `${GEN3_TARGET}/api/search/:path*`,
+        },
       ];
     } else {
       return publicApiRewrites;

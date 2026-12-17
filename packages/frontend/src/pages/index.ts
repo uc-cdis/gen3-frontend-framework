@@ -1,3 +1,4 @@
+export * from './401';
 export * from './403';
 export * from './404';
 
@@ -22,3 +23,4 @@ export * from './TabbedCohortBuilder';
 export * from './Theme';
 export * from './StudyForms';
 export * from './Workspace';
+export * from './ErrorPage';
