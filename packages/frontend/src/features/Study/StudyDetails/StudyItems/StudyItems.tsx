@@ -99,7 +99,11 @@ export const createFieldRendererElement = (
       return studyFieldRenderer(resource, label, { ...field.params, ...field });
     }
     case 'dataDownloadList': {
-      return studyFieldRenderer(resource, label, field.params);
+      // the list needs the whole resource (download buttons, access), plus the field holding its files
+      return studyFieldRenderer(resource, label, {
+        ...field.params,
+        dataObjectField: field.field,
+      });
     }
     default:
       if (

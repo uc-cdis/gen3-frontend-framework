@@ -12,9 +12,17 @@ import { useStudyDownloadAccess } from './Utils/useStudyDownloadAccess';
 import { Alert } from '@mantine/core';
 import { useDiscoveryContext } from '../../../Discovery/DiscoveryProvider';
 import { toString } from 'lodash';
+import { JSONPath } from 'jsonpath-plus';
 
 interface DataDownloadListProps {
   readonly data: JSONObject;
+  /**
+   * JSONPath of the field holding the files; defaults to
+   * features.exportFromDiscovery.exportDataFields.dataObjectField (or `__manifest`).
+   */
+  readonly dataObjectField?: string;
+  /** Show the Download All Files button above the list; default true. */
+  readonly enableDownloadAllFiles?: boolean;
 }
 
 type DataDownloadListData = {
@@ -22,17 +30,27 @@ type DataDownloadListData = {
   dataForDataDownloadListHasBeenTruncated: boolean;
 };
 
-const DataDownloadList = ({ data }: DataDownloadListProps) => {
+const DataDownloadList = ({
+  data,
+  dataObjectField,
+  enableDownloadAllFiles,
+}: DataDownloadListProps) => {
   const { discoveryConfig } = useDiscoveryContext();
-  const { dataObjectField } = discoveryConfig.features.exportFromDiscovery
-    ?.exportDataFields ?? { dataObjectField: '__manifest' }; //TODO: document this default
-  const dataDownloadListData = processData(
-    data[dataObjectField] as sourceFieldData,
-  );
+  const { dataObjectField: defaultDataObjectField } = discoveryConfig.features
+    .exportFromDiscovery?.exportDataFields ?? { dataObjectField: '__manifest' }; //TODO: document this default
+  const [files] = JSONPath({
+    json: data,
+    path: dataObjectField || defaultDataObjectField,
+  });
+  const dataDownloadListData = processData(files as sourceFieldData);
   const downloadAccess = useStudyDownloadAccess(data);
   return (
     <>
-      <DownloadButtonsRow data={data} />
+      <DownloadButtonsRow
+        data={data}
+        dataObjectField={dataObjectField}
+        enableDownloadAllFiles={enableDownloadAllFiles}
+      />
       {dataDownloadListData.dataForDataDownloadListHasBeenTruncated && (
         <Alert
           className="mt-4 mb-4"
