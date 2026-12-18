@@ -1,123 +1,363 @@
-/* eslint-disable jsx-a11y/no-noninteractive-element-interactions, jsx-a11y/no-noninteractive-tabindex */
-import React, { useMemo, useRef, useState, useCallback } from 'react';
-import { formatDataForGraph } from './graphViewDataUtils';
+/* eslint-disable jsx-a11y/no-noninteractive-element-interactions, jsx-a11y/no-noninteractive-tabindex, jsx-a11y/click-events-have-key-events */
+import React, {
+  useCallback,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
+import type { formatDataForGraph } from './graphViewDataUtils';
+import { getRelatedEdges, getRelatedNodeIds } from './graphStructure';
+import NodePopup from './NodePopup';
+import GraphNode from './GraphNode';
+import NodePropertiesPanel from './NodePropertiesPanel';
+import {
+  DIM_OPACITY,
+  LABEL_GAP,
+  NODE_RADIUS,
+  labelWidth,
+} from './graphMetrics';
 import type { DataDictionary } from './types';
 
 interface GraphViewType {
-  categories: string;
   dictionary: DataDictionary;
-  selectedId: string;
+  /** the layout of the dictionary, from formatDataForGraph */
+  graph: ReturnType<typeof formatDataForGraph>;
+  /** the node clicked in the graph: it and its ancestors stay highlighted */
+  selectedNodeId?: string | null;
+  onSelectNode?: (id: string | null) => void;
+  /** the properties of the selected node are open over the graph */
+  propertiesOpen?: boolean;
+  /** a property of the selected node to point out in its properties */
+  selectedProperty?: string;
+  onPropertiesOpenChange?: (open: boolean) => void;
 }
 
-const CATEGORY_COLOR_MAP: Record<string, string> = {
-  administrative: '#9b51e0',
-  biospecimen: '#27AE60',
-  clinical: '#FF7F15',
-  data_file: '#7EC500',
-  index_file: '#26D9B1',
-  notation: '#e05252',
-  data_observations: '#26D9B1',
-  medical_history: '#3283c8',
-  case: '#9b51e0',
-  experiment: '#FF7F15',
-  analysis: '#26D9B1',
-};
-const DEFAULT_NODE_COLOR = '#9b51e0';
-const REQUIRED_EDGE_COLOR = '#e98b2d';
-const OPTIONAL_EDGE_COLOR = '#555555';
-const NODE_RADIUS = 8;
-const CHAR_WIDTH = 7.5;
+const noop = () => undefined;
+
+const REQUIRED_EDGE_COLOR = '#ca4400';
+const OPTIONAL_EDGE_COLOR = '#070707';
+// Space kept free after a node's label, before the lines that end at it
 const LABEL_PAD = 10;
-// Vertical gap between stacked terminal points on the same parent
-const TERM_STEP = 7;
+const MARKER_RADIUS = 3;
+// Pointer movement (px) beyond which a press is a pan, not a click
+const CLICK_SLOP = 3;
+const MIN_SCALE = 0.2;
+const MAX_SCALE = 3;
+// Distance (px) the arrow keys pan the graph
+const KEY_PAN_STEP = 40;
+// A selected node closer than this (px) to the edge of the graph is moved in
+const REVEAL_MARGIN = 80;
+const REQUIRED_EDGE_WIDTH = 2.5;
+const OPTIONAL_EDGE_WIDTH = 1.5;
+// Vertical gap between stacked terminal points on the same parent; a little less
+// than the 6px markers so neighbouring ones overlap slightly
+const TERM_STEP = 5;
+// Largest corner radius of a line
+const CORNER_RADIUS = 10;
+// Width of the channel space to the right of the last column
+const LAST_COLUMN_GAP = 60;
+// Clearance between a channel and the nodes/labels of the neighbouring columns
+const CHANNEL_MARGIN = 6;
+// Where connections on a node's left side stack in one vertical column,
+// measured left of the node centre
+const LEFT_STACK_OFFSET = NODE_RADIUS + LABEL_GAP;
 const INITIAL_SCALE = 0.85;
 const INITIAL_TRANSLATE = { x: 80, y: 60 };
 
-  //TODO list
-  //position labels
-  //line strait up and down
-  //positioning of nodes
-  //positioning of lines
-  //icones
-  //icon images
-  //line color
-  //lines that curve back in last row
-  //hover upstreem only emphasis
+type Point = { x: number; y: number };
+type NodePosition = {
+  x: number;
+  y: number;
+  name?: string;
+  category?: string;
+};
 
-const GraphView = ({ dictionary }: GraphViewType) => {
-  const dataAndLinks = useMemo(
-    () => formatDataForGraph(dictionary),
-    [dictionary],
+const edgeKeyOf = (edge: { source: string; target: string }) =>
+  `${edge.source}=>${edge.target}`;
+
+/**
+ * SVG path through the corners of an orthogonal polyline, with each corner
+ * rounded as far as the neighbouring segments allow (at most CORNER_RADIUS).
+ */
+const roundedPath = (corners: Point[]): string => {
+  // drop repeated points so every segment has a direction
+  const points = corners.filter(
+    (point, i) =>
+      i === 0 || point.x !== corners[i - 1].x || point.y !== corners[i - 1].y,
   );
+  if (points.length < 2) return '';
+  const parts = [`M ${points[0].x},${points[0].y}`];
+  for (let i = 1; i < points.length - 1; i += 1) {
+    const prev = points[i - 1];
+    const cur = points[i];
+    const next = points[i + 1];
+    const lenIn = Math.abs(cur.x - prev.x) + Math.abs(cur.y - prev.y);
+    const lenOut = Math.abs(next.x - cur.x) + Math.abs(next.y - cur.y);
+    const r = Math.min(CORNER_RADIUS, lenIn / 2, lenOut / 2);
+    const inX = Math.sign(cur.x - prev.x);
+    const inY = Math.sign(cur.y - prev.y);
+    const outX = Math.sign(next.x - cur.x);
+    const outY = Math.sign(next.y - cur.y);
+    parts.push(
+      `L ${cur.x - inX * r},${cur.y - inY * r}`,
+      `Q ${cur.x},${cur.y} ${cur.x + outX * r},${cur.y + outY * r}`,
+    );
+  }
+  const last = points[points.length - 1];
+  parts.push(`L ${last.x},${last.y}`);
+  return parts.join(' ');
+};
 
+const GraphView = ({
+  dictionary,
+  graph: dataAndLinks,
+  selectedNodeId = null,
+  onSelectNode = noop,
+  propertiesOpen = false,
+  selectedProperty = '',
+  onPropertiesOpenChange = noop,
+}: GraphViewType) => {
   const [scale, setScale] = useState(INITIAL_SCALE);
   const [translate, setTranslate] = useState(INITIAL_TRANSLATE);
   const [isPanning, setIsPanning] = useState(false);
   const panStart = useRef({ x: 0, y: 0 });
+  const pressedAt = useRef({ x: 0, y: 0 });
+  const dragged = useRef(false);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const propertiesCloseRef = useRef<HTMLButtonElement>(null);
+  const instructionsId = useId();
+  // the node with keyboard focus, and whether the popup should take focus
+  // because the node was selected from the keyboard
+  const [focusedId, setFocusedId] = useState<string | null>(null);
+  const [popupFocus, setPopupFocus] = useState(false);
 
-  const realNodes = useMemo(
-    () => dataAndLinks.data.filter((n) => n.category && n.name),
-    [dataAndLinks.data],
-  );
+  const nodes = dataAndLinks.data;
 
-  const posMap = useMemo(
+  const posMap = useMemo<Record<string, NodePosition | undefined>>(
     () =>
       Object.fromEntries(
-        dataAndLinks.data.map((n) => [
+        nodes.map((n) => [
           n.id,
           { x: n.x, y: n.y, name: n.name, category: n.category },
         ]),
       ),
-    [dataAndLinks.data],
+    [nodes],
   );
 
-  const parentTerminalX = useCallback(
-    (tgtId: string) => {
-      const tgt = posMap[tgtId];
-      if (!tgt) return 0;
-      return (
-        tgt.x +
-        NODE_RADIUS +
-        6 +
-        (tgt.name?.length ?? 0) * CHAR_WIDTH +
-        LABEL_PAD
-      );
+  // The selected node and the ones above it, up to the root, stay highlighted
+  const selection = useMemo(() => {
+    if (!selectedNodeId || !posMap[selectedNodeId]) return null;
+    const related = getRelatedNodeIds(selectedNodeId, dataAndLinks.rawEdges);
+    return {
+      nodes: related,
+      edges: new Set(
+        getRelatedEdges(related, dataAndLinks.rawEdges).map(edgeKeyOf),
+      ),
+    };
+  }, [selectedNodeId, posMap, dataAndLinks.rawEdges]);
+
+  // read out when the selection changes (the dimming is only visual)
+  const announcement = useMemo(() => {
+    if (!selection || !selectedNodeId) return '';
+    const name = (id: string) => posMap[id]?.name ?? id;
+    const others = [...selection.nodes]
+      .filter((id) => id !== selectedNodeId)
+      .map(name);
+    return `${name(selectedNodeId)} selected. ${
+      others.length > 0
+        ? `Connected nodes: ${others.join(', ')}.`
+        : 'It has no connected nodes.'
+    }`;
+  }, [selection, selectedNodeId, posMap]);
+
+  // the position of the selected node (the selection only exists for a known node)
+  const selectedPosition = selectedNodeId ? posMap[selectedNodeId] : undefined;
+  const selectedNode =
+    selectedNodeId && selectedPosition
+      ? { ...selectedPosition, id: selectedNodeId }
+      : null;
+
+  // x just past the right end of a node's label
+  const nodeRightX = useCallback(
+    (id: string) => {
+      const node = posMap[id];
+      if (!node) return 0;
+      return node.x + labelWidth(node.name) + LABEL_PAD;
     },
     [posMap],
   );
 
-  // For each edge, compute a terminal y near the parent.
-  // All siblings of the SAME category share one termY (their markers overlap
-  // into a single point). Different categories get distinct termY offsets,
-  // centred around parentY with TERM_STEP spacing.
-  const terminalYMap = useMemo(() => {
-    const byTarget: Record<string, string[]> = {};
-    dataAndLinks.rawEdges?.forEach((e) => {
-      (byTarget[e.target] ??= []).push(e.source);
+  // x of the column holding connections on a node's left side
+  const nodeLeftX = useCallback(
+    (id: string) => {
+      const node = posMap[id];
+      if (!node) return 0;
+      return node.x - LEFT_STACK_OFFSET;
+    },
+    [posMap],
+  );
+
+  // Each side of a node has ONE vertical column holding every connection on that
+  // side: connections leaving the node (dots) and connections arriving at it
+  // (dots too) are stacked together, each at its own y, centred on the node's row.
+  // Arriving connections from sources of the same category share one slot.
+  // Slots are ordered by the y of the node at the other end of the connection so
+  // lines cross as little as possible.
+  const ports = useMemo(() => {
+    type Slot = { sortY: number; edgeKeys: Array<[string, 'start' | 'term']> };
+    const slotsByNodeSide: Record<string, Record<string, Slot>> = {};
+    const addToSlot = (
+      node: string,
+      side: 'left' | 'right',
+      slotId: string,
+      sortY: number,
+      edgeKey: string,
+      kind: 'start' | 'term',
+    ) => {
+      const slots = (slotsByNodeSide[`${node}:${side}`] ??= {});
+      const slot = (slots[slotId] ??= { sortY, edgeKeys: [] });
+      slot.sortY = Math.min(slot.sortY, sortY);
+      slot.edgeKeys.push([edgeKey, kind]);
+    };
+
+    dataAndLinks.rawEdges.forEach((e) => {
+      const src = posMap[e.source];
+      const tgt = posMap[e.target];
+      if (!src || !tgt) return;
+      const edgeKey = edgeKeyOf(e);
+      // same column counts as the right side at both ends
+      const srcSide = tgt.x < src.x ? 'left' : 'right';
+      const tgtSide = tgt.x > src.x ? 'left' : 'right';
+      // lines going right to the same column leave as one line, which only
+      // splits where it turns towards each target
+      const startSlot =
+        tgt.x > src.x ? `out:column:${tgt.x}` : `out:${edgeKey}`;
+      addToSlot(e.source, srcSide, startSlot, tgt.y, edgeKey, 'start');
+      addToSlot(
+        e.target,
+        tgtSide,
+        `in:${src.category ?? ''}`,
+        src.y,
+        edgeKey,
+        'term',
+      );
     });
-    const result: Record<string, number> = {};
-    Object.entries(byTarget).forEach(([tgtId, srcIds]) => {
-      const tgt = posMap[tgtId];
-      if (!tgt) return;
-      // Collect unique categories, sorted alphabetically for a stable order
-      const cats = [
-        ...new Set(srcIds.map((id) => posMap[id]?.category ?? '')),
-      ].sort();
-      const n = cats.length;
-      srcIds.forEach((srcId) => {
-        const cat = posMap[srcId]?.category ?? '';
-        const catIdx = cats.indexOf(cat);
-        result[`${srcId}=>${tgtId}`] =
-          tgt.y + (catIdx - (n - 1) / 2) * TERM_STEP;
+
+    const startMap: Record<string, Point | undefined> = {};
+    const termYMap: Record<string, number | undefined> = {};
+    const groups: Array<{
+      id: string;
+      side: 'left' | 'right';
+      x: number;
+      ys: number[];
+      // the connections at each y, so a bar can follow only the related ones
+      edgeKeys: string[][];
+    }> = [];
+    Object.entries(slotsByNodeSide).forEach(([key, slots]) => {
+      const [id, side] = key.split(':') as [string, 'left' | 'right'];
+      const node = posMap[id];
+      if (!node) return;
+      const x = side === 'left' ? node.x - LEFT_STACK_OFFSET : nodeRightX(id);
+      const ordered = Object.entries(slots).sort(
+        ([idA, a], [idB, b]) => a.sortY - b.sortY || idA.localeCompare(idB),
+      );
+      const ys = ordered.map(([, slot], i) => {
+        const y = node.y + (i - (ordered.length - 1) / 2) * TERM_STEP;
+        slot.edgeKeys.forEach(([edgeKey, kind]) => {
+          if (kind === 'start') startMap[edgeKey] = { x, y };
+          else termYMap[edgeKey] = y;
+        });
+        return y;
+      });
+      groups.push({
+        id,
+        side,
+        x,
+        ys,
+        edgeKeys: ordered.map(([, slot]) => slot.edgeKeys.map(([key]) => key)),
       });
     });
+    return { startMap, termYMap, groups };
+  }, [dataAndLinks.rawEdges, posMap, nodeRightX]);
+
+  // Routing of every edge. Vertical segments never run through a column's nodes
+  // or labels: they sit in the gap beside the target's column (lines going left) or
+  // beside the source's column (lines going right). Every column starts
+  // below the end of the one to its left, so the horizontal run along the source's
+  // row never meets another column's nodes either. Edges to the same target share a
+  // trunk; different nodes using the same gap get separate evenly spaced slots,
+  // always inside the gap.
+  const routes = useMemo(() => {
+    const columnXs = [...new Set(nodes.map((n) => n.x))].sort((a, b) => a - b);
+    const columnIndex = new Map(columnXs.map((x, i) => [x, i]));
+    const columnRight = columnXs.map(() => -Infinity);
+    nodes.forEach((n) => {
+      const i = columnIndex.get(n.x) as number;
+      columnRight[i] = Math.max(columnRight[i], nodeRightX(n.id));
+    });
+    const columnLeft = columnXs.map((x) => x - LEFT_STACK_OFFSET);
+
+    // gap g lies between column g and column g + 1
+    const gapBounds = (g: number) => {
+      const start = columnRight[g] + CHANNEL_MARGIN;
+      const end =
+        g + 1 < columnXs.length
+          ? columnLeft[g + 1] - CHANNEL_MARGIN
+          : start + LAST_COLUMN_GAP;
+      return { start, end: Math.max(end, start) };
+    };
+
+    // who needs a vertical channel in each gap, and at what height
+    const items: Array<{ key: string; gap: number; item: string }> = [];
+    const itemsByGap: Record<number, Map<string, number>> = {};
+    dataAndLinks.rawEdges.forEach((e) => {
+      const src = posMap[e.source];
+      const tgt = posMap[e.target];
+      if (!src || !tgt) return;
+      const goesRight = tgt.x > src.x;
+      // Lines going left turn in the gap beside the target's column, one channel
+      // per target. Lines going right turn in the gap beside their source's
+      // column and run along the target's row; those to the same column share one
+      // channel, so they look like one line until they split towards each target.
+      // Channels of targets further down are nearer the source so lines do not
+      // cross.
+      const gap = columnIndex.get(goesRight ? src.x : tgt.x);
+      if (gap === undefined) return;
+      const item = goesRight ? `S:${e.source}>${tgt.x}` : `T:${e.target}`;
+      const map = (itemsByGap[gap] ??= new Map());
+      map.set(item, goesRight ? Math.min(map.get(item) ?? 0, -tgt.y) : tgt.y);
+      items.push({ key: edgeKeyOf(e), gap, item });
+    });
+
+    // the order of the channels of each gap, worked out once per gap
+    const orderByGap: Record<number, Map<string, number>> = {};
+    Object.entries(itemsByGap).forEach(([gap, map]) => {
+      orderByGap[Number(gap)] = new Map(
+        [...map.entries()]
+          .sort(([, a], [, b]) => a - b)
+          .map(([item], index) => [item, index]),
+      );
+    });
+
+    const result: Record<string, number> = {};
+    items.forEach(({ key, gap, item }) => {
+      const order = orderByGap[gap];
+      const { start, end } = gapBounds(gap);
+      result[key] =
+        start +
+        (((order.get(item) as number) + 1) * (end - start)) / (order.size + 1);
+    });
     return result;
-  }, [dataAndLinks.rawEdges, posMap]);
+  }, [dataAndLinks.rawEdges, posMap, nodes, nodeRightX]);
 
   const handleMouseDown = useCallback(
     (e: React.MouseEvent) => {
       if (e.button !== 0) return;
       setIsPanning(true);
+      dragged.current = false;
+      pressedAt.current = { x: e.clientX, y: e.clientY };
       panStart.current = {
         x: e.clientX - translate.x,
         y: e.clientY - translate.y,
@@ -130,6 +370,12 @@ const GraphView = ({ dictionary }: GraphViewType) => {
   const handleMouseMove = useCallback(
     (e: React.MouseEvent) => {
       if (!isPanning) return;
+      if (
+        Math.abs(e.clientX - pressedAt.current.x) > CLICK_SLOP ||
+        Math.abs(e.clientY - pressedAt.current.y) > CLICK_SLOP
+      ) {
+        dragged.current = true;
+      }
       setTranslate({
         x: e.clientX - panStart.current.x,
         y: e.clientY - panStart.current.y,
@@ -142,146 +388,327 @@ const GraphView = ({ dictionary }: GraphViewType) => {
 
   const handleWheel = useCallback((e: React.WheelEvent) => {
     e.preventDefault();
-    setScale((s) => Math.max(0.2, Math.min(3, s * (1 - e.deltaY * 0.001))));
+    setScale((s) =>
+      Math.max(MIN_SCALE, Math.min(MAX_SCALE, s * (1 - e.deltaY * 0.001))),
+    );
   }, []);
 
-  const zoomIn = () => setScale((s) => Math.min(3, +(s + 0.1).toFixed(2)));
-  const zoomOut = () => setScale((s) => Math.max(0.2, +(s - 0.1).toFixed(2)));
+  // a click on the empty graph clears the selection, a drag only pans
+  const handleBackgroundClick = useCallback(() => {
+    if (!dragged.current) {
+      onSelectNode(null);
+      onPropertiesOpenChange(false);
+    }
+  }, [onSelectNode, onPropertiesOpenChange]);
+
+  // gives the keyboard focus back to a node, e.g. when its popup is closed
+  const focusNode = (id: string | null) => {
+    if (!id) return;
+    containerRef.current
+      ?.querySelector<SVGElement>(`[data-node-id="${id}"]`)
+      ?.focus();
+  };
+
+  const selectNode = useCallback(
+    (id: string, fromKeyboard = false) => {
+      if (dragged.current) return;
+      const selecting = id !== selectedNodeId;
+      onSelectNode(selecting ? id : null);
+      if (!selecting) onPropertiesOpenChange(false);
+      setPopupFocus(selecting && fromKeyboard);
+    },
+    [selectedNodeId, onSelectNode, onPropertiesOpenChange],
+  );
+
+  // Escape, the popup's close button: clear the selection, keep the place
+  const closeSelection = () => {
+    const id = selectedNodeId;
+    onSelectNode(null);
+    onPropertiesOpenChange(false);
+    setPopupFocus(false);
+    focusNode(id);
+  };
+
+  // A node picked from outside the graph (a search result) is brought into
+  // view if it is off screen
+  useEffect(() => {
+    const node = selectedNodeId ? posMap[selectedNodeId] : undefined;
+    const container = containerRef.current;
+    if (!node || !container) return;
+    const { width, height } = container.getBoundingClientRect();
+    const margin = REVEAL_MARGIN;
+    setTranslate((t) => {
+      const x = t.x + scale * node.x;
+      const y = t.y + scale * node.y;
+      const visible =
+        x > margin && x < width - margin && y > margin && y < height - margin;
+      return visible
+        ? t
+        : { x: width / 3 - scale * node.x, y: height / 3 - scale * node.y };
+    });
+    // only when the selection changes, not when the graph is panned or zoomed
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedNodeId]);
+
+  // the properties panel takes focus when it opens
+  useEffect(() => {
+    if (propertiesOpen) propertiesCloseRef.current?.focus();
+  }, [propertiesOpen]);
+
+  // Keyboard alternative to dragging and wheel zoom: arrows pan, + and - zoom
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'Escape' && selectedNodeId) {
+      e.preventDefault();
+      closeSelection();
+      return;
+    }
+    if (e.target !== e.currentTarget) return;
+    const pan: Partial<Record<string, Point>> = {
+      ArrowLeft: { x: KEY_PAN_STEP, y: 0 },
+      ArrowRight: { x: -KEY_PAN_STEP, y: 0 },
+      ArrowUp: { x: 0, y: KEY_PAN_STEP },
+      ArrowDown: { x: 0, y: -KEY_PAN_STEP },
+    };
+    const step = pan[e.key];
+    if (step) {
+      e.preventDefault();
+      setTranslate((t) => ({ x: t.x + step.x, y: t.y + step.y }));
+    } else if (e.key === '+' || e.key === '=') {
+      zoomIn();
+    } else if (e.key === '-' || e.key === '_') {
+      zoomOut();
+    } else if (e.key === '0') {
+      reset();
+    }
+  };
+
+  const zoomIn = () =>
+    setScale((s) => Math.min(MAX_SCALE, +(s + 0.1).toFixed(2)));
+  const zoomOut = () =>
+    setScale((s) => Math.max(MIN_SCALE, +(s - 0.1).toFixed(2)));
   const reset = () => {
     setScale(INITIAL_SCALE);
     setTranslate(INITIAL_TRANSLATE);
   };
 
   const btnClass =
-    'w-8 h-8 bg-white border border-gray-300 rounded flex items-center justify-center hover:bg-gray-100 text-gray-600 select-none text-base font-bold shadow-sm';
+    'w-8 h-8 bg-white border border-gray-300 rounded flex items-center justify-center hover:bg-gray-100 text-gray-700 select-none text-base font-bold shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary';
+
+  // The geometry of every edge, which only changes with the layout
+  const edgeShapes = useMemo(
+    () =>
+      dataAndLinks.rawEdges.flatMap((edge, index) => {
+        const src = posMap[edge.source];
+        const tgt = posMap[edge.target];
+        if (!src || !tgt) return [];
+
+        const edgeKey = edgeKeyOf(edge);
+        const termY = ports.termYMap[edgeKey] ?? tgt.y;
+        // Lines going left leave the left of the child and meet the right of
+        // the parent; lines going right leave the child's right and meet the
+        // parent's left. Same column: both ends on the right, looping out.
+        const start = ports.startMap[edgeKey];
+        const startX = start?.x ?? src.x;
+        const startY = start?.y ?? src.y;
+        const termX =
+          tgt.x > src.x ? nodeLeftX(edge.target) : nodeRightX(edge.target);
+        const channelX = routes[edgeKey] ?? (startX + termX) / 2;
+
+        return [
+          {
+            id: `${edgeKey}#${index}`,
+            key: edgeKey,
+            d: roundedPath([
+              { x: startX, y: startY },
+              { x: channelX, y: startY },
+              { x: channelX, y: termY },
+              { x: termX, y: termY },
+            ]),
+            required: edge.required,
+            // dots where the line leaves the child and meets the parent
+            ends: [
+              { x: startX, y: startY },
+              { x: termX, y: termY },
+            ],
+          },
+        ];
+      }),
+    [dataAndLinks.rawEdges, posMap, ports, routes, nodeLeftX, nodeRightX],
+  );
+
+  // The connections drawn in two layers: the ones in the selection (all of them
+  // when nothing is selected) and, to be dimmed, the rest. Rebuilt only when the
+  // selection or layout changes, not when the graph is panned or zoomed.
+  const layers = useMemo(() => {
+    const draw = (lit: boolean) => [
+      ...ports.groups.map((g) => {
+        const ys = g.ys.filter(
+          (_, i) =>
+            !selection ||
+            g.edgeKeys[i].some((key) => selection.edges.has(key)) === lit,
+        );
+        if (ys.length === 0) return null;
+        return (
+          <line
+            key={`${g.id}-${g.side}`}
+            x1={g.x}
+            y1={Math.min(...ys)}
+            x2={g.x}
+            y2={Math.max(...ys)}
+            stroke={OPTIONAL_EDGE_COLOR}
+            strokeWidth={1.5}
+          />
+        );
+      }),
+      ...edgeShapes
+        .filter((edge) => !selection || selection.edges.has(edge.key) === lit)
+        .map((edge) => {
+          const color = edge.required
+            ? REQUIRED_EDGE_COLOR
+            : OPTIONAL_EDGE_COLOR;
+          return (
+            <g key={edge.id}>
+              <path
+                d={edge.d}
+                fill="none"
+                stroke={color}
+                strokeWidth={
+                  edge.required ? REQUIRED_EDGE_WIDTH : OPTIONAL_EDGE_WIDTH
+                }
+                strokeOpacity={0.85}
+              />
+              {edge.ends.map((dot, end) => (
+                <circle
+                  key={end}
+                  cx={dot.x}
+                  cy={dot.y}
+                  r={MARKER_RADIUS}
+                  fill={color}
+                  opacity={0.85}
+                />
+              ))}
+            </g>
+          );
+        }),
+    ];
+    return { lit: draw(true), dimmed: selection ? draw(false) : null };
+  }, [ports, edgeShapes, selection]);
 
   return (
-    <div
-      role="application"
+    <section
+      ref={containerRef}
       aria-label="Data dictionary graph view"
+      aria-describedby={instructionsId}
       tabIndex={0}
-      className="relative w-full h-full min-h-[800px] overflow-hidden bg-base-lighter"
+      className="relative w-full h-full min-h-[800px] overflow-hidden bg-base-lighter focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary"
       style={{ cursor: isPanning ? 'grabbing' : 'grab' }}
+      onKeyDown={handleKeyDown}
       onMouseDown={handleMouseDown}
       onMouseMove={handleMouseMove}
       onMouseUp={stopPanning}
       onMouseLeave={stopPanning}
       onWheel={handleWheel}
+      onClick={handleBackgroundClick}
     >
-      <div className="absolute top-4 left-4 z-10 flex flex-col gap-1">
-        <button onClick={reset} className={btnClass} title="Reset view">
-          ⤢
-        </button>
-        <button onClick={zoomIn} className={btnClass} title="Zoom in">
-          +
-        </button>
-        <button onClick={zoomOut} className={btnClass} title="Zoom out">
-          −
-        </button>
-      </div>
+      <p id={instructionsId} className="sr-only">
+        Press Tab to move between nodes and Enter to select one. Use the arrow
+        keys to move the graph, plus and minus to zoom, 0 to reset the view and
+        Escape to clear the selection.
+      </p>
+      <output className="sr-only">{announcement}</output>
 
-      <svg
-        aria-hidden="true"
-        className="w-full h-full"
+      <fieldset
+        className="absolute top-4 left-4 z-10 m-0 flex min-w-0 flex-col gap-1 border-0 p-0"
+        onMouseDown={(e) => e.stopPropagation()}
+        onClick={(e) => e.stopPropagation()}
       >
-        <g transform={`translate(${translate.x},${translate.y}) scale(${scale})`}>
+        <legend className="sr-only">Graph view controls</legend>
+        <button
+          onClick={reset}
+          className={btnClass}
+          title="Reset view"
+        >
+          <span aria-hidden="true">⤢</span>
+        </button>
+        <button
+          onClick={zoomIn}
+          className={btnClass}
+          title="Zoom in"
+        >
+          <span aria-hidden="true">+</span>
+        </button>
+        <button
+          onClick={zoomOut}
+          className={btnClass}
+          title="Zoom out"
+        >
+          <span aria-hidden="true">−</span>
+        </button>
+      </fieldset>
+
+      <svg aria-label="Data dictionary graph" className="w-full h-full">
+        <g
+          transform={`translate(${translate.x},${translate.y}) scale(${scale})`}
+        >
           {/* ── Edges ─────────────────────────────────────────────────────────
-              Each edge is a 5-segment orthogonal elbow:
-                child.x,child.y → H midX → V termY → H termX
-              termY is unique per sibling (centred around parentY with TERM_STEP
-              spacing), so terminal markers stack visibly instead of overlapping.
-              The vertical segments naturally share the same midX channel, forming
-              the visual trunk seen in the reference.
+              Each edge is an orthogonal line: out of the child, along a vertical
+              channel in the gap beside a column (see routes), along the parent's
+              row, into the parent. The channels never cross a node or label.
+              Connections on one side of a node are joined by one vertical bar, and
+              each ends in a dot at its own y (see ports).
           ────────────────────────────────────────────────────────────────── */}
-          {dataAndLinks.rawEdges?.map((edge, i) => {
-            const src = posMap[edge.source];
-            const tgt = posMap[edge.target];
-            if (!src || !tgt) return null;
-
-            const termX = parentTerminalX(edge.target);
-            const termY =
-              terminalYMap[`${edge.source}=>${edge.target}`] ?? tgt.y;
-            const color = edge.required ? REQUIRED_EDGE_COLOR : OPTIONAL_EDGE_COLOR;
-
-            const midX = (src.x + termX) / 2;
-            const dy = termY - src.y;
-            const signY = dy >= 0 ? 1 : -1;
-            const r = Math.min(
-              10,
-              Math.abs(dy) / 2,
-              Math.abs(src.x - midX),
-              Math.abs(midX - termX),
-            );
-
-            const d =
-              dy === 0
-                ? `M ${src.x},${src.y} H ${termX}`
-                : [
-                    `M ${src.x},${src.y}`,
-                    `H ${midX + r}`,
-                    `Q ${midX},${src.y} ${midX},${src.y + signY * r}`,
-                    `V ${termY - signY * r}`,
-                    `Q ${midX},${termY} ${midX - r},${termY}`,
-                    `H ${termX}`,
-                  ].join(' ');
-
-            return (
-              <g key={i}>
-                <path
-                  d={d}
-                  fill="none"
-                  stroke={color}
-                  strokeWidth={1.5}
-                  strokeOpacity={0.85}
-                />
-                {/* Dot at child circle */}
-                <circle
-                  cx={src.x}
-                  cy={src.y}
-                  r={3}
-                  fill={color}
-                  opacity={0.85}
-                />
-                {/* Square marker at staggered terminal point */}
-                <rect
-                  x={termX - 3}
-                  y={termY - 3}
-                  width={6}
-                  height={6}
-                  fill={color}
-                  opacity={0.85}
-                />
-              </g>
-            );
-          })}
+          {/* Dimmed connections are drawn in one group, so lines laid over each
+              other (shared trunks) fade together instead of piling up dark */}
+          <g opacity={DIM_OPACITY}>{layers.dimmed}</g>
+          <g>{layers.lit}</g>
 
           {/* Nodes rendered on top */}
-          {realNodes.map((node) => {
-            const color =
-              CATEGORY_COLOR_MAP[node.category ?? ''] ?? DEFAULT_NODE_COLOR;
-            return (
-              <g key={node.id} transform={`translate(${node.x},${node.y})`}>
-                <circle
-                  r={NODE_RADIUS}
-                  fill={color}
-                  stroke="#ffffff"
-                  strokeWidth={2.5}
-                />
-                <text
-                  x={NODE_RADIUS + 6}
-                  y={4}
-                  fontSize={13}
-                  fill="#333333"
-                  style={{ userSelect: 'none' }}
-                >
-                  {node.name}
-                </text>
-              </g>
-            );
-          })}
+          {nodes.map((node) => (
+            <GraphNode
+              key={node.id}
+              node={node}
+              isSelected={node.id === selectedNodeId}
+              isFocused={node.id === focusedId}
+              isDimmed={!!selection && !selection.nodes.has(node.id)}
+              onSelect={selectNode}
+              onFocusChange={setFocusedId}
+            />
+          ))}
         </g>
       </svg>
-    </div>
+
+      {selectedNode ? (
+        <NodePopup
+          key={selectedNode.id}
+          title={selectedNode.name ?? selectedNode.id}
+          focusOnOpen={popupFocus}
+          node={dictionary[selectedNode.id]}
+          left={
+            translate.x +
+            scale * (selectedNode.x + labelWidth(selectedNode.name) / 2)
+          }
+          top={translate.y + scale * (selectedNode.y + NODE_RADIUS + 8)}
+          propertiesOpen={propertiesOpen}
+          onToggleProperties={() => onPropertiesOpenChange(!propertiesOpen)}
+          onClose={closeSelection}
+        />
+      ) : null}
+
+      {selectedNode && propertiesOpen ? (
+        <NodePropertiesPanel
+          title={selectedNode.name ?? selectedNode.id}
+          nodeId={selectedNode.id}
+          node={dictionary[selectedNode.id]}
+          category={selectedNode.category}
+          selectedProperty={selectedProperty}
+          closeRef={propertiesCloseRef}
+          onClose={() => {
+            onPropertiesOpenChange(false);
+            focusNode(selectedNodeId);
+          }}
+        />
+      ) : null}
+    </section>
   );
 };
 

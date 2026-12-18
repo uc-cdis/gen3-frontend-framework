@@ -34,7 +34,7 @@ const MetadataSchemaPanel = ({
   schemaID,
   definitionsFieldName,
   fontSize = 'sm',
-  schemaUrl = undefined,
+  schemaUrl,
 }: MetadataPropertiesConfiguration) => {
   const {
     data: dataByUrl,

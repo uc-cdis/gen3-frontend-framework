@@ -154,7 +154,7 @@ const SubmissionForm = ({ dictionary }: { dictionary: DataDictionary }) => {
 
         {selectedNode && (
           <div className="flex flex-col gap-2">
-            {Object.entries(dictionary[selectedNode].properties).map(
+            {Object.entries(dictionary[selectedNode].properties ?? {}).map(
               ([entry, dictionaryProperties]) => (
                 <FormElement
                   key={entry}

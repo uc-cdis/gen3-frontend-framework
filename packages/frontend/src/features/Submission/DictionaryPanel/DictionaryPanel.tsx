@@ -1,9 +1,12 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useGetDictionaryQuery } from '@gen3/core';
 import { Loader, Switch } from '@mantine/core';
-import { removeUnusedFieldsFromDictionaryObject } from '../../Dictionary/utils';
+import {
+  getDictionaryVersion,
+  removeUnusedFieldsFromDictionaryObject,
+} from '../../Dictionary/utils';
 import DictionaryProvider from '../../Dictionary/DictionaryProvider';
-import { DataDictionary, DictionaryConfig } from '../../Dictionary';
+import type { DataDictionary, DictionaryConfig } from '../../Dictionary';
 import MessagePanel from '../../../components/MessagePanel';
 import SubmissionForm from './SubmissionForm';
 import UploadFileResult from './UploadFileResult';
@@ -57,7 +60,11 @@ const DictionaryPanel = ({
   }
 
   return config ? (
-    <DictionaryProvider dictionary={dictionary} config={config}>
+    <DictionaryProvider
+      dictionary={dictionary}
+      config={config}
+      dictionaryVersion={getDictionaryVersion(data)}
+    >
       <div className="flex flex-col gap-4 p-4 w-full h-screen">
         <button
           className="border-1 border-solid rounded-md border-primary text-primary p-2"

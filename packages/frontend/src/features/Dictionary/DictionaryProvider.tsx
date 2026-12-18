@@ -1,11 +1,13 @@
-import React, { createContext, useMemo, useState, ReactNode } from 'react';
-import {
+import type { ReactNode } from 'react';
+import React, { createContext, useMemo, useState } from 'react';
+import type {
   DictionaryProps,
+  DictionaryCategory,
   DictionaryEntry,
   DictionarySearchDocument,
   DataDictionary,
 } from './types';
-import { JSONObject } from '@gen3/core';
+import type { JSONObject } from '@gen3/core';
 import {
   categoryFilter,
   categoryReduce,
@@ -16,10 +18,11 @@ import { KEY_FOR_SEARCH_HISTORY, MAX_SEARCH_HISTORY } from './constants';
 interface DictionaryProviderValue extends DictionaryProps {
   setPropertyDetails: React.Dispatch<React.SetStateAction<JSONObject>>;
   propertyDetails: JSONObject;
-  categories: any;
+  categories: DictionaryCategory<DictionaryEntry[]>;
   documents: Array<DictionarySearchDocument>;
   visibleCategories: string[];
   dictionary: DataDictionary;
+  dictionaryVersion?: string;
 }
 
 const DictionaryContext = createContext<DictionaryProviderValue>({
@@ -32,41 +35,39 @@ const DictionaryContext = createContext<DictionaryProviderValue>({
   dictionary: {},
   setPropertyDetails: () => null,
   propertyDetails: {} as JSONObject,
-  categories: [],
+  categories: {},
   documents: [],
   visibleCategories: [],
 });
 
 const useDictionaryContext = () => {
-  const context = React.useContext(DictionaryContext);
-  if (context === undefined) {
-    throw Error(
-      'Discovery must be used  must be used inside of a DiscoveryContext',
-    );
-  }
-  return context;
+  return React.useContext(DictionaryContext);
 };
 
 interface DictionaryProviderProps extends DictionaryProps {
   children: ReactNode;
   dictionary: DataDictionary;
+  dictionaryVersion?: string;
 }
 
 const DictionaryProvider = ({
   children,
   config,
   dictionary,
+  dictionaryVersion,
 }: DictionaryProviderProps) => {
   const [propertyDetails, setPropertyDetails] = useState<JSONObject>({});
 
-  const processedDictionary =
-    getDictionaryWithExcludeSystemProperties(dictionary);
+  const processedDictionary = useMemo(
+    () => getDictionaryWithExcludeSystemProperties(dictionary),
+    [dictionary],
+  );
 
   const categories = useMemo(() => {
     const filtered = Object.keys(processedDictionary);
     const displayedCategories = categoryReduce(filtered, processedDictionary);
     return displayedCategories;
-  }, []);
+  }, [processedDictionary]);
 
   const visibleCategories = useMemo(
     () =>
@@ -76,53 +77,54 @@ const DictionaryProvider = ({
     [processedDictionary],
   );
 
-  const documents = useMemo<Array<DictionarySearchDocument>>(() => {
-    if (Object.keys(categories).length === 0)
-      return [] as Array<DictionarySearchDocument>;
+  const documents = useMemo<Array<DictionarySearchDocument>>(
+    () =>
+      Object.values(categories).flatMap((nodes) =>
+        nodes.flatMap((d) =>
+          Object.entries(d.properties ?? {}).map(([key, property]) => {
+            const { description, type, term, anyOf } = property;
+            return {
+              rootCategory: d.category,
+              category: d.id,
+              id: `${d.category}-${d.id}-${key}`,
+              property: key,
+              description:
+                description ??
+                term?.description ??
+                anyOf?.at(1)?.properties?.id?.term?.description ??
+                '',
+              type: type ?? anyOf?.[0]?.type ?? '', // TODO add additional types
+            };
+          }),
+        ),
+      ) as Array<DictionarySearchDocument>,
+    [categories],
+  );
 
-    if (Object.keys(categories).length) {
-      return (
-        Object.keys(categories)
-          .map((c) => {
-            return categories[c];
-          })
-          .flatMap((array) => {
-            return array.map((d: any) => {
-              return Object.keys(d?.properties).map((key) => {
-                const { description, type, term, anyOf } = d['properties'][key];
-                return {
-                  rootCategory: d.category,
-                  category: d.id,
-                  id: `${d.category}-${d.id}-${key}`,
-                  property: key,
-                  description:
-                    description ??
-                    term?.description ??
-                    anyOf?.[1]?.properties?.id?.term?.description ??
-                    '',
-                  type: type ?? anyOf?.[0]?.type ?? '', // TODO add additional types
-                };
-              });
-            });
-          }) || []
-      ).reduce((acc: DictionaryEntry[], curr: DictionaryEntry[]) => {
-        return [...acc, ...curr];
-      }, [] as Array<DictionarySearchDocument>);
-    }
-  }, []);
+  const value = useMemo(
+    () => ({
+      dictionary: processedDictionary,
+      config,
+      dictionaryVersion: dictionaryVersion ?? config.version,
+      setPropertyDetails,
+      propertyDetails,
+      categories,
+      documents,
+      visibleCategories,
+    }),
+    [
+      processedDictionary,
+      config,
+      dictionaryVersion,
+      propertyDetails,
+      categories,
+      documents,
+      visibleCategories,
+    ],
+  );
 
   return (
-    <DictionaryContext.Provider
-      value={{
-        dictionary: processedDictionary,
-        config,
-        setPropertyDetails,
-        propertyDetails,
-        categories,
-        documents,
-        visibleCategories,
-      }}
-    >
+    <DictionaryContext.Provider value={value}>
       {children}
     </DictionaryContext.Provider>
   );

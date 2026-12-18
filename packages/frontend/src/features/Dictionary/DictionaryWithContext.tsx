@@ -2,9 +2,12 @@ import React, { useEffect, useState } from 'react';
 import { useGetDictionaryQuery } from '@gen3/core';
 import { Loader, Text } from '@mantine/core';
 import Dictionary from './Dictionary';
-import { DictionaryProps, DataDictionary } from './types';
+import type { DictionaryProps, DataDictionary } from './types';
 import DictionaryProvider from './DictionaryProvider';
-import { removeUnusedFieldsFromDictionaryObject } from './utils';
+import {
+  getDictionaryVersion,
+  removeUnusedFieldsFromDictionaryObject,
+} from './utils';
 
 const DictionaryWithContext = ({ config }: DictionaryProps) => {
   const { data, isFetching, isUninitialized, isLoading, isError, isSuccess } =
@@ -13,9 +16,7 @@ const DictionaryWithContext = ({ config }: DictionaryProps) => {
 
   useEffect(() => {
     if (isSuccess) {
-      const dictionary = removeUnusedFieldsFromDictionaryObject(
-        data as unknown as Record<string, any>,
-      );
+      const dictionary = removeUnusedFieldsFromDictionaryObject(data);
       setDictionary(dictionary);
     }
   }, [data, isSuccess]);
@@ -42,7 +43,11 @@ const DictionaryWithContext = ({ config }: DictionaryProps) => {
   }
 
   return (
-    <DictionaryProvider config={config} dictionary={dictionary}>
+    <DictionaryProvider
+      config={config}
+      dictionary={dictionary}
+      dictionaryVersion={getDictionaryVersion(data)}
+    >
       <Dictionary />
     </DictionaryProvider>
   );
