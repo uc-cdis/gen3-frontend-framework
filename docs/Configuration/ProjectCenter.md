@@ -74,6 +74,8 @@ Each project is a tab. The tab content is not configurable and is read from thes
 - **tagSearchDropdown**
   - **enabled**: show the tag filter panel and Reset button. See Tag Filter Dropdown below.
   - **collapsibleButtonText**: label of the button that opens the tag panel (default `Tag Panel`).
+  - **defaultOpen**: open the tag panel when the page opens (default `false`).
+  - **defaultSelectedTags**: names of the tags selected when the page opens, for example `["Latest"]` (default none). Reset clears them.
 
 ```json
 "search": {
