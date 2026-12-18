@@ -191,6 +191,19 @@ engine to determine authorization, so a user authorized to access a parent resou
 
 - **headerField**: Field used for the header in the detail view.
 - **tabs**: Array of tab configurations, each containing groupings of fields and information.
+- A group with **collapsible**: `true` folds and unfolds its fields when its header is clicked; with
+  **defaultCollapsed**: `true` it starts folded.
+
+```json
+{
+  "header": "Legacy releases",
+  "collapsible": true,
+  "defaultCollapsed": true,
+  "fields": [
+    { "name": "Legacy files", "field": "legacy_files", "contentType": "dataDownloadList" }
+  ]
+}
+```
 
 ```json
 "detailView": {
