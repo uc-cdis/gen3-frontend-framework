@@ -74,6 +74,7 @@ import {
 import AuthzPage from './pages/admin/authz/Authz';
 import { AdminAuthZPageGetServerSideProps } from './pages/admin/authz/data';
 
+import { Custom401Page, Custom401PageGetServerSideProps } from './pages/401';
 import { Custom403Page, Custom403PageGetServerSideProps } from './pages/403';
 
 import { Custom404Page, Custom404PageGetServerSideProps } from './pages/404';
@@ -259,6 +260,8 @@ export {
   AnalysisPageGetServerSideProps,
   ClinicalDataAnalysisPage,
   ClinicalDataAnalysisServerSideProps,
+  Custom401Page,
+  Custom401PageGetServerSideProps,
   Custom403Page,
   Custom403PageGetServerSideProps,
   Custom404Page,
