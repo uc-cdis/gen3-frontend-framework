@@ -243,6 +243,24 @@ export const submissionApi = gen3Api.injectEndpoints({
         }
       },
     }),
+    getNodeSearch: builder.query<
+      Array<{ submitter_id: string }>,
+      { node: string; projectId: string; submitterId?: string }
+    >({
+      query: ({ node, projectId, submitterId }) => ({
+        url: `${GEN3_SUBMISSION_API}/graphql`,
+        method: 'POST',
+        credentials: 'include',
+        body: JSON.stringify({
+          query: submitterId
+            ? `query NodeBrowse { ${node} (first: 20, project_id: "${projectId}", quick_search: "${submitterId}", order_by_desc: "updated_datetime") {id, type, submitter_id}}`
+            : `query NodeBrowse { ${node} (first: 20, project_id: "${projectId}", order_by_desc: "updated_datetime") {id, type, submitter_id}}`,
+        }),
+      }),
+      transformResponse: (response: SubmissionGraphqlResponse, _meta, arg) => {
+        return response?.data?.[arg.node] as Array<{ submitter_id: string }>;
+      },
+    }),
   }),
 });
 
@@ -255,4 +273,5 @@ export const {
   useGetSubmissionsQuery,
   useGetDictionaryQuery,
   useGetDictionaryFromUrlQuery,
+  useGetNodeSearchQuery,
 } = submissionApi;
