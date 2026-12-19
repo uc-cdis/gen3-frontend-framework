@@ -29,6 +29,12 @@ import { useAuthzMappings } from '../useAuthzMappings';
 import { prepareStudies } from '../prepareStudies';
 import filterByAccessLevels from '../processData/filterByAccessLevels';
 import { filterByTags, processTagCategoryData } from '../processData';
+import {
+  buildKeywordQuery,
+  keywordSearchOptions,
+  processTerm,
+  tokenizeForIndex,
+} from './keywordSearch';
 
 // module-level so the reference is stable; an inline literal is a new object
 // every render and re-runs effects that depend on it
@@ -43,40 +49,6 @@ const NO_SELECTED_TAGS: SelectedTags = {};
 
 // TODO remove after debugging
 // import { reactWhatChanged as RWC } from 'react-what-changed';
-
-// Lowercase and remove punctuation/symbols; returning null makes MiniSearch
-// discard terms that are nothing but punctuation.
-const stripPunctuation = (term: string): string | null => {
-  const cleaned = term.toLowerCase().replace(/[\p{P}\p{S}]/gu, '');
-  return cleaned.length > 0 ? cleaned : null;
-};
-
-const buildMiniSearchKeywordQuery = (terms: SearchTerms) => {
-  const keywords = terms.keyword.keywords?.filter((x) => x.length > 0) ?? [];
-  // TODO See if minisearch can handle this
-  // const res = keywords.join(" ");
-  // const res =  {
-  //   combineWith: 'AND',
-  //   queries: keywords ?? [],
-  // };
-
-  return keywords[0];
-
-  // TODO: see if minisearch can handle this
-  // const a = {
-  //   combineWith: 'AND',
-  //   queries: Object.keys(terms.advancedSearchTerms.filters).map((field) => {
-  //     const filter = terms.advancedSearchTerms.filters[field];
-  //     return {
-  //       combineWith: 'AND',
-  //       queries: Object.entries(filter).reduce((acc, [term, selected]) => {
-  //         if (selected) acc.push({ term, fields: [`advancedSearch.${field}`], combineWith: 'AND' });
-  //         return acc;
-  //       }, [] as QueryType[]),
-  //     };
-  //   }),
-  // };
-};
 
 const extractValue = (document: JSONObject, field: string) => {
   // TODO See if miniSearch can handle the for advanced search
@@ -282,12 +254,11 @@ const useSearchMetadata = ({
     fields: searchOverFields,
     storeFields: [uidField],
     idField: uidField,
-    tokenize: (string, _fieldName) => string.split(/[\s\p{P}\p{S}]+/u),
+    tokenize: tokenizeForIndex,
     extractField: extractValue,
-    processTerm: stripPunctuation,
-    searchOptions: {
-      processTerm: stripPunctuation,
-    },
+    processTerm,
+    searchOptions: keywordSearchOptions(searchTerms.keyword.operator),
+    autoSuggestOptions: keywordSearchOptions(searchTerms.keyword.operator),
   });
 
   const isSearching = hasSearchTerms(searchTerms);
@@ -307,7 +278,7 @@ const useSearchMetadata = ({
 
   useEffect(() => {
     if (mdsData && isSearching) {
-      const searchQuery = buildMiniSearchKeywordQuery(searchTerms);
+      const searchQuery = buildKeywordQuery(searchTerms);
       if (searchQuery) {
         search(searchQuery);
         autoSuggest(searchQuery);
