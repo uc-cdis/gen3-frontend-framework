@@ -8,9 +8,9 @@ import {
   SubmissionGraphqlResponse,
   SubmissionInfo,
   DataDictionary,
-  isLinkWithSubgroup,
   DictionaryEntry,
   DDLink,
+  isLinkWithSubgroup,
 } from './types';
 import { JSONObject } from '../../types';
 import { extractValuesFromObject } from '../../utils/extractvalues';
