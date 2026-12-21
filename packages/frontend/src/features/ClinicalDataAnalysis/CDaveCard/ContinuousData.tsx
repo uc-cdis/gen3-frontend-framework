@@ -233,7 +233,7 @@ const ContinuousData: React.FC<Readonly<ContinuousDataProps>> = ({
         />
       ) : (
         <>
-          <div className="flex-grow">
+          <div>
             {chartType === 'histogram' ? (
               <CDaveHistogram
                 data={displayedData}
