@@ -11,6 +11,7 @@ import { mergeDefaultTailwindClassnames } from '../../../utils/mergeDefaultTailw
 import { LoginButtonVisibility } from '../../../components/Login/types';
 import { TopBarProps } from '../TopBar/types';
 import { useNavigationAuthState } from '../hooks';
+import MobileNavMenu from '../MobileNavMenu';
 
 export interface HorizontalNavigationBarProps extends NavigationProps {
   readonly actions: TopBarProps;
@@ -39,6 +40,41 @@ const HorizontalNavigationBar = ({
 
   const { loggedIn, pending, mapping, routesConfig } = useNavigationAuthState();
 
+  const navigationItems = (
+    <>
+      {items?.map((x, index) => {
+        const linkAuthStatus = checkRouteAccess(
+          x.href,
+          mapping,
+          routesConfig,
+          loggedIn,
+          pending,
+        );
+        if (
+          hideUnauthorizedLinks &&
+          linkAuthStatus !== LinkAuthStatus.Authorized
+        ) {
+          return null;
+        }
+
+        return (
+          <div key={`${x.name}-${index}`}>
+            <NavigationBarButton
+              tooltip={x.tooltip}
+              icon={x.icon}
+              href={x.href}
+              name={x.name}
+              classNames={x.classNames}
+              noBasePath={x?.noBasePath}
+              authStatus={LinkAuthStatus.Authorized}
+              enabledWithNoAccess={x?.enabledWithNoAccess}
+            />
+          </div>
+        );
+      })}
+    </>
+  );
+
   return (
     <div
       className={`flex justify-between ${extractClassName(
@@ -55,43 +91,15 @@ const HorizontalNavigationBar = ({
         {logo && <NavigationLogo {...{ ...logo }} />}
       </div>
       <div
-        className={`flex justify-center items-center align-middle ${extractClassName(
+        className={`hidden md:flex justify-center items-center align-middle ${extractClassName(
           'navigationPanel',
           mergedClassnames,
         )}`}
       >
-        {items?.map((x, index) => {
-          const linkAuthStatus = checkRouteAccess(
-            x.href,
-            mapping,
-            routesConfig,
-            loggedIn,
-            pending,
-          );
-          if (
-            hideUnauthorizedLinks &&
-            linkAuthStatus !== LinkAuthStatus.Authorized
-          ) {
-            return null;
-          }
-
-          return (
-            <div key={`${x.name}-${index}`}>
-              <NavigationBarButton
-                tooltip={x.tooltip}
-                icon={x.icon}
-                href={x.href}
-                name={x.name}
-                classNames={x.classNames}
-                noBasePath={x?.noBasePath}
-                authStatus={LinkAuthStatus.Authorized}
-                enabledWithNoAccess={x?.enabledWithNoAccess}
-              />
-            </div>
-          );
-        })}
+        {navigationItems}
       </div>
       <div />
+      {items?.length ? <MobileNavMenu>{navigationItems}</MobileNavMenu> : null}
       <div className="flex items-center align-middle mr-3">
         {actions.loginButtonVisibility === LoginButtonVisibility.Visible ? (
           <LoginButton

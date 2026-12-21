@@ -76,7 +76,11 @@ const StudyDetails = () => {
     <Drawer.Root
       opened={opened}
       onClose={handleClose}
-      size="50%"
+      classNames={{
+        // Mantine sizes the drawer with `flex: 0 0 var(--drawer-size)`, so the
+        // width is the flex-basis (not `width`); `!` beats Mantine's unlayered CSS
+        content: '!basis-full md:!basis-1/2',
+      }}
       position="right"
       // reset study details only after the close transition finishes,
       // so the content stays mounted while the drawer slides out
