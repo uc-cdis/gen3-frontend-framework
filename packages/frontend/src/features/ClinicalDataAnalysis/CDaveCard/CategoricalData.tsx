@@ -91,19 +91,18 @@ const CategoricalData: React.FC<CategoricalDataProps> = ({
 
   return (
     <>
-      <div className="flex-grow">
-        {
-          chartType === 'histogram' ? (
-            <CDaveHistogram
-              field={facet.field}
-              data={displayedData}
-              yTotal={yTotal}
-              isFetching={false}
-              noData={noData}
-              color={color}
-              unitLabel={unitLabel}
-            />
-          ) : null /* (
+      {
+        chartType === 'histogram' ? (
+          <CDaveHistogram
+            field={facet.field}
+            data={displayedData}
+            yTotal={yTotal}
+            isFetching={false}
+            noData={noData}
+            color={color}
+            unitLabel={unitLabel}
+          />
+        ) : null /* (
           // TODO: Add once survival plot is implemented
           <ClinicalSurvivalPlot
             field={field}
@@ -112,8 +111,7 @@ const CategoricalData: React.FC<CategoricalDataProps> = ({
             customBinnedData={customBinnedData}
           />
         ) */
-        }
-      </div>
+      }
       <CardControls
         continuous={false}
         facet={facet}

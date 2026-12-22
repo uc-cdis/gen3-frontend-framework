@@ -8,6 +8,7 @@ import NavigationBarButton from './NavigationBarButton';
 import { checkRouteAccess, extractClassName } from './utils';
 import { mergeDefaultTailwindClassnames } from '../../utils/mergeDefaultTailwindClassnames';
 import { useNavigationAuthState } from './hooks';
+import MobileNavMenu from './MobileNavMenu';
 
 interface NavigationBarItemProps {
   item: NavigationButtonProps;
@@ -28,6 +29,7 @@ const NavigationBarItem = ({
 
   return (
     <div
+      data-current={current === item.href ? true : undefined}
       className={`first:border-l-1 border-r-1 flex-1 border-base-dark ${selectedStyle} ${extractClassName(
         'buttons',
         mergedClassnames,
@@ -58,7 +60,7 @@ const NavigationBarItem = ({
 const DEFAULT_CLASSNAMES = {
   root: 'flex bg-base-max border-b-1 border-base-dark',
   navigationPanel: 'font-heading',
-  logoAndTitlePanel: 'flex justify-center items-center align-middle',
+  logoAndTitlePanel: 'flex justify-center items-center align-middle min-w-24',
   buttons: '',
   login:
     'pl-1 mr-6 bg-base-max text-base-contrast opacity-80 hover:opacity-100',
@@ -118,15 +120,18 @@ const NavigationBar = ({
       <div className={extractClassName('logoAndTitlePanel', mergedClassnames)}>
         {logo && <NavigationLogo {...{ ...logo }} />}
       </div>
-      <div className="flex flex-grow">{/* middle section of header */}</div>
+      <div className="hidden md:flex flex-grow">
+        {/* middle section of header */}
+      </div>
       <div
-        className={`flex flex-grow nowrap ${extractClassName(
+        className={`hidden md:flex flex-grow nowrap ${extractClassName(
           'navigationPanel',
           mergedClassnames,
         )}`}
       >
         {navigationItems}
       </div>
+      <MobileNavMenu>{navigationItems}</MobileNavMenu>
     </div>
   );
 };

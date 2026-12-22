@@ -35,6 +35,22 @@ Each entry in the routes object is a key-value pair where the key is the page pa
 the authentication and authorization settings. If login is required for a page, the loginRequired flag is set to true;
 this is optional and defaults to true even if the value is {}.
 
+A key covers its page and the pages under it (`/Workspace` also covers `/Workspace/abc`). The key `"/"` is the
+home page only, and `"*"` covers every page without a key of its own. To make only the home page public:
+
+```
+{
+  "routes": {
+    "/": {
+      "loginRequired": false
+    },
+    "*": {
+      "loginRequired": true
+    }
+  }
+}
+```
+
 The authz entry in a route entry controls authorization to a page. For example
 
 ```

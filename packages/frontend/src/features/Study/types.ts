@@ -68,6 +68,12 @@ export interface DownloadLinkFields {
   descriptionField: string;
 }
 
+export interface StudyTableColumn {
+  field: string;
+  label?: string; // header; defaults to the field name as a label
+  type?: 'string' | 'number' | 'link';
+}
+
 export interface StudyTabTagField extends StudyDetailsField {
   categories?: string[];
 }
@@ -75,6 +81,8 @@ export interface StudyTabTagField extends StudyDetailsField {
 export interface StudyTabGroup {
   header: string;
   fields: Array<StudyDetailsField | StudyTabTagField>;
+  collapsible?: boolean; // the header folds and unfolds the fields
+  defaultCollapsed?: boolean; // a collapsible group starts folded
 }
 
 export interface StudyDetailTab {

@@ -7,6 +7,7 @@ import { Icon } from '@iconify-icon/react';
 import { DiscoveryCellRendererFactory } from './CellRendererFactory';
 import { getTagInfo } from '../../../Study/utils';
 import type { TagData } from '../../../Study/types';
+import { toSafeUrl } from '../../../Study/StudyDetails/StudyItems/Renderers/safeUrl';
 import { useDiscoveryContext } from '../../DiscoveryProvider';
 import type { CellRendererFunction, CellRenderFunctionProps } from './types';
 import { DataAccessCellRenderer } from './DataAccessCellRenderer';
@@ -95,9 +96,12 @@ export const RenderLinkCell: CellRendererFunction = ({
   value,
 }: CellRenderFunctionProps) => {
   const content = value as string;
+  const href = typeof content === 'string' ? toSafeUrl(content) : undefined;
+  // unsupported schemes (e.g. javascript:) are shown as plain text, not a link
+  if (!href) return <span>{content}</span>;
   return (
     <Link
-      href={content}
+      href={href}
       onClick={(ev) => ev.stopPropagation()}
       target="_blank"
       rel="noreferrer"
