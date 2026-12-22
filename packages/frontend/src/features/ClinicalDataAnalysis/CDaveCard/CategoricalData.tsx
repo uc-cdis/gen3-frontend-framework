@@ -1,11 +1,11 @@
 import React, { useMemo, useState } from 'react';
 import { useDeepCompareEffect, useDeepCompareMemo } from 'use-deep-compare';
-import { Bucket } from '@gen3/core';
+import type { Bucket } from '@gen3/core';
 import CDaveHistogram from './CDaveHistogram';
 import CDaveTable from './CDaveTable';
 import CardControls from './CardControls';
 import CategoricalBinningModal from '../CategoricalBinningModal';
-import {
+import type {
   CategoricalBins,
   ChartTypes,
   ClinicalDataFacetProps,
@@ -24,6 +24,7 @@ interface CategoricalDataProps {
   chartType: ChartTypes;
   noData: boolean;
   color: string;
+  fieldsAreFlat?: boolean;
 }
 
 const CategoricalData: React.FC<CategoricalDataProps> = ({
@@ -32,6 +33,7 @@ const CategoricalData: React.FC<CategoricalDataProps> = ({
   chartType,
   noData,
   color,
+  fieldsAreFlat,
 }: CategoricalDataProps) => {
   const [customBinnedData, setCustomBinnedData] = useState<
     CategoricalBins | NamedFromTo[] | CustomInterval | null
@@ -89,19 +91,18 @@ const CategoricalData: React.FC<CategoricalDataProps> = ({
 
   return (
     <>
-      <div className="flex-grow">
-        {
-          chartType === 'histogram' ? (
-            <CDaveHistogram
-              field={facet.field}
-              data={displayedData}
-              yTotal={yTotal}
-              isFetching={false}
-              noData={noData}
-              color={color}
-              unitLabel={unitLabel}
-            />
-          ) : null /* (
+      {
+        chartType === 'histogram' ? (
+          <CDaveHistogram
+            field={facet.field}
+            data={displayedData}
+            yTotal={yTotal}
+            isFetching={false}
+            noData={noData}
+            color={color}
+            unitLabel={unitLabel}
+          />
+        ) : null /* (
           // TODO: Add once survival plot is implemented
           <ClinicalSurvivalPlot
             field={field}
@@ -110,8 +111,7 @@ const CategoricalData: React.FC<CategoricalDataProps> = ({
             customBinnedData={customBinnedData}
           />
         ) */
-        }
-      </div>
+      }
       <CardControls
         continuous={false}
         facet={facet}
@@ -121,6 +121,7 @@ const CategoricalData: React.FC<CategoricalDataProps> = ({
         customBinnedData={customBinnedData}
         setCustomBinnedData={setCustomBinnedData}
         selectedFacets={selectedFacets}
+        fieldsAreFlat={fieldsAreFlat}
       />
       <CDaveTable
         facet={facet}

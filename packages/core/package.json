@@ -1,6 +1,6 @@
 {
   "name": "@gen3/core",
-  "version": "0.13.11",
+  "version": "0.13.12",
   "author": "CTDS",
   "description": "Core module for Gen3.2. Packages provides an interface for interacting with the gen3 API, various types, and a redux store for managing state.",
   "license": "Apache-2.0",
@@ -70,7 +70,6 @@
     "cookies-next": "^6.1.0",
     "node-fetch": "^3.3.2",
     "papaparse": "^5.7.1",
-    "queue": "6.0.2",
     "react-redux": "^9.2.0",
     "redux": "^5.0.1",
     "redux-persist": "^6.0.0",

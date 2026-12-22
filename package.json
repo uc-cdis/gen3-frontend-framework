@@ -32,6 +32,7 @@
     "dev:watch": "lerna watch -- lerna run dev --scope=\\$LERNA_PACKAGE_NAME --include-dependencies",
     "dev:app": "lerna run dev --scope=@gen3/samplecommons",
     "dev:app:turbopack": "lerna run dev:turbopack --scope=@gen3/samplecommons",
+    "dev:app:webpack": "lerna run dev:webpack --scope=@gen3/samplecommons",
     "dev:build": "lerna run build --scope=@gen3/core --scope=@gen3/frontend --stream",
     "dev:watch:pkgs": "lerna watch --scope=@gen3/core --scope=@gen3/frontend -- lerna run build --scope=\\$LERNA_PACKAGE_NAME",
     "dev:full": "npm run dev:build && npm run dev:app",
@@ -95,7 +96,6 @@
     "rollup-plugin-copy": "^3.5.0",
     "rollup-plugin-dts": "^6.1.1",
     "rollup-plugin-peer-deps-external": "^2.2.4",
-    "rollup-plugin-postcss": "^4.0.2",
     "rollup-plugin-preserve-directives": "^0.4.0",
     "rollup-plugin-swc3": "^0.11.2",
     "rollup-swc-preserve-directives": "^0.7.0",
@@ -151,7 +151,8 @@
     "nyc": "^18.0.0",
     "flat-cache": "^4.0.1",
     "test-exclude": "^8.0.0",
-    "rimraf": "$rimraf"
+    "rimraf": "$rimraf",
+    "domutils": "^4.1.0"
   },
   "optionalDependencies": {
     "@nx/nx-darwin-arm64": "^24.1.1",

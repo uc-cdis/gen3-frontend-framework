@@ -11,6 +11,7 @@ import type { JSONValue } from '@gen3/core';
 import { fieldNameToLabel } from '@gen3/core';
 import BlockTextField from './Renderers/BlockTextField';
 import RenderDetailTags from './Renderers/RenderDetailTags';
+import TableField from './Renderers/TableField';
 import {
   AccessDescriptor,
   DataDownloadListField,
@@ -87,6 +88,7 @@ export const createFieldRendererElement = (
     field.contentType,
     field?.renderer ?? 'default',
   );
+
   switch (
     field.contentType // These are handled differently since these require the resource itself and not it's value
   ) {
@@ -143,6 +145,7 @@ const DefaultGen3StudyDetailsFieldsRenderers: Record<
   paragraphs: {
     default: LabeledParagraph,
   },
+  table: { default: TableField },
 };
 
 StudyFieldRendererFactory.registerFieldRendererCatalog(

@@ -88,8 +88,10 @@ describe('getDisabledState', () => {
 });
 
 describe('processZipFileMetadata', () => {
-  const run = (resources: Array<Record<string, any>>, category = 'all_files') =>
-    processZipFileMetadata('uid', 'files', category, resources);
+  const run = (
+    resources: Array<Record<string, unknown>>,
+    category = 'all_files',
+  ) => processZipFileMetadata('uid', 'files', category, resources);
 
   it('returns an empty object for an empty selection', () => {
     expect(run([])).toEqual({});
@@ -98,8 +100,23 @@ describe('processZipFileMetadata', () => {
   it('keys the manifest by uid for all_files', () => {
     const result = run([{ uid: 'study-1', files: [{ file_id: 'f1' }] }]);
     expect(result).toEqual({
-      'study-1': { file_manifest: [{ file_id: 'f1' }] },
+      'study-1': {
+        file_manifest: [{ file_id: 'f1' }],
+        external_file_metadata: [],
+      },
     });
+  });
+
+  it('defaults file_manifest to [] when only external_file_metadata is present', () => {
+    const ext = [{ name: 'e1' }];
+    expect(run([{ uid: 's', external_file_metadata: ext }])).toEqual({
+      s: { file_manifest: [], external_file_metadata: ext },
+    });
+  });
+
+  it('does not add external_file_metadata for non all_files categories', () => {
+    const result = run([{ uid: 's', files: [{ file_id: 'f' }] }], 'file');
+    expect(result.s).toEqual({ file_manifest: [{ file_id: 'f' }] });
   });
 
   it.each([
@@ -109,7 +126,7 @@ describe('processZipFileMetadata', () => {
     ['object', { a: 1 }],
     ['array', ['x']],
   ])('skips studies whose uid is %s', (_label, uid) => {
-    const study: Record<string, any> = { files: [{ file_id: 'f1' }] };
+    const study: Record<string, unknown> = { files: [{ file_id: 'f1' }] };
     if (uid !== undefined) study.uid = uid;
     expect(run([study])).toEqual({});
   });

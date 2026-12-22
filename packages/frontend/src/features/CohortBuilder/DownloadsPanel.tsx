@@ -247,7 +247,7 @@ const DownloadsPanel = ({
   ]);
 
   return dropdowns || buttons ? (
-    <div className="flex space-x-2 items-center">
+    <div className="flex flex-wrap gap-2 items-center">
       {dropdownElements}
       {buttonElements}
     </div>

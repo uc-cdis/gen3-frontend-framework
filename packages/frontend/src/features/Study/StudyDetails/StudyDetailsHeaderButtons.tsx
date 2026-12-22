@@ -2,6 +2,7 @@ import React, { useMemo } from 'react';
 import { Button, CopyButton } from '@mantine/core';
 import { MdKeyboardDoubleArrowLeft as BackIcon } from 'react-icons/md';
 import { FiLogIn as LoginIcon } from 'react-icons/fi';
+import type { CoreState, UserProfile } from '@gen3/core';
 import {
   selectAuthzMappingData,
   selectUserDetails,
@@ -13,7 +14,7 @@ import { useDiscoveryContext } from '../../Discovery/DiscoveryProvider';
 import { useRouter } from 'next/router';
 import { useStudyContext } from '../StudyProvider';
 import { toString } from 'lodash';
-import type { CoreState, UserProfile } from '@gen3/core';
+import { Icon } from '@iconify-icon/react';
 
 interface StudyDetailsHeaderButtonsProps {
   onClose: () => void;
@@ -137,6 +138,7 @@ const StudyDetailsHeaderButtons: React.FC<StudyDetailsHeaderButtonsProps> = ({
   };
 
   const studyRegistrationButtonText = useMemo(() => {
+    // TODO: replace with custom messages
     if (requiresLogin) return 'Login to Register This Study';
     if (userHasStudyRegistrationAccess) return 'Register This Study';
     return 'Request Access to Register This Study';
@@ -149,10 +151,11 @@ const StudyDetailsHeaderButtons: React.FC<StudyDetailsHeaderButtonsProps> = ({
       </Button>
       {showStudyRegistrationButton && (
         <Button
+          test-id="study-registration-button"
           leftSection={<LoginIcon size={14} />}
           variant="subtle"
           color="black"
-          size="xs"
+          size="sm"
           onClick={handleStudyRegistrationClick}
         >
           {studyRegistrationButtonText}
@@ -160,10 +163,11 @@ const StudyDetailsHeaderButtons: React.FC<StudyDetailsHeaderButtonsProps> = ({
       )}
       {showSubmitVLMDButton && (
         <Button
+          test-id="submit-vlmd-button"
           leftSection={<LoginIcon size={14} />}
           variant="subtle"
           color="black"
-          size="xs"
+          size="sm"
           onClick={handleSubmitVLMDClick}
         >
           Submit Variable-level Metadata
@@ -171,10 +175,11 @@ const StudyDetailsHeaderButtons: React.FC<StudyDetailsHeaderButtonsProps> = ({
       )}
       {showRequestVLMDAccessButton && (
         <Button
+          test-id="request-vlmd-access-button"
           leftSection={<LoginIcon size={14} />}
           variant="subtle"
           color="black"
-          size="xs"
+          size="sm"
           onClick={handleRequestVLMDAccessClick}
         >
           Request Access to Submit Variable-level Metadata
@@ -182,10 +187,11 @@ const StudyDetailsHeaderButtons: React.FC<StudyDetailsHeaderButtonsProps> = ({
       )}
       {showLoginToSubmitVLMDButton && (
         <Button
+          test-id="login-to-submit-vlmd-button"
           leftSection={<LoginIcon size={14} />}
           variant="subtle"
           color="black"
-          size="xs"
+          size="sm"
           onClick={() => void router.push('/Login')}
         >
           Login to Submit Variable-level Metadata
@@ -193,7 +199,21 @@ const StudyDetailsHeaderButtons: React.FC<StudyDetailsHeaderButtonsProps> = ({
       )}
       <CopyButton value={permalink}>
         {({ copied, copy }) => (
-          <Button color={copied ? 'primary' : 'secondary'} onClick={copy}>
+          <Button
+            test-id="copy-permalink-button"
+            variant="subtle"
+            size="sm"
+            color={copied ? 'primary.4' : 'secondary.4'}
+            onClick={copy}
+            leftSection={
+              <Icon
+                icon="gen3:link"
+                width={16}
+                height={16}
+                className={copied ? 'text-primary.5' : 'secondary.4'}
+              />
+            }
+          >
             {copied ? 'Copied Permalink' : 'Permalink'}
           </Button>
         )}

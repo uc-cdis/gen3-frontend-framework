@@ -9,7 +9,10 @@ import {
   searchData,
   sortData,
 } from '../../features/Discovery/DataLoaders/processData';
-import { combineData } from '../../features/Discovery/DataLoaders/preProcessData';
+import {
+  combineData,
+  getCombineDataOptions,
+} from '../../features/Discovery/DataLoaders/preProcessData';
 import { processAdvancedSearchTerms } from '../../features/Discovery/DataLoaders/advancedSearchFilterValues';
 import addAccessLevelsMetaData from './addAccessLevelsMetaData';
 
@@ -119,6 +122,7 @@ export default async function handler(
         mdsAggregateData,
         mdsMetadataData,
         req.body?.discoveryConfig?.minimalFieldMapping?.uid,
+        getCombineDataOptions(req.body?.discoveryConfig),
       );
       // Update the cache
       cachedData = combinedData;

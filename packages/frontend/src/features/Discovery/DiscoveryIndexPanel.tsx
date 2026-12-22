@@ -9,6 +9,10 @@ import type {
 } from 'mantine-react-table-open';
 import { useDebouncedValue, useDisclosure } from '@mantine/hooks';
 import ActionBar from './ActionBar/ActionBar';
+import {
+  getDiscoveryItemDataLoader,
+  getDiscoveryItemsDataLoader,
+} from './DataLoaders/registeredItemDataLoaders';
 import SummaryStatisticPanel from './Statistics/SummaryStatisticPanel';
 import { CollapsableCharts } from '../../components/charts';
 import { useLoadAllMDSData } from './DataLoaders/MDSAllLocal/DataLoader';
@@ -135,6 +139,15 @@ const DiscoveryIndexPanel = ({
     selectedTags: selectedTags,
     selectedAccessLevels: selectedAccessLevels,
   });
+
+  // resolved from config; stable for the lifetime of the page
+  const itemLoader = configuration.features.itemLoader
+    ? getDiscoveryItemDataLoader(configuration.features.itemLoader)
+    : undefined;
+  // loads all selected items in one query, for the loaders that have one
+  const itemsLoader = configuration.features.itemLoader
+    ? getDiscoveryItemsDataLoader(configuration.features.itemLoader)
+    : undefined;
 
   const selectedRecords = useMemo(() => {
     const uidField = configuration.minimalFieldMapping.uid;
@@ -282,7 +295,10 @@ const DiscoveryIndexPanel = ({
                         />
                       )}
                       {tagCategoryData && tagCategoryData.length > 0 && (
-                        <Collapse expanded={isDropdownTagViewerOpen}>
+                        <Collapse
+                          expanded={isDropdownTagViewerOpen}
+                          className="mt-2"
+                        >
                           <DiscoveryDropdownTagViewer
                             tagCategoryData={tagCategoryMenus}
                           />
@@ -318,6 +334,10 @@ const DiscoveryIndexPanel = ({
                     configuration.features.exportFromDiscovery.exportDataFields
                   }
                   selectedResources={selectedRecords}
+                  uidField={configuration.minimalFieldMapping.uid}
+                  itemLoader={itemLoader}
+                  itemsLoader={itemsLoader}
+                  discoveryConfig={configuration}
                   verifyExternalLogins={
                     configuration.features.exportFromDiscovery
                       .verifyExternalLogins

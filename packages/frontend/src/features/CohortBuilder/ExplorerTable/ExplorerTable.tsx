@@ -7,10 +7,9 @@ import React, {
   useState,
 } from 'react';
 import { useDeepCompareMemo } from 'use-deep-compare';
+import type { CoreState, JSONObject } from '@gen3/core';
 import {
-  CoreState,
   isJSONValue,
-  JSONObject,
   selectIndexFilters,
   useCoreSelector,
   useGetRawDataAndTotalCountsQuery,
@@ -25,7 +24,7 @@ import {
   useMantineReactTable,
 } from 'mantine-react-table-open';
 import { TableIcons } from '../../../components/Tables/TableIcons';
-import {
+import type {
   ExplorerTableProps,
   RowSelectionConfiguration,
   SummaryTable,
@@ -38,7 +37,7 @@ import { JSONPath } from 'jsonpath-plus';
 import { StudyProvider } from '../../Study';
 import QueryRowDetailsPanel from './ExploreTableDetails/QueryRowDetailsPanel';
 import TableHeader from '../../../components/Tables/TableHeader';
-import { TableSearchOrPaginationProps } from '../../../components/Tables/types';
+import type { TableSearchOrPaginationProps } from '../../../components/Tables/types';
 import { TableXPositionContext } from './context';
 import { SingleItemAddToCartButton } from '../../cart/updateCart';
 

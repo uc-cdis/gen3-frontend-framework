@@ -6,7 +6,7 @@ import type { StudyDetailView } from '../types';
 import StudyGroupPanel from './StudyGroupPanel';
 import { JSONPath } from 'jsonpath-plus';
 
-interface StudyDetailsPanelProps {
+export interface StudyDetailsPanelProps {
   readonly data: JSONObject;
   readonly studyConfig: StudyDetailView;
 }
@@ -17,12 +17,13 @@ const StudyDetailsPanel = ({
 }: StudyDetailsPanelProps): ReactElement => {
   const headerText = JSONPath({
     json: data,
-    path: studyConfig?.headerField ?? '',
+    path: studyConfig.headerField ?? '',
   });
   const subHeaderText = JSONPath({
     json: data,
-    path: studyConfig?.subHeaderField ?? '',
+    path: studyConfig.subHeaderField ?? '',
   });
+
   return (
     <div>
       <Text size="lg" fw={700} className="mb-4">
@@ -31,9 +32,9 @@ const StudyDetailsPanel = ({
       <Text size="sm" className="mb-4">
         {subHeaderText}
       </Text>
-      <Tabs defaultValue={studyConfig?.tabs?.[0]?.tabName}>
+      <Tabs defaultValue={studyConfig.tabs.at(0)?.tabName}>
         <Tabs.List>
-          {studyConfig?.tabs.map((tab) => {
+          {studyConfig.tabs.map((tab) => {
             return (
               <Tabs.Tab value={tab.tabName} key={`${tab.tabName}-details-tab`}>
                 {tab.tabName}
@@ -41,7 +42,7 @@ const StudyDetailsPanel = ({
             );
           })}
         </Tabs.List>
-        {studyConfig?.tabs.map((tab) => {
+        {studyConfig.tabs.map((tab) => {
           return (
             <Tabs.Panel
               value={tab.tabName}

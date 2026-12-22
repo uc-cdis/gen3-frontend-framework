@@ -1,16 +1,25 @@
 import React, { useEffect, useState } from 'react';
-import { ActionIcon, Card, SegmentedControlItem, Tooltip } from '@mantine/core';
+import type { SegmentedControlItem } from '@mantine/core';
+import { ActionIcon, Card, Tooltip } from '@mantine/core';
 import { useScrollIntoView } from '@mantine/hooks';
-import { FilterSet, HistogramDataAsStringKey, StatValues } from '@gen3/core';
+import type {
+  FilterSet,
+  HistogramDataAsStringKey,
+  StatValues,
+} from '@gen3/core';
 import SegmentedControl from '../../../components/SegmentedControl';
 // restore later when API and FacetDictionary are implemented
 import { DownloadProgressContext } from '../../Analysis/context';
-import { ChartTypes, ClinicalDataFacetProps, DataDimension } from '../types';
+import type {
+  ChartTypes,
+  ClinicalDataFacetProps,
+  DataDimension,
+} from '../types';
 import ContinuousData from './ContinuousData';
 import CategoricalData from './CategoricalData';
 import { CONTINUOUS_FACET_TYPES, MISSING_KEY } from '../constants';
 import { toDisplayName, useDataDimension } from '../utils';
-import { BarChartIcon, CloseIcon, SurvivalChartIcon } from '..//icons';
+import { BarChartIcon, CloseIcon } from '../icons';
 
 interface CDaveCardProps {
   facet: ClinicalDataFacetProps;
@@ -19,6 +28,7 @@ interface CDaveCardProps {
   initialDashboardRender: boolean;
   cohortFilters: FilterSet;
   color: string;
+  fieldsAreFlat?: boolean;
 }
 
 const CDaveCard: React.FC<Readonly<CDaveCardProps>> = ({
@@ -28,6 +38,7 @@ const CDaveCard: React.FC<Readonly<CDaveCardProps>> = ({
   initialDashboardRender,
   cohortFilters,
   color,
+  fieldsAreFlat,
 }: CDaveCardProps) => {
   const [chartType, setChartType] = useState<ChartTypes>('histogram');
   const [downloadInProgress, setDownloadInProgress] = useState(false);
@@ -73,27 +84,44 @@ const CDaveCard: React.FC<Readonly<CDaveCardProps>> = ({
           withArrow
           arrowSize={7}
         >
-          <div
+          <button
             data-testid="button-histogram-plot"
-            role="button"
             aria-label={`Select ${fieldName} histogram plot`}
           >
             <BarChartIcon size={20} aria-hidden="true" />
-          </div>
+          </button>
         </Tooltip>
       ),
     },
+    /* -- No survival API
     {
       value: 'survival',
       label: (
         <Tooltip label={'Survival Plot'} withArrow arrowSize={7}>
-          <div
+          <button
             data-testid="button-survival-plot"
-            role="button"
+
             aria-label={`Select ${fieldName} survival plot`}
           >
             <SurvivalChartIcon size={20} aria-hidden="true" />
-          </div>
+          </button>
+        </Tooltip>
+      ),
+    },
+
+     */
+  ];
+  /** // TODO: add support for Pie charts instead of bar histogram
+    {
+      value: 'pie',
+      label: (
+        <Tooltip label={'Survival Plot'} withArrow arrowSize={7}>
+          <button
+            data-testid="button-pie-plot"
+            aria-label={`Select ${fieldName} pie chart`}
+          >
+            <PieChartIcon size={20} aria-hidden="true" />
+          </button>
         </Tooltip>
       ),
     },
@@ -119,7 +147,6 @@ const CDaveCard: React.FC<Readonly<CDaveCardProps>> = ({
       ),
     });
      */
-  }
 
   return (
     <Card
@@ -143,12 +170,14 @@ const CDaveCard: React.FC<Readonly<CDaveCardProps>> = ({
               padding={1}
             />
           )}
+          {/* TODO: re-enable when survival API is available
           <SegmentedControl
             data={chartButtons}
             onChange={(c) => setChartType(c as ChartTypes)}
             disabled={noData || downloadInProgress}
             padding={1}
           />
+          */}
           <Tooltip
             label="Remove Card"
             position="bottom-end"
@@ -187,6 +216,7 @@ const CDaveCard: React.FC<Readonly<CDaveCardProps>> = ({
             dataDimension={dataDimension}
             index={facet.index}
             color={color}
+            fieldsAreFlat={fieldsAreFlat}
           />
         ) : (
           <CategoricalData
@@ -195,6 +225,7 @@ const CDaveCard: React.FC<Readonly<CDaveCardProps>> = ({
             chartType={chartType}
             noData={noData}
             color={color}
+            fieldsAreFlat={fieldsAreFlat}
           />
         )}
       </DownloadProgressContext.Provider>
