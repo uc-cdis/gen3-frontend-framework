@@ -10,6 +10,8 @@ import type {
 export type RouteAccess = 'allowed' | 'loginRequired' | 'forbidden';
 
 const WILDCARD_ROUTE_KEY = '*';
+// Matches only the home page, never as a prefix
+const ROOT_ROUTE_KEY = '/';
 // Legacy suffix: "/Docs/(.*)" protects everything under /Docs
 const LEGACY_WILDCARD_SUFFIX = '/(.*)';
 
@@ -23,7 +25,8 @@ const routeKeyToPrefix = (key: string): string =>
 
 /**
  * Exact match first, then the longest route key that is a path prefix
- * (so /Workspace also protects /Workspace/abc), then '*'.
+ * (so /Workspace also protects /Workspace/abc), then '*'. The key '/' is the
+ * home page only: as a prefix it would cover every page, which is what '*' is for.
  */
 export const resolveRoute = (
   routes: RouteConfig,
@@ -36,6 +39,7 @@ export const resolveRoute = (
     .filter(
       (r) =>
         r !== WILDCARD_ROUTE_KEY &&
+        r !== ROOT_ROUTE_KEY &&
         isPathPrefixOfPath(routeKeyToPrefix(r), pathname),
     )
     .sort((a, b) => b.length - a.length)[0];

@@ -24,6 +24,32 @@ describe('resolveRoute', () => {
     expect(resolveRoute(config.routes, '/WorkspaceX')).toBe(config.routes['*']);
     expect(resolveRoute(config.routes, '/Discovery')).toBe(config.routes['*']);
   });
+
+  it('matches the "/" key only for the home page', () => {
+    const routes = parseAuthzConfig({
+      routes: {
+        '/': { loginRequired: false },
+        '/Docs': { loginRequired: false },
+        '*': { loginRequired: true },
+      },
+    }).routes;
+    expect(resolveRoute(routes, '/')).toBe(routes['/']);
+    expect(resolveRoute(routes, '/Discovery')).toBe(routes['*']);
+    expect(resolveRoute(routes, '/Profile/keys')).toBe(routes['*']);
+    expect(resolveRoute(routes, '/Docs/intro')).toBe(routes['/Docs']);
+    expect(
+      checkRuleAccess(resolveRoute(routes, '/'), {
+        isLoggedIn: false,
+        mapping: undefined,
+      }),
+    ).toBe('allowed');
+    expect(
+      checkRuleAccess(resolveRoute(routes, '/Discovery'), {
+        isLoggedIn: false,
+        mapping: undefined,
+      }),
+    ).toBe('loginRequired');
+  });
 });
 
 describe('checkRuleAccess', () => {
