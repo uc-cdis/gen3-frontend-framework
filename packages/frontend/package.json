@@ -52,10 +52,8 @@
       "import": "./dist/pages/esm/index.js",
       "require": "./dist/pages/cjs/index.js"
     },
-    "./lib/*": "./src/lib/*",
-    "./dist/styles.css": "./dist/styles.css"
+    "./lib/*": "./src/lib/*"
   },
-  "style": "dist/styles.css",
   "browser": {
     "fs": false,
     "path": false,
