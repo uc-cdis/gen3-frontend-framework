@@ -55,6 +55,10 @@ export interface SubmissionInfo {
   state: string;
 }
 
+export interface NodeCountsResponse {
+  [node: string]: number;
+}
+
 export interface DDLink {
   name: string;
   target_type: string;
