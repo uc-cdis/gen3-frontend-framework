@@ -68,6 +68,12 @@ export interface DownloadLinkFields {
   descriptionField: string;
 }
 
+export interface StudyTableColumn {
+  field: string;
+  label?: string; // header; defaults to the field name as a label
+  type?: 'string' | 'number' | 'link';
+}
+
 export interface StudyTabTagField extends StudyDetailsField {
   categories?: string[];
 }

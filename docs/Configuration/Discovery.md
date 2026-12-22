@@ -205,6 +205,7 @@ engine to determine authorization, so a user authorized to access a parent resou
 }
 ```
 
+
 ```json
 "detailView": {
   "headerField": "study_metadata.minimal_info.study_name",
@@ -226,5 +227,51 @@ engine to determine authorization, so a user authorized to access a parent resou
     }
     // More tabs...
   ]
+}
+```
+
+## Detail View Content Types
+
+The `contentType` of a field in `detailView` (and in `simpleDetailsView`, also used by the
+Explorer's row details) decides how its value is shown:
+
+- `string`, `text`: the label and the value as text.
+- `number`: the label and the value as a number.
+- `link`, `linkList`: the label and one or more links.
+- `textList`: the label and a list of texts.
+- `paragraphs`: the label and the value as text, keeping its line breaks.
+- `block`: the value without a label; arrays and objects as nested lists.
+- `tags`: the record's tags.
+- `accessDescriptor`: whether the user has access to the record.
+- `dataDownloadList`: the record's files, with download buttons.
+- `table`: the value as a table, see below.
+
+Some types have an alternative renderer, chosen with the field's `renderer`: `string` has
+`yearOfBirthRestricted`, `linkList` has `linkWithTitle`.
+
+### Table (`table`)
+
+- An array of objects is one row per object. `params.columns` sets the columns, each with
+  `field` (JSONPath in a row), `label` and `type` (`string` (default), `number` or `link`).
+  Without `columns`, the columns are the keys of the first row.
+- An object is one key/value row per entry; `params.keyLabel` and `params.valueLabel` name the
+  two headers. The metadata service does not keep the key order of an object; use an array for
+  a fixed order.
+- Any other value, or no rows, shows nothing. With a `label`, the label is shown above the table.
+
+```json
+{
+  "name": "Participating sites",
+  "field": "participating_sites",
+  "contentType": "table",
+  "includeLabel": false,
+  "params": {
+    "columns": [
+      { "field": "site", "label": "Site" },
+      { "field": "investigator", "label": "Investigator" },
+      { "field": "patients", "label": "Patients", "type": "number" },
+      { "field": "url", "label": "Website", "type": "link" }
+    ]
+  }
 }
 ```
