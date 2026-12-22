@@ -246,6 +246,8 @@ interface TagSearchDropdown {
   enabled?: boolean;
   collapsibleButtonText?: string;
   categoryTypes?: string[];
+  defaultOpen?: boolean; // tag panel open when the page opens
+  defaultSelectedTags?: string[]; // tag names selected when the page opens
 }
 
 export interface SearchConfig {

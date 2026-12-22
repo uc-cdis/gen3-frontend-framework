@@ -54,7 +54,10 @@ const MultiSelectContainer = ({ category }: MultiSelectContainerProps) => {
     );
     setContainerSelections(selectedItemsThatExistInContainer);
     prevSelectionsRef.current = selectedItemsThatExistInContainer;
-  }, [selectedTags]);
+    // Also when the category's tags change: the menu renders before the studies have loaded,
+    // so tags selected at that point (defaultSelectedTags) only match once the tags are known.
+    // Joined, as the tags array is new on every render.
+  }, [selectedTags, category.tags.join('\u0000')]);
 
   const handleChange = (value: string[]) => {
     const previousValues = prevSelectionsRef.current;

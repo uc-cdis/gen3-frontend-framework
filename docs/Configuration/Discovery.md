@@ -76,6 +76,19 @@ Configurable features to enhance the user interface and functionality:
 
 - **pageTitle**: Toggle to display the page title.
 - **search**: Detailed configurations for search functionalities, including a search bar and tag dropdown.
+  - **tagSearchDropdown**: the tag filter panel, with `enabled`, `collapsibleButtonText`, `categoryTypes` (the
+    categories that get a menu), `defaultOpen` (open the panel when the page opens) and `defaultSelectedTags`
+    (names of the tags selected when the page opens; Reset clears them). For example, to show only current
+    releases until the user clears the filter:
+
+    ```json
+    "tagSearchDropdown": {
+      "enabled": true,
+      "defaultOpen": true,
+      "defaultSelectedTags": ["Latest"],
+      "categoryTypes": ["release"]
+    }
+    ```
 
 ##### Authorization
 
