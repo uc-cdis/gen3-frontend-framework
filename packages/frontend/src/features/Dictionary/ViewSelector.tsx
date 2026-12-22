@@ -1,5 +1,5 @@
 import React from 'react';
-import { ViewType } from './types';
+import type { ViewType } from './types';
 
 const SelectedStyle = (selected: boolean): string => {
   return `${
@@ -15,20 +15,23 @@ interface ViewSelectorProps {
 }
 const ViewSelector = ({ view, setView }: ViewSelectorProps) => {
   return (
-    <div className="flex justify-center border-b-2 border-0 border-base-light py-10">
+    <fieldset className="m-0 flex min-w-0 justify-center border-0 border-b-2 border-base-light px-0 py-10">
+      <legend className="sr-only">Dictionary view</legend>
       <button
+        aria-pressed={view === 'table'}
         className={SelectedStyle(view === 'table')}
         onClick={() => setView('table')}
       >
         Table View
       </button>
       <button
+        aria-pressed={view === 'graph'}
         className={SelectedStyle(view === 'graph')}
         onClick={() => setView('graph')}
       >
         Graph View
       </button>
-    </div>
+    </fieldset>
   );
 };
 

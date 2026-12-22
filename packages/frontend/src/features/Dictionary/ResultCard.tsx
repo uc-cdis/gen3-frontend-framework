@@ -5,7 +5,7 @@ import {
 } from 'react-icons/md';
 import ResultList from './ResultList';
 
-import { MatchingSearchResult } from './types';
+import type { MatchingSearchResult } from './types';
 
 const MAX_UNEXPANDED_ITEMS = 4;
 
@@ -36,25 +36,27 @@ const ResultCard = ({ term, matches, selectItem }: ResultCardProps) => {
           selectItem={selectItem}
         />
       )}
-      {matches && matches?.length > MAX_UNEXPANDED_ITEMS ? (
+      {matches && matches.length > MAX_UNEXPANDED_ITEMS ? (
         <div className="flex w-full items-center border-2 border-solid border-base-light border-t-0 rounded-b-md">
           {expanded ? (
             <button
+              aria-expanded={true}
               className="border-none py-1"
               onClick={() => setExpanded(false)}
             >
               <div className="flex font-bold text-sm">
-                <UpArrowIcon size={20} />
+                <UpArrowIcon size={20} aria-hidden="true" />
                 Show Less
               </div>
             </button>
           ) : (
             <button
+              aria-expanded={false}
               className="border-none py-1"
               onClick={() => setExpanded(true)}
             >
               <div className="flex font-bold text-sm">
-                <DownArrowIcon size={20} />
+                <DownArrowIcon size={20} aria-hidden="true" />
                 {matches.length - MAX_UNEXPANDED_ITEMS} More
               </div>
             </button>

@@ -1,5 +1,5 @@
 import JSZip from 'jszip';
-import { saveAs } from 'file-saver';
+import { saveZip } from '../../../../../utils/zip';
 import { queryMultipleMDSRecords } from '@gen3/core';
 import type { JSONObject } from '@gen3/core';
 import { generateDownloadFilename } from './generateDownloadFilename';
@@ -102,6 +102,5 @@ export const downloadVariableMetadata = async (
     );
   }
 
-  const blob = await zip.generateAsync({ type: 'blob' });
-  saveAs(blob, `${generateDownloadFilename('vlmd', studyUID)}.zip`);
+  await saveZip(zip, `${generateDownloadFilename('vlmd', studyUID)}.zip`);
 };
