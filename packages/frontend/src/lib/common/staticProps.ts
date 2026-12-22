@@ -1,13 +1,13 @@
 import {
   type BannerProps,
-  type FooterProps,
   type HeaderMetadata,
   type HeaderProps,
-  isHeaderMetadata,
   type NavigationProps,
   type NavPageLayoutProps,
-  type TopBarProps,
-} from '../../features/Navigation';
+} from '../../features/Navigation/types';
+import type { FooterProps } from '../../features/Navigation/Footer/types';
+import type { TopBarProps } from '../../features/Navigation/TopBar/types';
+import { isHeaderMetadata } from '../../features/Navigation/types';
 import ContentSource from '../content';
 import { GEN3_COMMONS_NAME } from '@gen3/core';
 
@@ -53,7 +53,7 @@ export const getNavPageLayoutPropsFromConfig =
         `${GEN3_COMMONS_NAME}/banner.json`,
       );
     } catch (error: unknown) {
-      // mostly not used so no warning needed fail silently 
+      // mostly not used so no warning needed fail silently
       // console.warn(
       //   'No banner config found at: ',
       //   `${GEN3_COMMONS_NAME}/banner.json`,

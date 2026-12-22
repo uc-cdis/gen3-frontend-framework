@@ -2,9 +2,6 @@ import dts from 'rollup-plugin-dts';
 import json from '@rollup/plugin-json';
 import copy from 'rollup-plugin-copy';
 import peerDepsExternal from 'rollup-plugin-peer-deps-external';
-import postcss from 'rollup-plugin-postcss';
-import autoprefixer from 'autoprefixer';
-import postcssImport from 'postcss-import';
 import { swc } from 'rollup-plugin-swc3';
 import swcPreserveDirectives from 'rollup-swc-preserve-directives';
 
@@ -94,19 +91,6 @@ const jsBundle = (input, baseName, additionalExternal) => ({
   plugins: [
     peerDepsExternal(),
     json(),
-    // If only client entry uses CSS, you can conditionally enable postcss for index only.
-    baseName === 'index' &&
-      postcss({
-        config: { path: './postcss.config.js' },
-        modules: true,
-        preserveModules: false,
-        treeshake: { moduleSideEffects: false },
-        extract: 'styles.css',
-        extensions: ['.css'],
-        sourceMap: true,
-        plugins: [postcssImport(), autoprefixer()],
-        inject: { insertAt: 'top' },
-      }),
     swc(
       {
         sourceMaps: true,
@@ -125,18 +109,7 @@ const jsBundle = (input, baseName, additionalExternal) => ({
 const dtsBundle = (input, outFile) => ({
   input,
   output: [{ file: outFile, format: 'es' }],
-  plugins: [
-    dts(),
-    postcss(),
-    copy({
-      targets: [
-        {
-          src: ['dist/esm/styles.css'],
-          dest: 'dist',
-        },
-      ],
-    }),
-  ],
+  plugins: [dts()],
 });
 
 const config = [
@@ -153,13 +126,8 @@ const config = [
     output: [{ file: 'dist/index.d.ts', format: 'es' }],
     plugins: [
       dts(),
-      postcss(),
       copy({
         targets: [
-          {
-            src: ['dist/index/esm/styles.css'],
-            dest: 'dist',
-          },
           {
             // copy the juypterlite build files
             src: 'jupyterlite-builds/{free-private,remote-private}/{jupyter_lite_config.json,requirements.txt,overrides.json}',

@@ -14,7 +14,7 @@ const scaleY = {
 
 const STYLING_DEFAULTS = {
   root: 'bg-primary-lighter text-primary-contrast-lighter p-4 shadow-sm',
-  layout: 'flex items-center justify-between',
+  layout: 'flex flex-col gap-4 md:flex-row md:items-center md:justify-between',
   version:
     'flex justify-start items-center gap-x-2 text-primary-contrast-lighter',
 };

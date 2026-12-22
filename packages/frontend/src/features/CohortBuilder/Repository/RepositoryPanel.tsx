@@ -66,11 +66,11 @@ export const RepositoryPanel = ({
       >
         <div className="flex flex-col mt-3 relative px-4 bg-base-lightest w-full">
           {/* Flex container to ensure proper 25/75 split */}
-          <div className="flex w-full pt-2">
+          <div className="flex flex-col md:flex-row w-full pt-2">
             {/* Left panel - 25% */}
             <div
               id="cohort-builder-filters"
-              className="flex-shrink-0 md:w-1/4 lg:w-1/5"
+              className="w-full md:flex-shrink-0 md:w-1/4 lg:w-1/5"
             >
               {filters?.tabs && (
                 <FileFacetPanel
@@ -86,7 +86,7 @@ export const RepositoryPanel = ({
             {/* Right content - 75% */}
             <div
               id="cohort-builder-content"
-              className="flex flex-col md:w-3/4 lg:w-4/5 pl-4"
+              className="flex flex-col w-full min-w-0 md:w-3/4 lg:w-4/5 md:pl-4 mt-4 md:mt-0"
             >
               {additionalControls}
               {/* Table Section */}

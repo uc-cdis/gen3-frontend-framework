@@ -97,12 +97,12 @@ const CrosswalkPanel = ({
   };
 
   return (
-    <Group
-      wrap="nowrap"
-      className="w-full items-start justify-start bg-base-lightest"
-      align="stretch"
-    >
-      <Stack align="stretch" justify="flex-start" className="p-2 w-1/4 h-full">
+    <div className="flex flex-col md:flex-row w-full items-stretch justify-start bg-base-lightest">
+      <Stack
+        align="stretch"
+        justify="flex-start"
+        className="p-2 w-full md:w-1/4 md:h-full"
+      >
         <Group wrap="nowrap">
           <Tooltip label="Submit IDs to crosswalk service">
             <Button
@@ -190,7 +190,7 @@ const CrosswalkPanel = ({
           showSubmittedIdInTable={showSubmittedIdInTable ?? false}
         />
       </Stack>
-    </Group>
+    </div>
   );
 };
 
