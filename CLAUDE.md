@@ -95,7 +95,7 @@ config, dataLibrary, download, facets, fence, guppy, metadata, user, workspace, 
 
 All user-facing React components and page-level features. Components under `src/components/`; feature UIs under
 `src/features/` (CohortBuilder, Discovery, DataLibrary, Navigation, Workspace, etc.); pre-built pages under
-`src/pages/`. Exports `"."`, `"./server"`, `"./pages"`, and `"./dist/styles.css"`.
+`src/pages/`. Exports `"."`, `"./server"`, and `"./pages"`.
 
 ### `@gen3/samplecommons` (`packages/sampleCommons/`)
 
