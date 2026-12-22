@@ -14,6 +14,7 @@ import {
 import ErrorCard from './components/MessageCards/ErrorCard';
 import { registerCohortDiscoveryApp } from './features/CohortDiscovery/registerApp';
 import { registerCohortSimilarityApp } from './features/CohortSimilarity/registerApp';
+import { registerCohortComparisonApp } from './features/CohortComparison/registerApp';
 import { registerIGVApp } from './features/genomic/igv/registerApp';
 import { registerMetadataSchemaApp } from './features/Dictionary';
 import { CollapsableSidebar } from './components/CollapsableSidebar';
@@ -298,6 +299,7 @@ export {
   // apps
   registerCohortDiscoveryApp,
   registerCohortSimilarityApp,
+  registerCohortComparisonApp,
   registerIGVApp,
   // appApis
   analysisApiCohortDiscovery,

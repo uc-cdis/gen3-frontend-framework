@@ -53,13 +53,16 @@ const EChartWrapperResponsive: React.FC<EChartWrapperResponsiveProps> = ({
     <div
       ref={containerRef}
       style={{
-          width: '100%',
-          aspectRatio: '4 / 3',
-          ...style,
-    }}>
+        position: 'relative',
+        width: '100%',
+        aspectRatio: '4 / 3',
+        ...style,
+      }}
+    >
       <div
         ref={chartRef}
         role="img"
+        style={{ position: 'absolute', inset: 0 }}
       />
     </div>
   );
