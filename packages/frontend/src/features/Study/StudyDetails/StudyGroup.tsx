@@ -72,7 +72,7 @@ const StudyGroup = ({
         aria-controls={panelId}
         data-testid="study-group-toggle"
       >
-        <Text c="primary" fw={700}>
+        <Text c="primary" fw={700} component="span">
           {header}
         </Text>
         <ExpandIcon

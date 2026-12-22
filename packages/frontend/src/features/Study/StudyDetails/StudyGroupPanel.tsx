@@ -11,12 +11,15 @@ interface StudyGroupPanelProps {
 const StudyGroupPanel = ({ data, groups }: StudyGroupPanelProps) => {
   return (
     <div className="flex flex-col my-2 w-full">
-      {groups.map((group) => {
+      {groups.map(({ header, fields, collapsible, defaultCollapsed }) => {
         return (
           <StudyGroup
             data={data}
-            {...group}
-            key={`${group.header}-study-group`}
+            header={header}
+            fields={fields}
+            collapsible={collapsible}
+            defaultCollapsed={defaultCollapsed}
+            key={`${header}-study-group`}
           />
         );
       })}
