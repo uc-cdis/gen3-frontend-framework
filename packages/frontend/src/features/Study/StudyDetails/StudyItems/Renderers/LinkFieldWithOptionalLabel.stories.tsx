@@ -29,3 +29,8 @@ export const Default: Story = {
   render,
   args: { linkValue: 'https://example.com', linkText: 'Example' },
 };
+
+export const UnsafeScheme: Story = {
+  render,
+  args: { linkValue: 'javascript:alert(1)', linkText: 'Not a link' },
+};

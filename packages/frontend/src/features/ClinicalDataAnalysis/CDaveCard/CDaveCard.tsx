@@ -19,7 +19,7 @@ import ContinuousData from './ContinuousData';
 import CategoricalData from './CategoricalData';
 import { CONTINUOUS_FACET_TYPES, MISSING_KEY } from '../constants';
 import { toDisplayName, useDataDimension } from '../utils';
-import { BarChartIcon, CloseIcon, SurvivalChartIcon } from '..//icons';
+import { BarChartIcon, CloseIcon } from '../icons';
 
 interface CDaveCardProps {
   facet: ClinicalDataFacetProps;
@@ -84,27 +84,44 @@ const CDaveCard: React.FC<Readonly<CDaveCardProps>> = ({
           withArrow
           arrowSize={7}
         >
-          <div
+          <button
             data-testid="button-histogram-plot"
-            role="button"
             aria-label={`Select ${fieldName} histogram plot`}
           >
             <BarChartIcon size={20} aria-hidden="true" />
-          </div>
+          </button>
         </Tooltip>
       ),
     },
+    /* -- No survival API
     {
       value: 'survival',
       label: (
         <Tooltip label={'Survival Plot'} withArrow arrowSize={7}>
-          <div
+          <button
             data-testid="button-survival-plot"
-            role="button"
+
             aria-label={`Select ${fieldName} survival plot`}
           >
             <SurvivalChartIcon size={20} aria-hidden="true" />
-          </div>
+          </button>
+        </Tooltip>
+      ),
+    },
+
+     */
+  ];
+  /** // TODO: add support for Pie charts instead of bar histogram
+    {
+      value: 'pie',
+      label: (
+        <Tooltip label={'Survival Plot'} withArrow arrowSize={7}>
+          <button
+            data-testid="button-pie-plot"
+            aria-label={`Select ${fieldName} pie chart`}
+          >
+            <PieChartIcon size={20} aria-hidden="true" />
+          </button>
         </Tooltip>
       ),
     },
@@ -130,7 +147,6 @@ const CDaveCard: React.FC<Readonly<CDaveCardProps>> = ({
       ),
     });
      */
-  }
 
   return (
     <Card
@@ -154,12 +170,14 @@ const CDaveCard: React.FC<Readonly<CDaveCardProps>> = ({
               padding={1}
             />
           )}
+          {/* TODO: re-enable when survival API is available
           <SegmentedControl
             data={chartButtons}
             onChange={(c) => setChartType(c as ChartTypes)}
             disabled={noData || downloadInProgress}
             padding={1}
           />
+          */}
           <Tooltip
             label="Remove Card"
             position="bottom-end"

@@ -54,3 +54,24 @@ export interface SubmissionInfo {
   documents: Array<SubmissionDocument>;
   state: string;
 }
+
+export interface DDLink {
+  name: string;
+  target_type: string;
+}
+
+interface DDLinkWithSubgroup {
+  subgroup: Array<DDLink | DDLinkWithSubgroup>;
+}
+
+export const isLinkWithSubgroup = (link : unknown) : link is DDLinkWithSubgroup => {
+  return (link as DDLinkWithSubgroup)?.subgroup !== undefined;
+}
+
+export interface DictionaryEntry {
+  category?: string;
+  id: string;
+  links?: DDLink[] | DDLinkWithSubgroup[];
+}
+
+export type DataDictionary = Record<string, DictionaryEntry>;

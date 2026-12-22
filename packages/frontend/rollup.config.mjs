@@ -1,10 +1,6 @@
 import dts from 'rollup-plugin-dts';
 import json from '@rollup/plugin-json';
-import copy from 'rollup-plugin-copy';
 import peerDepsExternal from 'rollup-plugin-peer-deps-external';
-import postcss from 'rollup-plugin-postcss';
-import autoprefixer from 'autoprefixer';
-import postcssImport from 'postcss-import';
 import { swc } from 'rollup-plugin-swc3';
 import swcPreserveDirectives from 'rollup-swc-preserve-directives';
 
@@ -133,19 +129,6 @@ const jsBundle = (input, baseName, additionalExternal) => ({
   plugins: [
     peerDepsExternal(),
     json(),
-    // If only client entry uses CSS, you can conditionally enable postcss for index only.
-    baseName === 'index' &&
-      postcss({
-        config: { path: './postcss.config.js' },
-        modules: true,
-        preserveModules: false,
-        treeshake: { moduleSideEffects: false },
-        extract: 'styles.css',
-        extensions: ['.css'],
-        sourceMap: true,
-        plugins: [postcssImport(), autoprefixer()],
-        inject: { insertAt: 'top' },
-      }),
     swc(
       {
         sourceMaps: true,
@@ -165,18 +148,7 @@ const dtsBundle = (input, outFile) => ({
   input,
   output: [{ file: outFile, format: 'es' }],
   external,
-  plugins: [
-    dts(),
-    postcss(),
-    copy({
-      targets: [
-        {
-          src: ['dist/esm/styles.css'],
-          dest: 'dist',
-        },
-      ],
-    }),
-  ],
+  plugins: [dts()],
 });
 
 const config = [
@@ -189,24 +161,6 @@ const config = [
   dtsBundle('./dist/dts/index.d.ts', 'dist/index.d.ts'),
   dtsBundle('./dist/dts/server.d.ts', 'dist/server.d.ts'),
   dtsBundle('./dist/dts/pages/index.d.ts', 'dist/pages.d.ts'),
-  {
-    // as of now frontend does not export css but added for completeness
-    input: './dist/dts/index.d.ts',
-    output: [{ file: 'dist/index.d.ts', format: 'es' }],
-    external,
-    plugins: [
-      dts(),
-      postcss(),
-      copy({
-        targets: [
-          {
-            src: ['dist/index/esm/styles.css'],
-            dest: 'dist',
-          },
-        ],
-      }),
-    ],
-  },
 ];
 
 export default config;
