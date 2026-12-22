@@ -1,10 +1,11 @@
-import { render, within } from '../../../../../utils/testing';
+import { render, within } from '../../../../../../utils/testing';
 import type { JSONObject, JSONValue } from '@gen3/core';
-import TableField from './TableField';
-import { createFieldRendererElement } from '../StudyItems';
+import TableField from '../TableField';
+import { createFieldRendererElement } from '../../StudyItems';
+import { toSafeUrl } from '../safeUrl';
 
 // the download list (and the session code it imports) is not used here
-jest.mock('./DataDownloadListField', () => ({
+jest.mock('../DataDownloadListField', () => ({
   __esModule: true,
   default: () => null,
 }));
@@ -125,5 +126,16 @@ describe('TableField', () => {
     expect(
       within(table).getByText('Southbank Test Clinic'),
     ).toBeInTheDocument();
+  });
+  it.each([
+    ['https://example.org/a', true],
+    ['http://example.org', true],
+    ['mailto:a@example.org', true],
+    ['/relative/path', true],
+    ['javascript:alert(1)', false],
+    [' JaVa\tScript:alert(1)', false],
+    ['data:text/html,<script>', false],
+  ])('toSafeUrl(%s) allowed=%s', (input, ok) => {
+    expect(toSafeUrl(input) !== undefined).toBe(ok);
   });
 });

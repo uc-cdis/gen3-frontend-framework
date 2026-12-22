@@ -6,6 +6,7 @@ import { fieldNameToLabel } from '@gen3/core';
 import type { JSONObject, JSONValue } from '@gen3/core';
 import type { StudyTableColumn } from '../../../types';
 import Label from './Label';
+import { toSafeUrl } from './safeUrl';
 
 interface TableFieldParams {
   columns?: StudyTableColumn[];
@@ -18,15 +19,17 @@ const isObject = (value: JSONValue): value is JSONObject =>
 
 const cellContent = (value: JSONValue | undefined, type?: string) => {
   if (value === undefined || value === null) return '';
-  if (type === 'link' && typeof value === 'string')
-    // styled as LinkField, but left-aligned in its cell
+  if (type === 'link' && typeof value === 'string') {
+    const href = toSafeUrl(value);
+    if (!href) return value; // falls back to plain text
     return (
-      <Link href={value} target="_blank" rel="noreferrer">
+      <Link href={href} target="_blank" rel="noreferrer">
         <Text c="utility.0" className="underline" size="sm" component="span">
           {value}
         </Text>
       </Link>
     );
+  }
   if (type === 'number' && typeof value === 'number')
     return value.toLocaleString();
   if (Array.isArray(value)) return value.map((v) => String(v)).join(', ');
