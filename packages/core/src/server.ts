@@ -1,4 +1,4 @@
-import { type JSONObject, type JSONValue } from './types';
+import type { JSONObject, JSONValue } from './types';
 import {
   type Accessibility,
   GEN3_API,

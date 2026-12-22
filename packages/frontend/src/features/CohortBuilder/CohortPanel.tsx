@@ -455,11 +455,11 @@ export const CohortPanel = ({
       <QueryExpression index={index} fieldsAreFlat={fieldsAreFlat} />
 
       {/* Flex container to ensure proper 25/75 split */}
-      <div className="flex w-full">
+      <div className="flex flex-col md:flex-row w-full">
         {/* Left panel - 25% */}
         <div
           id="cohort-builder-filters"
-          className="flex-shrink-0 md:w-1/4 lg:w-1/5"
+          className="w-full md:flex-shrink-0 md:w-1/4 lg:w-1/5"
         >
           {filters?.tabs && (
             <DropdownPanel
@@ -480,7 +480,7 @@ export const CohortPanel = ({
         {/* Right content - 75% */}
         <div
           id="cohort-builder-content"
-          className="flex flex-col md:w-3/4 lg:w-4/5 pl-4"
+          className="flex flex-col w-full min-w-0 md:w-3/4 lg:w-4/5 md:pl-4 mt-4 md:mt-0"
         >
           {/* Top row with DownloadsPanel and CountsValue */}
           <div className="flex justify-between mb-2 ml-2">

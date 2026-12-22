@@ -80,7 +80,7 @@ const LandingPageContent = ({ content }: LandingPageContentProp) => {
           return (
             <Title
               key={index}
-              className={`mb-5 pl-20 pb-2 ${
+              className={`mb-5 px-4 sm:px-10 lg:pl-20 pb-2 ${
                 index % 2 === 0 ? 'text-primary' : 'text-primary-lighter'
               }`}
               order={component.title.level}
@@ -127,7 +127,7 @@ const LandingPageContent = ({ content }: LandingPageContentProp) => {
               }
               if (obj.image) {
                 return (
-                  <div key={index} className="h-full relative">
+                  <div key={index} className="h-full relative min-h-48">
                     <Image
                       src={withBasePath(basePath, obj.image.src)}
                       alt={obj.image.alt}
@@ -138,11 +138,14 @@ const LandingPageContent = ({ content }: LandingPageContentProp) => {
               }
             });
           return (
-            <div key={index} className="flex mx-20">
-              <div className="basis-1/2 pr-10">
+            <div
+              key={index}
+              className="flex flex-col md:flex-row mx-4 sm:mx-10 lg:mx-20"
+            >
+              <div className="md:basis-1/2 md:pr-10">
                 {splitareaJsx(component.splitarea.left)}
               </div>
-              <div className="basis-1/2">
+              <div className="md:basis-1/2">
                 {splitareaJsx(component.splitarea.right)}
               </div>
             </div>
@@ -165,11 +168,11 @@ const LandingPageContent = ({ content }: LandingPageContentProp) => {
               <Title className="my-5" order={3}>
                 {component.cardsArea.title}
               </Title>
-              <ul className="gap-4 mx-20 !p-0 flex">
+              <ul className="gap-4 mx-4 sm:mx-10 lg:mx-20 !p-0 flex flex-col sm:flex-row sm:flex-wrap sm:justify-center">
                 {component.cardsArea.cards.map((card, index) => (
                   <li
                     key={index}
-                    className="border shadow-lg !p-5 w-1/5 flex flex-col justify-between items-center mx-5"
+                    className="border shadow-lg !p-5 w-full sm:w-[calc(50%-1rem)] lg:w-1/5 flex flex-col justify-between items-center lg:mx-5"
                   >
                     {React.createElement(allowedIcons[card.icon], {
                       title: `${card.btnText} icon`,
@@ -199,9 +202,9 @@ const LandingPageContent = ({ content }: LandingPageContentProp) => {
           return (
             <div
               key={index}
-              className="bg-secondary-lightest sm:p-16 2xl:p-20 text-center sm:mt-16 2xl:mt-20"
+              className="bg-secondary-lightest p-6 sm:p-16 2xl:p-20 text-center mt-16 2xl:mt-20"
             >
-              <div className="sm:text-3xl 2xl:text-4xl">
+              <div className="text-xl sm:text-3xl 2xl:text-4xl">
                 {component.quoteArea.author ? (
                   <MdFormatQuote
                     title="quotation mark"
