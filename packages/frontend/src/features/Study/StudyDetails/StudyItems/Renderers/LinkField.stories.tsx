@@ -36,3 +36,10 @@ export const Empty: any = {
     linkValue: '',
   } as unknown as never,
 };
+
+export const UnsafeScheme: any = {
+  render,
+  args: {
+    linkValue: 'javascript:alert(1)',
+  } as unknown as never,
+};
