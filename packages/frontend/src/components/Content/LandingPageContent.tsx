@@ -25,7 +25,7 @@ export interface LandingPageContentProp {
 
 export interface LeftRightProps {
   readonly text?: string;
-  readonly type?: ContentType;
+  readonly type?: ContentType; // defaults to ContentType.Markdown
   readonly link?: {
     readonly href: string;
     readonly text: string;
@@ -103,7 +103,7 @@ const LandingPageContent = ({ content }: LandingPageContentProp) => {
                   <TextContent
                     text={obj.text}
                     key={index}
-                    type={obj.type ?? ContentType.Html}
+                    type={obj.type ?? ContentType.Markdown}
                     className="prose sm:prose-base 2xl:prose-lg mb-5 !mt-0"
                   />
                 );
