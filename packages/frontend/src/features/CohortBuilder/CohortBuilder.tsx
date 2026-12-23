@@ -11,6 +11,7 @@ import {
 } from '@gen3/core';
 import { TabsLayoutToComponentProp } from '../../utils/layout';
 import CohortManager from './CohortManager/CohortManager';
+import { useCohortFiltersFromUrl } from './useCohortFiltersFromUrl';
 
 export const useGetCurrentCohort = () => {
   return useCoreSelector((state) => selectCurrentCohortId(state));
@@ -25,6 +26,8 @@ const CohortBuilder = ({
   accessControl,
 }: CohortBuilderProps) => {
   const dispatch = useCoreDispatch();
+  // CohortManager applies shared links itself; cover the case where it is disabled
+  useCohortFiltersFromUrl(!enableCohortManager);
   dispatch(setSharedFilters(sharedFiltersMap ?? {}));
 
   const configuration = useDeepCompareMemo(
