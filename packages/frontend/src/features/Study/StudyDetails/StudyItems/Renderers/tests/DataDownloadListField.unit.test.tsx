@@ -1,9 +1,11 @@
 import { fireEvent, render, waitFor } from '../../../../../../utils/testing';
 import type { JSONObject } from '@gen3/core';
+import { AccessLevel } from '../../../../../../utils';
 import { createFieldRendererElement } from '../../StudyItems';
 import handleLogin from '../../../DataDownload/Utils/handleRedirectFromDiscoveryDetailsToLoginClick';
 
 let mockLoggedIn = true;
+let mockAuthorization = false;
 const mockGetDownload = jest.fn();
 jest.mock('@gen3/core', () => ({
   ...jest.requireActual('@gen3/core'),
@@ -15,7 +17,7 @@ jest.mock('../../../../../Discovery/DiscoveryProvider', () => ({
   useDiscoveryContext: () => ({
     discoveryConfig: {
       minimalFieldMapping: { uid: 'guid' },
-      features: { authorization: { enabled: false } },
+      features: { authorization: { enabled: mockAuthorization } },
     },
   }),
 }));
@@ -35,6 +37,7 @@ jest.mock(
 
 beforeEach(() => {
   mockLoggedIn = true;
+  mockAuthorization = false;
   mockGetDownload.mockReset().mockResolvedValue({ isError: true });
   (handleLogin as jest.Mock).mockClear();
 });
@@ -50,7 +53,10 @@ const resource: JSONObject = {
   ],
 };
 
-const renderList = (params?: Record<string, unknown>) =>
+const renderList = (
+  params?: Record<string, unknown>,
+  data: JSONObject = resource,
+) =>
   render(
     <>
       {createFieldRendererElement(
@@ -60,7 +66,7 @@ const renderList = (params?: Record<string, unknown>) =>
           contentType: 'dataDownloadList',
           params,
         },
-        resource,
+        data,
       )}
     </>,
   );
@@ -96,13 +102,44 @@ describe('dataDownloadList params', () => {
     await waitFor(() => expect(mockGetDownload).toHaveBeenCalledWith('dg.1/b'));
   });
 
-  it('compact sends a logged out user to the login', () => {
+  it('compact has login buttons with text when logged out', () => {
     mockLoggedIn = false;
-    const { getByRole } = renderList({ compact: true });
-    fireEvent.click(
-      getByRole('button', { name: 'Login to Download File: a.txt' }),
-    );
+    const { getAllByRole, queryByTestId } = renderList({ compact: true });
+    const buttons = getAllByRole('button', { name: 'Login to Download File' });
+    expect(buttons).toHaveLength(5);
+    expect(queryByTestId('download-file')).not.toBeInTheDocument();
+    fireEvent.click(buttons[0]);
     expect(handleLogin).toHaveBeenCalledWith('study-1');
     expect(mockGetDownload).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['download icons with', AccessLevel.ACCESSIBLE, 'download-file'],
+    [
+      'login buttons without',
+      AccessLevel.UNACCESSIBLE,
+      'login-to-download-file',
+    ],
+  ])(
+    'compact shows a logged out user %s anonymous access',
+    (_name, access, testId) => {
+      mockLoggedIn = false;
+      mockAuthorization = true;
+      const { getAllByTestId } = renderList(
+        { compact: true },
+        { ...resource, __accessible: access },
+      );
+      expect(getAllByTestId(testId)).toHaveLength(5);
+    },
+  );
+
+  it('the default list keeps its login buttons with anonymous access', () => {
+    mockLoggedIn = false;
+    mockAuthorization = true;
+    const { getAllByTestId } = renderList(undefined, {
+      ...resource,
+      __accessible: AccessLevel.ACCESSIBLE,
+    });
+    expect(getAllByTestId('login-to-download-file')).toHaveLength(5);
   });
 });

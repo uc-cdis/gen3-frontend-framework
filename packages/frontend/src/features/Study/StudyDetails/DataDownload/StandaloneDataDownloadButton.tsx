@@ -11,11 +11,12 @@ interface StandaloneDataDownloadButtonProps {
   readonly guid: string;
   /** File size in bytes; not shown when undefined. */
   readonly size?: number;
-  /** Tighter row with an icon-only button; default false. */
+  /** Tighter row with an icon-only download button; default false. */
   readonly compact?: boolean;
   readonly studyUID: string;
   readonly isUserLoggedIn: boolean;
   readonly userHasAccessToDownload: boolean;
+  readonly hasAnonymousAccess: boolean;
   readonly missingRequiredIdentityProviders: readonly string[];
 }
 
@@ -41,6 +42,7 @@ const StandaloneDataDownloadButton = ({
   studyUID,
   isUserLoggedIn,
   userHasAccessToDownload,
+  hasAnonymousAccess,
   missingRequiredIdentityProviders,
 }: StandaloneDataDownloadButtonProps) => {
   const [getDownload, { isFetching }] = useLazyGetDownloadQuery();
@@ -77,26 +79,37 @@ const StandaloneDataDownloadButton = ({
   );
 
   if (compact) {
-    const action = loginNeeded ? 'Login to Download File' : 'Download File';
+    const compactLoginNeeded =
+      (!isUserLoggedIn && !hasAnonymousAccess) ||
+      missingRequiredIdentityProviders.length > 0;
     return (
       <div className="flex items-center gap-3 py-1 border-b border-gray-300">
         <div className="flex-1 min-w-0 break-words text-sm">{title}</div>
         {fileSize}
-        <Tooltip label={action}>
-          <ActionIcon
-            data-testid={
-              loginNeeded ? 'login-to-download-file' : 'download-file'
-            }
-            aria-label={`${action}: ${title}`}
-            onClick={loginNeeded ? onLogin : onDownload}
-            disabled={!loginNeeded && downloadDisabled}
-            loading={isFetching}
-            variant="subtle"
-            size="md"
+        {compactLoginNeeded ? (
+          <Button
+            data-testid="login-to-download-file"
+            onClick={onLogin}
+            variant="outline"
+            size="compact-sm"
           >
-            <Icon icon="gen3:download" width="1.125rem" height="1.125rem" />
-          </ActionIcon>
-        </Tooltip>
+            Login to Download File
+          </Button>
+        ) : (
+          <Tooltip label="Download File">
+            <ActionIcon
+              data-testid="download-file"
+              aria-label={`Download File: ${title}`}
+              onClick={onDownload}
+              disabled={downloadDisabled}
+              loading={isFetching}
+              variant="subtle"
+              size="md"
+            >
+              <Icon icon="gen3:download" width="1.125rem" height="1.125rem" />
+            </ActionIcon>
+          </Tooltip>
+        )}
       </div>
     );
   }
