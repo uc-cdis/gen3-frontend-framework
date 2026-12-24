@@ -6,6 +6,14 @@ export type sourceFieldData = string | FileInfo[];
 export type processedDatumForDataDownloadList = {
   title: string;
   guid: string;
+  size?: number; // bytes
+};
+
+/** The file's size in bytes, undefined when `file_size` is missing or not a size. */
+const parseFileSize = (value: unknown): number | undefined => {
+  if (value === undefined || value === null || value === '') return undefined;
+  const size = Number(value);
+  return Number.isFinite(size) && size >= 0 ? size : undefined;
 };
 
 export const processData = (sourceFieldData: sourceFieldData) => {
@@ -26,6 +34,7 @@ export const processData = (sourceFieldData: sourceFieldData) => {
     (obj: FileInfo) => ({
       title: obj.title || obj.file_name,
       guid: obj.object_id,
+      size: parseFileSize(obj.file_size),
     }),
   );
   let dataForDataDownloadListHasBeenTruncated = false;

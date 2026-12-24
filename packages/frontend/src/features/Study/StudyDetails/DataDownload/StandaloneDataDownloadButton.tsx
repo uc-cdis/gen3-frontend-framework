@@ -1,13 +1,18 @@
 import React from 'react';
-import { Button } from '@mantine/core';
+import { ActionIcon, Button, Tooltip } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
 import { Icon } from '@iconify-icon/react';
 import { useLazyGetDownloadQuery } from '@gen3/core';
+import { filesize } from 'filesize';
 import handleRedirectFromDiscoveryDetailsToLoginClick from './Utils/handleRedirectFromDiscoveryDetailsToLoginClick';
 
 interface StandaloneDataDownloadButtonProps {
   readonly title: string;
   readonly guid: string;
+  /** File size in bytes; not shown when undefined. */
+  readonly size?: number;
+  /** Tighter row with an icon-only button; default false. */
+  readonly compact?: boolean;
   readonly studyUID: string;
   readonly isUserLoggedIn: boolean;
   readonly userHasAccessToDownload: boolean;
@@ -31,6 +36,8 @@ const getDownloadErrorMessage = (error: unknown): string => {
 const StandaloneDataDownloadButton = ({
   title,
   guid,
+  size,
+  compact = false,
   studyUID,
   isUserLoggedIn,
   userHasAccessToDownload,
@@ -55,15 +62,57 @@ const StandaloneDataDownloadButton = ({
   const loginNeeded =
     !isUserLoggedIn || missingRequiredIdentityProviders.length > 0;
 
+  const onLogin = () => {
+    handleRedirectFromDiscoveryDetailsToLoginClick(studyUID);
+  };
+  const downloadDisabled = !guid || !userHasAccessToDownload;
+
+  const fileSize = size !== undefined && (
+    <div
+      className="shrink-0 whitespace-nowrap text-sm text-gray-600"
+      data-testid="file-size"
+    >
+      {filesize(size)}
+    </div>
+  );
+
+  if (compact) {
+    const action = loginNeeded ? 'Login to Download File' : 'Download File';
+    return (
+      <div className="flex items-center gap-3 py-1 border-b border-gray-300">
+        <div className="flex-1 min-w-0 break-words text-sm">{title}</div>
+        {fileSize}
+        <Tooltip label={action}>
+          <ActionIcon
+            data-testid={
+              loginNeeded ? 'login-to-download-file' : 'download-file'
+            }
+            aria-label={`${action}: ${title}`}
+            onClick={loginNeeded ? onLogin : onDownload}
+            disabled={!loginNeeded && downloadDisabled}
+            loading={isFetching}
+            variant="subtle"
+            size="md"
+          >
+            <Icon
+              icon={loginNeeded ? 'gen3:login' : 'gen3:download'}
+              width="1.125rem"
+              height="1.125rem"
+            />
+          </ActionIcon>
+        </Tooltip>
+      </div>
+    );
+  }
+
   return (
     <div className="flex items-center gap-3 mt-3 pb-3 border-b border-gray-300">
       <div className="flex-1">{title}</div>
+      {fileSize}
       {loginNeeded ? (
         <Button
           data-testid="login-to-download-file"
-          onClick={() => {
-            handleRedirectFromDiscoveryDetailsToLoginClick(studyUID);
-          }}
+          onClick={onLogin}
           variant="outline"
           size="md"
         >
@@ -73,7 +122,7 @@ const StandaloneDataDownloadButton = ({
         <Button
           data-testid="download-file"
           onClick={onDownload}
-          disabled={!guid || !userHasAccessToDownload}
+          disabled={downloadDisabled}
           loading={isFetching}
           variant="outline"
           size="md"
