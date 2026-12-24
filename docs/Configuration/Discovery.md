@@ -252,7 +252,6 @@ Some types have an alternative renderer, chosen with the field's `renderer`: `st
 ### File list (`dataDownloadList`)
 
 - `params.showFileSize` (default `false`): show each file's size, from its `file_size` in bytes.
-  A file without `file_size` shows none.
 - `params.compact` (default `false`): tighter rows, with an icon instead of the _Download File_
   button.
 

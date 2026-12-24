@@ -94,11 +94,7 @@ const StandaloneDataDownloadButton = ({
             variant="subtle"
             size="md"
           >
-            <Icon
-              icon={loginNeeded ? 'gen3:login' : 'gen3:download'}
-              width="1.125rem"
-              height="1.125rem"
-            />
+            <Icon icon="gen3:download" width="1.125rem" height="1.125rem" />
           </ActionIcon>
         </Tooltip>
       </div>
