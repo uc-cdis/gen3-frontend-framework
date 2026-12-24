@@ -243,11 +243,27 @@ Explorer's row details) decides how its value is shown:
 - `block`: the value without a label; arrays and objects as nested lists.
 - `tags`: the record's tags.
 - `accessDescriptor`: whether the user has access to the record.
-- `dataDownloadList`: the record's files, with download buttons.
+- `dataDownloadList`: the record's files, with download buttons, see below.
 - `table`: the value as a table, see below.
 
 Some types have an alternative renderer, chosen with the field's `renderer`: `string` has
 `yearOfBirthRestricted`, `linkList` has `linkWithTitle`.
+
+### File list (`dataDownloadList`)
+
+- `params.showFileSize` (default `false`): show each file's size, from its `file_size` in bytes.
+  A file without `file_size` shows none.
+- `params.compact` (default `false`): tighter rows, with an icon instead of the _Download File_
+  button.
+
+```json
+{
+  "name": "Files",
+  "field": "__manifest",
+  "contentType": "dataDownloadList",
+  "params": { "showFileSize": true, "compact": true }
+}
+```
 
 ### Table (`table`)
 
