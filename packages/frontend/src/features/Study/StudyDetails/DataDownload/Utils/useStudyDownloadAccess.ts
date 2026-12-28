@@ -15,6 +15,8 @@ export interface StudyDownloadAccess {
   studyUID: string;
   isUserLoggedIn: boolean;
   userHasAccessToDownload: boolean;
+  /** Logged out, but the authz mapping of anonymous users gives access to the study. */
+  hasAnonymousAccess: boolean;
   missingRequiredIdentityProviders: string[];
 }
 
@@ -40,6 +42,11 @@ export const useStudyDownloadAccess = (
     studyUID,
     isUserLoggedIn: Boolean(userInfo.active),
     userHasAccessToDownload,
+    // without authorization the access is unknown, not anonymous
+    hasAnonymousAccess:
+      !userInfo.active &&
+      Boolean(discoveryConfig.features.authorization.enabled) &&
+      userHasAccessToDownload,
     missingRequiredIdentityProviders: GetMissingRequiredIdentityProviders(
       [data],
       userInfo.idp,
