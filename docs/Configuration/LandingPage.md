@@ -41,7 +41,7 @@ Example configuration for a splitarea:
 "splitarea": {
   "left": [
     {
-      "text": "The <strong>Gen3 Data Platform</strong> is a single web interface which allows visitors to <strong>discover, access and analyze data</strong>."
+      "text": "The **Gen3 Data Platform** is a single web interface which allows visitors to **discover, access and analyze data**."
     },
     {
       "link": {
