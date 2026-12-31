@@ -128,16 +128,6 @@
         "brace-expansion": "^5.0.8"
       }
     },
-    "lerna": {
-      "npmcli": {
-        "arborist": {
-          "pacote": "^21.1.5"
-        },
-        "pacote": "^21.1.5"
-      },
-      "pacote": "^21.1.5",
-      "nx": "^23.3.3"
-    },
     "@tailwindcss/typography": {
       "postcss-selector-parser": "^6.1.4"
     },
