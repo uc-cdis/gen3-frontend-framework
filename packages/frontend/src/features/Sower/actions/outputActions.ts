@@ -45,14 +45,15 @@ export const showSowerJobCompleteModalOutputAction: JobOutputAction = async ({
   parameters,
   onError = () => null,
 }) => {
-  const { jobId, message } = parameters;
+  const { guid, message, output } = parameters;
 
   modals.openContextModal({
     modal: 'jobSaveOutputModal',
     title: 'Save Job Output',
     innerProps: {
       message: message ?? 'Your file is ready',
-      jobId,
+      output,
+      guid,
     },
   });
 };
