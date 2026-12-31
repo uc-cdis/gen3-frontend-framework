@@ -29,6 +29,7 @@ import { Icon } from '@iconify-icon/react';
 
 import { IconSize } from '../../../utils/sizes';
 import { modals } from '@mantine/modals';
+import { useCohortFiltersFromUrl } from '../useCohortFiltersFromUrl';
 
 interface CohortManagerProps {
   size?: string;
@@ -273,6 +274,8 @@ const CohortManager = ({
   customActions,
   showDefaultActions,
 }: CohortManagerProps) => {
+  // apply a shared cohort link (?filters=...) on any page showing the cohort manager
+  useCohortFiltersFromUrl();
   // TODO: initialize and load cohorts from cohort storage
   //  as right now the redux-persist is handling cohorts
   return (

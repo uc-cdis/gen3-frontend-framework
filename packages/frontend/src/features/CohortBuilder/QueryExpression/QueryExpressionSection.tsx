@@ -21,6 +21,7 @@ import {
   getCombinedClassesForRowCollapse,
 } from '../style';
 import CohortSelector from '../CohortSelector';
+import ShareCohortButton from '../ShareCohortButton';
 import LogicalOperatorLabel from './LogicalOperatorLabel';
 
 const QueryExpressionContainer = tw.div`
@@ -215,6 +216,7 @@ const QueryExpressionSection: React.FC<QueryExpressionSectionProps> = ({
               )}
               <div className="display flex gap-2 ml-auto mr-3">
                 {showImportExport && <CohortSelector />}
+                {!displayOnly && <ShareCohortButton />}
                 <Tooltip
                   label={
                     noFilters
